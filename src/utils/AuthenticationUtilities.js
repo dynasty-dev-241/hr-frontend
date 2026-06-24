@@ -1,0 +1,11 @@
+export const handleLogin = () => {
+    window.location.href = "https://signup.com.ng/sso/authorize?service=cv-app";
+}
+
+export const handleRegister = () => {
+    window.location.href = "https://signup.com.ng";
+}
+
+export const handleGoogleLogin = () => {
+    window.location.href = "https://hr-backend-0odh.onrender.com/api/v1/auth/google";
+}
