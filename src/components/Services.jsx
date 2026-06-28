@@ -9,7 +9,7 @@ const services = [
   },
   {
     title: "Employer Portal",
-    desc: "Employers can post jobs and find qualified candidates.",
+    desc: "Employers can post jobs and find qualified Employees.",
   },
   {
     title: "Skill Development",

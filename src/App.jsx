@@ -1,5 +1,108 @@
-import Landing from "./pages/Landing";
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+
+import MainLayout from './components/MainLayout';
+import ProtectedRoute from './components/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import OverviewPage from './pages/OverviewPage';
+import CVBuilderPage from './pages/CVBuilderPage';
+import JobsPage from './pages/JobsPage';
+import LandingPage from "./pages/LandingPage";
 
 export default function App() {
-  return <Landing />;
+  // Check for existing token upon initial component mount
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return !!localStorage.getItem('authToken');
+  });
+  
+  const [loading, setLoading] = useState(true);
+
+  // Initialize the user state using values already saved in localStorage if they exist
+  const [user, setUser] = useState(() => {
+    const savedName = localStorage.getItem('userName');
+    return { 
+      name: savedName || "User", 
+      role: "Employee" 
+    };
+  });
+
+  useEffect(() => {
+    // PATH 1: Handle Google OAuth Redirect values coming via the URL string
+    const params = new URLSearchParams(window.location.search);
+    const tokenFromUrl = params.get('token');
+    const nameFromUrl = params.get('name'); // Make sure your backend appends &name=... to the redirect URL
+
+    if (tokenFromUrl) {
+      localStorage.setItem('authToken', tokenFromUrl);
+      
+      if (nameFromUrl) {
+        // Decode URI characters (like converting %20 back into a space)
+        const decodedName = decodeURIComponent(nameFromUrl);
+        localStorage.setItem('userName', decodedName);
+        setUser({ name: decodedName, role: "Employee" });
+      }
+
+      setIsAuthenticated(true);
+      
+      // Clear address bar completely for security
+      window.history.replaceState({}, document.title, "/dashboard");
+    }
+
+    setLoading(false);
+  }, []);
+
+  // PATH 2: A callback function passed to standard username/password logins
+  const handleSuccessLogin = (token, name) => {
+    localStorage.setItem('authToken', token);
+    localStorage.setItem('userName', name);
+    
+    setUser({ name: name, role: "Employee" });
+    setIsAuthenticated(true);
+  };
+
+  // PATH 3: Global Logout Cleaner
+  const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userName');
+    
+    setUser({ name: "User", role: "Employee" });
+    setIsAuthenticated(false);
+  };
+
+  if (loading) {
+    return <div className="h-screen w-screen bg-zinc-950 flex items-center justify-center text-white">Loading...</div>;
+  }
+
+  return (
+    <Router>
+      <Routes>
+        <Route 
+          path="/login" 
+          element={
+            !isAuthenticated ? (
+              // Pass the new handler down into your form layout component
+              <LoginPage handleLogin={handleSuccessLogin} />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
+          } 
+        />
+
+        <Route path="/" element={<LandingPage />} />
+
+        <Route 
+          path="/dashboard" 
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <MainLayout user={user} handleLogout={handleLogout} />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<OverviewPage />} />
+          <Route path="cv-builder" element={<CVBuilderPage />} />
+          <Route path="jobs" element={<JobsPage />} />
+        </Route>
+      </Routes>
+    </Router>
+  );
 }
