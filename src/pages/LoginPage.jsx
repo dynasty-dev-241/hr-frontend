@@ -1,6 +1,6 @@
 import React from 'react';
 import { Lock } from 'lucide-react';
-import { handleLogin } from "../utils/AuthenticationUtilities";
+import { handleGoogleLogin, handleLogin } from "../utils/AuthenticationUtilities";
 
 export default function LoginPage() {
   return (
@@ -10,12 +10,25 @@ export default function LoginPage() {
           <Lock size={24} />
         </div>
         <h2 className="text-2xl font-bold text-zinc-900">HR Nexus Auth</h2>
-        <button 
-          onClick={handleLogin}
-          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold transition-colors"
-        >
-          Sign In
-        </button>
+        <div className="flex gap-4">
+          <div className="flex justify-center gap-4 w-full">
+            <button
+              onClick={handleLogin}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-semibold transition-colors cursor-pointer"
+            >
+              Sign In
+            </button>
+
+            <button
+              onClick={handleGoogleLogin}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold transition-colors cursor-pointer px-4 py-2"
+            >
+              Sign In with Google
+            </button>
+          </div>
+
+        </div>
+
       </div>
     </div>
   );
