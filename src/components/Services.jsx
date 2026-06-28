@@ -1,15 +1,15 @@
 const services = [
   {
     title: "CV Builder",
-    desc: "Create professional CVs in minutes with guided templates.",
+    desc: "More than 1000 number of users choose from our over 50 CV Formats.",
   },
   {
     title: "Job Matching",
-    desc: "Get matched with jobs based on your skills and experience.",
+    desc: "50 Newly submitted jobs, browse and select from the list.",
   },
   {
     title: "Employer Portal",
-    desc: "Employers can post jobs and find qualified Employees.",
+    desc: "Hire the best hand from over 10,000 job seekers.",
   },
   {
     title: "Skill Development",
