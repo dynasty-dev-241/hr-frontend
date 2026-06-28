@@ -3,9 +3,23 @@ import { Building, MapPin } from 'lucide-react';
 
 export default function JobsPage() {
   const jobs = [
-    { id: 1, title: 'Backend Engineer (Node.js)', company: 'Syarpa Inc.', location: 'Remote, NG', type: 'Full-time', status: 'Open' },
-    { id: 2, title: 'Full-stack Developer', company: 'Peeps Inc.', location: 'Lagos, NG', type: 'Full-time', status: 'Applied' }
-  ];
+  { id: 1, title: 'Backend Engineer (Node.js)', company: 'Syarpa Inc.', location: 'Remote, NG', type: 'Full-time', status: 'Open' },
+  { id: 2, title: 'Frontend Developer (React)', company: 'Paystack', location: 'Lagos, NG', type: 'Full-time', status: 'Applied' },
+  { id: 3, title: 'Mobile Engineer (Flutter)', company: 'Moniepoint', location: 'Remote', type: 'Full-time', status: 'Applied' },
+  { id: 4, title: 'DevOps Specialist', company: 'Interswitch', location: 'Lagos, NG', type: 'Full-time', status: 'Open' },
+  { id: 5, title: 'UI/UX Product Designer', company: 'PiggyVest', location: 'Hybrid, Lagos', type: 'Full-time', status: 'Open' },
+  { id: 6, title: 'Data Analyst', company: 'Helium Health', location: 'Remote, NG', type: 'Contract', status: 'Open' },
+  { id: 7, title: 'QA Automation Engineer', company: 'Brass Banking', location: 'Lagos, NG', type: 'Full-time', status: 'Applied' },
+  { id: 8, title: 'Product Manager', company: 'Reliance Health', location: 'Hybrid, Lagos', type: 'Full-time', status: 'Applied' },
+  { id: 9, title: 'Cybersecurity Analyst', company: 'MainOne', location: 'Lagos, NG', type: 'Full-time', status: 'Open' },
+  { id: 10, title: 'Technical Writer', company: 'Syarpa Inc.', location: 'Remote', type: 'Part-time', status: 'Open' },
+  { id: 11, title: 'Python Django Developer', company: 'Peeps Inc.', location: 'Remote, NG', type: 'Full-time', status: 'Applied' },
+  { id: 12, title: 'Cloud Architect (AWS)', company: 'Andela', location: 'Remote', type: 'Full-time', status: 'Open' },
+  { id: 13, title: 'Machine Learning Engineer', company: 'Data Science NG', location: 'Hybrid, Lagos', type: 'Contract', status: 'Open' },
+  { id: 14, title: 'Golang Software Engineer', company: 'Kuda Bank', location: 'Lagos, NG', type: 'Full-time', status: 'Applied' },
+  { id: 15, title: 'Scrum Master', company: 'Flutterwave', location: 'Remote, NG', type: 'Full-time', status: 'Applied' }
+];
+
 
   return (
     <div className="space-y-6">
