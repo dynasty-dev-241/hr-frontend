@@ -8,21 +8,22 @@ import OverviewPage from './pages/OverviewPage';
 import CVBuilderPage from './pages/CVBuilderPage';
 import JobsPage from './pages/JobsPage';
 import LandingPage from "./pages/LandingPage";
+import Testing from './components/Testing';
 
 export default function App() {
   // Check for existing token upon initial component mount
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return !!localStorage.getItem('authToken');
   });
-  
+
   const [loading, setLoading] = useState(true);
 
   // Initialize the user state using values already saved in localStorage if they exist
   const [user, setUser] = useState(() => {
     const savedName = localStorage.getItem('userName');
-    return { 
-      name: savedName || "User", 
-      role: "Employee" 
+    return {
+      name: savedName || "User",
+      role: "Employee"
     };
   });
 
@@ -34,7 +35,7 @@ export default function App() {
 
     if (tokenFromUrl) {
       localStorage.setItem('authToken', tokenFromUrl);
-      
+
       if (nameFromUrl) {
         // Decode URI characters (like converting %20 back into a space)
         const decodedName = decodeURIComponent(nameFromUrl);
@@ -43,7 +44,7 @@ export default function App() {
       }
 
       setIsAuthenticated(true);
-      
+
       // Clear address bar completely for security
       window.history.replaceState({}, document.title, "/dashboard");
     }
@@ -55,7 +56,7 @@ export default function App() {
   const handleSuccessLogin = (token, name) => {
     localStorage.setItem('authToken', token);
     localStorage.setItem('userName', name);
-    
+
     setUser({ name: name, role: "Employee" });
     setIsAuthenticated(true);
   };
@@ -64,7 +65,7 @@ export default function App() {
   const handleLogout = () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('userName');
-    
+
     setUser({ name: "User", role: "Employee" });
     setIsAuthenticated(false);
   };
@@ -76,8 +77,8 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        <Route 
-          path="/login" 
+        <Route
+          path="/login"
           element={
             !isAuthenticated ? (
               // Pass the new handler down into your form layout component
@@ -85,13 +86,15 @@ export default function App() {
             ) : (
               <Navigate to="/dashboard" replace />
             )
-          } 
+          }
         />
+        {/* <Route path="test" element={<Testing />} /> */}
+
 
         <Route path="/" element={<LandingPage />} />
 
-        <Route 
-          path="/dashboard" 
+        <Route
+          path="/dashboard"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <MainLayout user={user} handleLogout={handleLogout} />
