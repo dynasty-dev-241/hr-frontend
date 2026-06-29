@@ -13,7 +13,7 @@ import {
   X
 } from 'lucide-react';
 
-export default function App() {
+export default function Dashboard() {
   const [user, setUser] = useState({ name: localStorage.fullName, role: 'Employee' });
   const [metrics, setMetrics] = useState({ applicationsSent: 0, interviewsScheduled: 0, profileStrength: '0%' });
   const [activities, setActivities] = useState([]);
