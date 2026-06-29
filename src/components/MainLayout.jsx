@@ -22,9 +22,6 @@ export default function MainLayout({ user, handleLogout }) {
 
   return (
     <div className="flex h-screen bg-slate-50 text-black font-sans relative overflow-hidden">
-      <h1 className="text-red-600 text-4xl">
-        TEST BUILD 12345
-      </h1>
       {/* SIDEBAR */}
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-64 bg-black text-white flex-col justify-between p-6 shrink-0">
