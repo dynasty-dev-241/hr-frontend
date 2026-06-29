@@ -14,6 +14,9 @@ export default function MainLayout({ user, handleLogout }) {
 
   return (
     <div className="flex h-screen bg-slate-50 text-black font-sans">
+      <h1 className="text-red-600 text-4xl">
+        TEST BUILD 12345
+      </h1>
       {/* SIDEBAR */}
       <aside className="w-64 bg-black text-white flex flex-col justify-between p-6">
         <div>
@@ -23,21 +26,21 @@ export default function MainLayout({ user, handleLogout }) {
           </div>
 
           <nav className="space-y-2">
-            <NavLink 
-              to="/dashboard" 
+            <NavLink
+              to="/dashboard"
               end
               className={({ isActive }) => `w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:bg-zinc-900 hover:text-white'}`}
             >
               <User size={18} /> Overview
             </NavLink>
-            <NavLink 
-              to="/dashboard/cv-builder" 
+            <NavLink
+              to="/dashboard/cv-builder"
               className={({ isActive }) => `w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:bg-zinc-900 hover:text-white'}`}
             >
               <FileText size={18} /> Build / Manage CV
             </NavLink>
-            <NavLink 
-              to="/dashboard/jobs" 
+            <NavLink
+              to="/dashboard/jobs"
               className={({ isActive }) => `w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:bg-zinc-900 hover:text-white'}`}
             >
               <Briefcase size={18} /> Apply for Jobs
@@ -45,7 +48,7 @@ export default function MainLayout({ user, handleLogout }) {
           </nav>
         </div>
 
-        <button 
+        <button
           onClick={handleLogout}
           className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-400 hover:text-red-400 transition-colors w-full text-left"
         >
