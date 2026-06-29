@@ -9,11 +9,9 @@ import {
   X,
 } from 'lucide-react';
 
-const [greeting, setGreeting] = useState('Hello');
-const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
 export default function MainLayout({ user, handleLogout }) {
   const [greeting, setGreeting] = useState('Hello');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const hr = new Date().getHours();
