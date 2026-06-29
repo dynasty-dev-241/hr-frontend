@@ -8,7 +8,7 @@ import OverviewPage from './pages/OverviewPage';
 import CVBuilderPage from './pages/CVBuilderPage';
 import JobsPage from './pages/JobsPage';
 import LandingPage from "./pages/LandingPage";
-import Testing from './components/Testing';
+// import Testing from './components/Testing';
 
 export default function App() {
   // Check for existing token upon initial component mount
