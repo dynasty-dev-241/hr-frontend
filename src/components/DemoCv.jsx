@@ -1,0 +1,389 @@
+import React, { useState } from 'react';
+import {
+    Plus,
+    FileText,
+    Eye,
+    Download,
+    Trash2,
+    CheckCircle,
+    Search,
+    SlidersHorizontal,
+    Sparkles,
+    X,
+    Mail,
+    Phone,
+    MapPin,
+    Globe,
+    Briefcase,
+    GraduationCap,
+    Code
+} from 'lucide-react';
+
+import { useNavigate } from 'react-router-dom';
+
+export default function CVBuilderPage() {
+
+    const navigate = useNavigate();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedCv, setSelectedCv] = useState(null);
+
+    // Expanded core professional profile details for the live modal renderer
+    const userData = {
+        name: "Emmanuel Oluwole",
+        title: "Senior Full Stack Engineer",
+        contact: {
+            email: "emmanuel.oluwole@example.com",
+            phone: "+234 812 345 6789",
+            location: "Lagos, Nigeria",
+            github: "github.com/emmanuel-oluwole"
+        },
+        summary: "Performance-driven Software Engineer with 5+ years of experience designing scalable web architectures, writing robust microservices, and leading frontend engineering teams. Specialized in TypeScript, React, Node.js, and cloud native system deployments.",
+        experience: [
+            {
+                role: "Senior Full Stack Engineer",
+                company: "TechNexus Solutions",
+                period: "2024 - Present",
+                bullets: [
+                    "Architected real-time dashboard engines handling 50k+ concurrent websocket events cleanly.",
+                    "Optimized backend database indexing queries, shaving off 120ms from average REST endpoint latency profiles.",
+                    "Mentored 6 junior and mid-level developers on structural clean code principles and TypeScript best practices."
+                ]
+            },
+            {
+                role: "Software Engineer II",
+                company: "Innovate Digital Hub",
+                period: "2021 - 2024",
+                bullets: [
+                    "Migrated legacy monolithic systems into decoupled AWS serverless microservices, dropping operations costs by 22%.",
+                    "Maintained a comprehensive internal React UI design tokens library to ensure clean cross-team aesthetic consistency."
+                ]
+            }
+        ],
+        education: [
+            { degree: "B.Sc. Computer Science", school: "University of Lagos", period: "2017 - 2021" }
+        ],
+        skills: ["TypeScript", "React / Next.js", "Node.js", "Express", "PostgreSQL", "Docker", "AWS", "Tailwind CSS", "GraphQL"]
+    };
+
+    const [demoCvs, setDemoCvs] = useState([
+        {
+            id: 'cv_1',
+            title: 'Emmanuel_Oluwole_FullStack_2026.pdf',
+            template: 'ATS-Friendly Minimalist',
+            columns: 'Single Column',
+            updatedAt: '2 hours ago',
+            matchScore: 94,
+            isActive: true,
+        },
+        {
+            id: 'cv_2',
+            title: 'Emmanuel_Oluwole_Executive_Senior.pdf',
+            template: 'Modern Executive',
+            columns: 'Two-Column Hybrid',
+            updatedAt: '3 days ago',
+            matchScore: 88,
+            isActive: false,
+        },
+        {
+            id: 'cv_3',
+            title: 'Oluwole_Emmanuel_CloudEngineer_v2.pdf',
+            template: 'Technical Professional',
+            columns: 'Single Column (Compact)',
+            updatedAt: '2 weeks ago',
+            matchScore: 91,
+            isActive: false,
+        },
+        {
+            id: 'cv_4',
+            title: 'Emmanuel_Oluwole_CreativePortfolio.pdf',
+            template: 'Creative Infographic',
+            columns: 'Left Sidebar Accent',
+            updatedAt: '1 month ago',
+            matchScore: 76,
+            isActive: false,
+        },
+        {
+            id: 'cv_5',
+            title: 'Emmanuel_Oluwole_Academic_CV.pdf',
+            template: 'Classic Academic (CV)',
+            columns: 'Multi-page Standard',
+            updatedAt: '3 months ago',
+            matchScore: 82,
+            isActive: false,
+        },
+    ]);
+
+    const handleSetActive = (id) => {
+        setDemoCvs(prev => prev.map(cv => ({ ...cv, isActive: cv.id === id })));
+    };
+
+    const handleDelete = (id) => {
+        setDemoCvs(prev => prev.filter(cv => cv.id !== id));
+    };
+
+    const filteredCvs = demoCvs.filter(cv =>
+        cv.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        cv.template.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    return (
+        <div className="space-y-8 font-sans text-black relative">
+
+            {/* HEADER CONTROLS */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <div>
+                    <h2 className="text-xl font-bold text-zinc-900">CV Builder & Manager</h2>
+                    <p className="text-sm text-gray-500">Create, test, and alternate active layouts for job applications.</p>
+                </div>
+
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <div className="relative flex-1 sm:flex-initial">
+                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                        <input
+                            type="text"
+                            placeholder="Search past templates..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full sm:w-64 pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            {/* COMPONENT GRID WORKSPACE */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                {/* NEW BUILD TRIGGER */}
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:border-emerald-500 bg-white transition-all min-h-[250px] cursor-pointer group shadow-sm">
+                    <div className="p-4 bg-emerald-50 text-emerald-600 rounded-full group-hover:bg-emerald-600 group-hover:text-white transition-colors mb-4" onClick={() => navigate("/demo-login")}>
+                        <Plus size={24} />
+                    </div>
+                    <h4 className="font-bold text-sm text-zinc-900">Build a New CV Layout</h4>
+                    <p className="text-xs text-gray-400 mt-1 max-w-[200px]">Launch the live constructor to build from first principles.</p>
+                </div>
+
+                {/* PAST CVS HISTORIC ITERATIONS */}
+                {filteredCvs.map((cv) => (
+                    <div
+                        key={cv.id}
+                        className={`bg-white rounded-xl border p-6 flex flex-col justify-between transition-all min-h-[250px] relative shadow-sm ${cv.isActive ? 'border-emerald-500 ring-2 ring-emerald-500/10' : 'border-gray-200 hover:border-gray-300'
+                            }`}
+                    >
+                        <div>
+                            <div className="flex items-start justify-between gap-2 mb-3">
+                                <div className="p-2.5 bg-zinc-900 text-white rounded-lg shrink-0 shadow-inner">
+                                    <FileText size={20} />
+                                </div>
+
+                                <div className="flex items-center gap-1 bg-zinc-50 border border-gray-100 px-2 py-1 rounded-md text-xs font-semibold text-zinc-700">
+                                    <Sparkles size={12} className="text-amber-500" />
+                                    <span>{cv.matchScore}% ATS</span>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1">
+                                <h4 className="font-bold text-sm text-zinc-950 truncate" title={cv.title}>
+                                    {cv.title}
+                                </h4>
+                                <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
+                                    <SlidersHorizontal size={12} />
+                                    <span>{cv.template}</span>
+                                </div>
+                                <p className="text-[11px] text-zinc-400 font-medium">
+                                    Layout: {cv.columns} • Updated {cv.updatedAt}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1 shrink-0">
+                                {cv.isActive ? (
+                                    <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">
+                                        <CheckCircle size={14} /> Active
+                                    </span>
+                                ) : (
+                                    <button
+                                        onClick={() => handleSetActive(cv.id)}
+                                        className="text-xs font-semibold text-zinc-500 hover:text-black hover:bg-zinc-100 border border-gray-200 px-2.5 py-1 rounded-md transition-colors"
+                                    >
+                                        Use Layout
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="flex items-center gap-1">
+                                {/* CLICK ON EYE ICON TRIGGERS LIVE MODAL VIEW PANEL */}
+                                <button
+                                    onClick={() => setSelectedCv(cv)}
+                                    className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent hover:border-zinc-200 rounded-md transition-all"
+                                    title="Preview Template Structure"
+                                >
+                                    <Eye size={16} />
+                                </button>
+                                <button className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded-md transition-colors cursor-pointer">
+                                    <Download size={16} onClick={() => navigate("/demo-login")} />
+                                </button>
+                                {!cv.isActive && (
+                                    <button
+                                        onClick={() => handleDelete(cv.id)}
+                                        className="p-1.5 text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+            
+            {selectedCv && (
+                <div className="fixed inset-0 bg-zinc-950/60 z-50 flex justify-end transition-opacity duration-300 animate-fadeIn p-0 sm:p-4">
+                    <div className="w-full max-w-4xl bg-zinc-100 h-full rounded-none sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slideLeft">
+
+                        {/* PREVIEW BAR UTILITIES */}
+                        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shrink-0">
+                            <div className="min-w-0">
+                                <span className="text-[10px] uppercase tracking-widest bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
+                                    Preview State
+                                </span>
+                                <h3 className="text-sm font-bold text-zinc-950 truncate mt-1">{selectedCv.title}</h3>
+                                <p className="text-xs text-gray-400 truncate">Template Layout Archetype: {selectedCv.template}</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button className="flex items-center gap-1.5 px-3 py-1.5 bg-black text-white rounded-lg text-xs font-semibold hover:bg-zinc-800 transition-colors cursor-pointer"  onClick={() => navigate("/demo-login")}>
+                                    <Download size={14} /> Download PDF
+                                </button>
+                                <button
+                                    onClick={() => setSelectedCv(null)}
+                                    className="p-1.5 text-gray-400 hover:text-black hover:bg-zinc-100 rounded-lg transition-colors"
+                                >
+                                    <X size={20} />
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* LIVE DOCUMENT TEMPLATE RENDER CONTAINER */}
+                        <div className="flex-1 overflow-y-auto p-4 md:p-8 flex justify-center">
+
+                            {/* THE WHITE PAPER LAYOUT SHEET */}
+                            <div className="w-full max-w-3xl bg-white shadow-md border border-gray-200/60 min-h-[1000px] text-zinc-900 p-6 md:p-10 text-xs leading-relaxed">
+
+                                {/* CONDITIONAL ARCHETYPE LAYOUT 1: MODERN EXECUTIVE / TWO-COLUMN */}
+                                {selectedCv.columns.includes('Two-Column') || selectedCv.columns.includes('Sidebar') ? (
+                                    <div className="grid grid-cols-3 gap-8">
+                                        {/* LEFT SIDEBAR ACCENT ACCENT COLUMN */}
+                                        <div className="col-span-1 bg-zinc-50 -m-6 md:-m-10 p-6 border-r border-zinc-200/60 space-y-6 pt-10">
+                                            <div className="space-y-1">
+                                                <h1 className="text-xl font-extrabold text-zinc-950 tracking-tight">{userData.name}</h1>
+                                                <p className="text-xs font-semibold text-emerald-600">{userData.title}</p>
+                                            </div>
+
+                                            <div className="space-y-2 text-[11px] text-zinc-600 pt-4">
+                                                <div className="flex items-center gap-2"><Mail size={12} /> <span className="truncate">{userData.contact.email}</span></div>
+                                                <div className="flex items-center gap-2"><Phone size={12} /> <span>{userData.contact.phone}</span></div>
+                                                <div className="flex items-center gap-2"><MapPin size={12} /> <span>{userData.contact.location}</span></div>
+                                                <div className="flex items-center gap-2"><Globe size={12} /> <span className="truncate">{userData.contact.github}</span></div>
+                                            </div>
+
+                                            <div className="space-y-2 pt-4">
+                                                <h3 className="font-bold uppercase tracking-wider text-zinc-950 text-[10px] border-b border-zinc-300 pb-1 flex items-center gap-1"><Code size={12} /> Core Skills</h3>
+                                                <div className="flex flex-wrap gap-1 pt-1">
+                                                    {userData.skills.map((s, i) => (
+                                                        <span key={i} className="bg-zinc-200 text-zinc-800 px-1.5 py-0.5 rounded text-[10px] font-medium">{s}</span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* RIGHT MAIN CORE DOCUMENT BODY */}
+                                        <div className="col-span-2 space-y-6">
+                                            <div className="space-y-2">
+                                                <h3 className="font-bold uppercase tracking-wider text-zinc-950 text-[10px] border-b border-zinc-200 pb-1">Professional Snapshot</h3>
+                                                <p className="text-zinc-600 text-justify">{userData.summary}</p>
+                                            </div>
+
+                                            <div className="space-y-4">
+                                                <h3 className="font-bold uppercase tracking-wider text-zinc-950 text-[10px] border-b border-zinc-200 pb-1">Professional History</h3>
+                                                {userData.experience.map((exp, idx) => (
+                                                    <div key={idx} className="space-y-1.5">
+                                                        <div className="flex justify-between font-bold text-zinc-950">
+                                                            <span>{exp.role} — <span className="text-zinc-500 font-normal">{exp.company}</span></span>
+                                                            <span className="text-zinc-400 text-[11px]">{exp.period}</span>
+                                                        </div>
+                                                        <ul className="list-disc list-inside space-y-1 pl-1 text-zinc-600">
+                                                            {exp.bullets.map((b, i) => <li key={i} className="text-justify"><span className="-ml-1.5">{b}</span></li>)}
+                                                        </ul>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    /* CONDITIONAL ARCHETYPE LAYOUT 2: ATS SINGLE COLUMN ARCHETYPE */
+                                    <div className="space-y-6">
+                                        {/* STANDARD CENTERED TOP HEADER */}
+                                        <div className="text-center space-y-2 border-b-2 border-zinc-950 pb-4">
+                                            <h1 className="text-2xl font-black text-zinc-950 tracking-wide uppercase">{userData.name}</h1>
+                                            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-zinc-600 font-medium text-[11px]">
+                                                <span className="flex items-center gap-1"><Mail size={12} /> {userData.contact.email}</span>
+                                                <span className="flex items-center gap-1"><Phone size={12} /> {userData.contact.phone}</span>
+                                                <span className="flex items-center gap-1"><MapPin size={12} /> {userData.contact.location}</span>
+                                                <span className="flex items-center gap-1"><Globe size={12} /> {userData.contact.github}</span>
+                                            </div>
+                                        </div>
+
+                                        {/* SUMMARY SECTION */}
+                                        <div className="space-y-1.5">
+                                            <h2 className="font-bold uppercase tracking-widest text-zinc-950 border-b border-zinc-300 pb-0.5 text-[11px] flex items-center gap-2"><Briefcase size={14} /> Professional Summary</h2>
+                                            <p className="text-zinc-600 text-justify">{userData.summary}</p>
+                                        </div>
+
+                                        {/* WORK EXPERIENCE */}
+                                        <div className="space-y-4">
+                                            <h2 className="font-bold uppercase tracking-widest text-zinc-950 border-b border-zinc-300 pb-0.5 text-[11px] flex items-center gap-2"><Briefcase size={14} /> Work Experience</h2>
+                                            {userData.experience.map((exp, idx) => (
+                                                <div key={idx} className="space-y-1">
+                                                    <div className="flex justify-between font-bold text-zinc-950 text-sm">
+                                                        <span>{exp.role} <span className="font-normal text-zinc-500">| {exp.company}</span></span>
+                                                        <span className="text-zinc-500 font-medium text-xs">{exp.period}</span>
+                                                    </div>
+                                                    <ul className="list-disc space-y-0.5 pl-4 text-zinc-600">
+                                                        {exp.bullets.map((b, i) => <li key={i} className="text-justify">{b}</li>)}
+                                                    </ul>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {/* CORE TECH CAPABILITIES */}
+                                        <div className="space-y-1.5">
+                                            <h2 className="font-bold uppercase tracking-widest text-zinc-950 border-b border-zinc-300 pb-0.5 text-[11px] flex items-center gap-2"><Code size={14} /> Core Skills & Technologies</h2>
+                                            <p className="text-zinc-600 font-medium">
+                                                {userData.skills.join(' • ')}
+                                            </p>
+                                        </div>
+
+                                        {/* ACADEMICS */}
+                                        <div className="space-y-2">
+                                            <h2 className="font-bold uppercase tracking-widest text-zinc-950 border-b border-zinc-300 pb-0.5 text-[11px] flex items-center gap-2"><GraduationCap size={14} /> Education</h2>
+                                            {userData.education.map((edu, idx) => (
+                                                <div key={idx} className="flex justify-between font-bold text-zinc-950">
+                                                    <span>{edu.degree} <span className="font-normal text-zinc-500">— {edu.school}</span></span>
+                                                    <span className="text-zinc-400 font-normal">{edu.period}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                    </div>
+                                )}
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            )}
+
+        </div>
+    );
+}

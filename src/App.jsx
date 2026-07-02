@@ -8,6 +8,9 @@ import OverviewPage from './pages/OverviewPage';
 import CVBuilderPage from './pages/CVBuilderPage';
 import JobsPage from './pages/JobsPage';
 import LandingPage from "./pages/LandingPage";
+import DemoCv from "../src/components/DemoCv";
+import DemoBrowseJobs from "../src/components/DemoBrowseJobs";
+import DemoLogin from "../src/components/DemoLogin";
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -92,6 +95,9 @@ export default function App() {
 
 
         <Route path="/" element={<LandingPage />} />
+        <Route path="/demo-create-cv" element={<DemoCv />} />
+        <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
+        <Route path="/demo-login" element={<DemoLogin />} />
 
         <Route
           path="/dashboard"
@@ -101,9 +107,10 @@ export default function App() {
             </ProtectedRoute>
           }
         >
+          
           <Route index element={<OverviewPage />} />
-          <Route path="cv-builder" element={<CVBuilderPage />} />
-          <Route path="jobs" element={<JobsPage />} />
+            <Route path="cv-builder" element={<CVBuilderPage />} />
+            <Route path="jobs" element={<JobsPage />} />
         </Route>
       </Routes>
     </Router>
