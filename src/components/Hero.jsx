@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 export default function Hero() {
 
   const navigate = useNavigate();
-  
+
   const CreateCVBtn = () => {
     window.location.href = "https://google.com";
   }
@@ -30,7 +30,6 @@ export default function Hero() {
         <button className="border border-gray-300 text-[#0B0F19] px-6 py-3 rounded-md hover:bg-gray-100 transition cursor-pointer" onClick={() => navigate("/demo-browse-jobs")}>
           Browse Jobs
         </button>
-        <h2>Hey there!!!!!!!!!!!!!!!!!</h2>
       </div>
     </section>
   );
