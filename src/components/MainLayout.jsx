@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { useNavigate, NavLink, Outlet } from 'react-router-dom';
 import {
   User,
   FileText,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 
 export default function MainLayout({ user, handleLogout }) {
+  const navigate = useNavigate();
   const [greeting, setGreeting] = useState('Hello');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -31,7 +32,7 @@ export default function MainLayout({ user, handleLogout }) {
               H
             </div>
 
-            <span className="text-xl font-bold tracking-wider">
+            <span className="text-xl font-bold tracking-wider" onClick={() => navigate("/")}>
               HR<span className="text-emerald-500">Nexus</span>
             </span>
           </div>
@@ -105,7 +106,7 @@ export default function MainLayout({ user, handleLogout }) {
                     H
                   </div>
 
-                  <span className="text-xl font-bold tracking-wider">
+                  <span className="text-xl font-bold tracking-wider" onClick={() => navigate()}>
                     HR<span className="text-emerald-500">Nexus</span>
                   </span>
                 </div>
