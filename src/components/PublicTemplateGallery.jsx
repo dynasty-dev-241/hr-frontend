@@ -3,7 +3,7 @@
 // routes to sign-in to unlock the full catalog.
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTemplates } from './useTemplates';
+import { useTemplates } from './UseTemplates';
 import TemplateCard from './TemplateCard';
 import TemplateCardSkeleton from './TemplateCardSkeleton';
 import Navbar from './Navbar';
