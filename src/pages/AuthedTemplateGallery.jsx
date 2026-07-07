@@ -51,7 +51,7 @@ export default function AuthedTemplateGallery() {
                 />
             </div>
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-1 lg:grid-cols-3">
                 {loading
                     ? Array.from({ length: 10 }).map((_, i) => <TemplateCardSkeleton key={i} />)
                     : filtered.map((template) => (
