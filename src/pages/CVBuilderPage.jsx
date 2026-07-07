@@ -18,10 +18,18 @@ import {
   GraduationCap,
   Code
 } from 'lucide-react';
+import AuthedTemplateGallery from '../components/AuthedTemplateGallery';
+import { useNavigate } from 'react-router-dom';
+
 
 export default function CVBuilderPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCv, setSelectedCv] = useState(null);
+  const navigate = useNavigate();
+
+  const moveToAuthedTemplate = () => {
+    window.location.href = "../components/AuthedTemplateGallery.jsx";
+  }
 
   // Expanded core professional profile details for the live modal renderer
   const userData = {
@@ -150,7 +158,7 @@ export default function CVBuilderPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         
         {/* NEW BUILD TRIGGER */}
-        <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:border-emerald-500 bg-white transition-all min-h-[250px] cursor-pointer group shadow-sm">
+        <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:border-emerald-500 bg-white transition-all min-h-[250px] cursor-pointer group shadow-sm" onClick={() => Navigate("/my-templates")}>
           <div className="p-4 bg-emerald-50 text-emerald-600 rounded-full group-hover:bg-emerald-600 group-hover:text-white transition-colors mb-4">
             <Plus size={24} />
           </div>
