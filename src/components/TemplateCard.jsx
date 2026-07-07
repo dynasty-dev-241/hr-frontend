@@ -1,5 +1,5 @@
 // TemplateCard.jsx
-import { getThumbnailUrl } from './useTemplates';
+import { getThumbnailUrl } from './UseTemplates';
 
 export default function TemplateCard({ template, onSelect }) {
     return (
