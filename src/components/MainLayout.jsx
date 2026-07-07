@@ -139,7 +139,7 @@ export default function MainLayout({ user, handleLogout }) {
                     icon: <Briefcase size={18} />,
                   },
                   {
-                    to: "/dashboard/templates",
+                    to: "/dashboard/available-templates",
                     label: "See All Templates",
                     icon: <FileUser size={18} />,
                   },
