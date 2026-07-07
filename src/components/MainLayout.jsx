@@ -22,6 +22,13 @@ export default function MainLayout({ user, handleLogout }) {
     else setGreeting('Good evening');
   }, []);
 
+  const NAV_ITEMS = [
+    { to: "/dashboard", label: "Overview", icon: <User size={18} />, end: true },
+    { to: "/dashboard/cv-builder", label: "Build / Manage CV", icon: <FileText size={18} /> },
+    { to: "/dashboard/jobs", label: "Apply for Jobs", icon: <Briefcase size={18} /> },
+    { to: "/dashboard/available-templates", label: "See All Templates", icon: <FileUser size={18} /> },
+  ];
+
   return (
     <div className="flex h-screen bg-slate-50 text-black font-sans relative overflow-hidden">
       {/* SIDEBAR */}
@@ -38,7 +45,7 @@ export default function MainLayout({ user, handleLogout }) {
             </span>
           </div>
 
-          <nav className="space-y-2">
+          {/* <nav className="space-y-2">
             <NavLink
               to="/dashboard"
               end
@@ -78,6 +85,37 @@ export default function MainLayout({ user, handleLogout }) {
               <Briefcase size={18} />
               Apply for Jobs
             </NavLink>
+
+            <NavLink
+              to="/dashboard/available-templates"
+              className={({ isActive }) =>
+                `w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-gray-400 hover:bg-zinc-900 hover:text-white'
+                }`
+              }
+            >
+              <FileUser size={18} />
+              See All Templates
+            </NavLink>
+          </nav> */}
+          <nav className="space-y-2">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive
+                    ? 'bg-emerald-600 text-white'
+                    : 'text-gray-400 hover:bg-zinc-900 hover:text-white'
+                  }`
+                }
+              >
+                {item.icon}
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
         </div>
 
@@ -107,7 +145,7 @@ export default function MainLayout({ user, handleLogout }) {
                     H
                   </div>
 
-                  <span className="text-xl font-bold tracking-wider" onClick={() => navigate()}>
+                  <span className="text-xl font-bold tracking-wider" onClick={() => navigate("/dashboard")}>
                     HR<span className="text-emerald-500">Nexus</span>
                   </span>
                 </div>
