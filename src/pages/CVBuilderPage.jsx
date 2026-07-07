@@ -158,7 +158,7 @@ export default function CVBuilderPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         
         {/* NEW BUILD TRIGGER */}
-        <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:border-emerald-500 bg-white transition-all min-h-[250px] cursor-pointer group shadow-sm" onClick={() => navigate("/available-templates")}>
+        <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:border-emerald-500 bg-white transition-all min-h-[250px] cursor-pointer group shadow-sm" onClick={() => navigate("/dashboard/available-templates")}>
           <div className="p-4 bg-emerald-50 text-emerald-600 rounded-full group-hover:bg-emerald-600 group-hover:text-white transition-colors mb-4">
             <Plus size={24} />
           </div>

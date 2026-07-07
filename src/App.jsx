@@ -86,7 +86,6 @@ export default function App() {
           path="/login"
           element={
             !isAuthenticated ? (
-              // Pass the new handler down into your form layout component
               <LoginPage handleLogin={handleSuccessLogin} />
             ) : (
               <Navigate to="/dashboard" replace />
