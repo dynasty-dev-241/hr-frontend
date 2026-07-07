@@ -82,7 +82,7 @@ export default function MainLayout({ user, handleLogout }) {
 
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-400 hover:text-red-400 transition-colors"
+          className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-400 hover:text-red-400 transition-colors cursor-pointer"
         >
           <LogOut size={18} />
           Logout

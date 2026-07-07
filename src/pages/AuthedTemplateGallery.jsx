@@ -4,9 +4,9 @@
 
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTemplates } from './UseTemplates';
-import TemplateCard from './TemplateCard';
-import TemplateCardSkeleton from './TemplateCardSkeleton';
+import { useTemplates } from '../components/UseTemplates';
+import TemplateCard from '../components/TemplateCard';
+import TemplateCardSkeleton from '../components/TemplateCardSkeleton';
 
 export default function AuthedTemplateGallery() {
     const { templates, loading, error } = useTemplates();
