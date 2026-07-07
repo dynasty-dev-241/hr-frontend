@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
+import AuthedTemplateGallery from './components/AuthedTemplateGallery';
+import CVBuilderPage from './pages/CVBuilderPage';
 import MainLayout from './components/MainLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import OverviewPage from './pages/OverviewPage';
-import CVBuilderPage from './pages/CVBuilderPage';
 import JobsPage from './pages/JobsPage';
 import LandingPage from "./pages/LandingPage";
 import DemoCv from "../src/components/DemoCv";
 import DemoBrowseJobs from "../src/components/DemoBrowseJobs";
 import DemoLogin from "../src/components/DemoLogin";
+import PublicTemplateGallery from "../src/components/PublicTemplateGallery"
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -98,12 +100,14 @@ export default function App() {
         <Route path="/demo-create-cv" element={<DemoCv />} />
         <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
         <Route path="/demo-login" element={<DemoLogin />} />
+        <Route path="/templates" element={<PublicTemplateGallery />} />
 
         <Route
           path="/dashboard"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <MainLayout user={user} handleLogout={handleLogout} />
+              {/* <AuthedTemplateGallery path="/my-templates" /> */}
             </ProtectedRoute>
           }
         >
@@ -111,6 +115,7 @@ export default function App() {
           <Route index element={<OverviewPage />} />
             <Route path="cv-builder" element={<CVBuilderPage />} />
             <Route path="jobs" element={<JobsPage />} />
+            <Route path="available-templates" element={<AuthedTemplateGallery />} />
         </Route>
       </Routes>
     </Router>
