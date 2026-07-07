@@ -4,6 +4,7 @@ import {
   User,
   FileText,
   Briefcase,
+  FileUser,
   LogOut,
   Menu,
   X,
@@ -136,6 +137,11 @@ export default function MainLayout({ user, handleLogout }) {
                     to: "/dashboard/jobs",
                     label: "Apply for Jobs",
                     icon: <Briefcase size={18} />,
+                  },
+                  {
+                    to: "/dashboard/templates",
+                    label: "See All Templates",
+                    icon: <FileUser size={18} />,
                   },
                 ].map((item) => (
                   <NavLink
