@@ -9,3 +9,9 @@ export const handleRegister = () => {
 export const handleGoogleLogin = () => {
     window.location.href = "https://hr-backend-0odh.onrender.com/api/v1/auth/google";
 }
+
+export const handleBackToHome = () => {
+    window.location.href = "https://hr-platform-ui-jade.vercel.app/";
+}
+
+// You have to sign in to continue...
