@@ -10,8 +10,10 @@ import {
   MapPin,
   Building,
   Menu,
-  X
+  X, ArrowLeft
 } from 'lucide-react';
+
+import JobsPage from './JobsPage';
 
 export default function Dashboard() {
   const [user, setUser] = useState({ name: localStorage.fullName, role: 'Employee' });
@@ -95,11 +97,16 @@ export default function Dashboard() {
     }
   };
 
+  const PAGE_TITLES = {
+    'cv-builder': 'CV Builder & Manager',
+    'jobs': 'Apply for Jobs',
+  };
+
   /* ─── Nav items (DRY helper to avoid repetition) ──────────────────────── */
   const navItems = [
-    { id: 'overview',    label: 'Overview',          Icon: User      },
-    { id: 'cv-builder',  label: 'Build / Manage CV',  Icon: FileText  },
-    { id: 'jobs',        label: 'Apply for Jobs',     Icon: Briefcase },
+    { id: 'overview', label: 'Overview', Icon: User },
+    { id: 'cv-builder', label: 'Build / Manage CV', Icon: FileText },
+    { id: 'jobs', label: 'Apply for Jobs', Icon: Briefcase },
   ];
 
   const NavLinks = ({ onSelect }) => (
@@ -205,7 +212,7 @@ export default function Dashboard() {
         <header className="bg-white border-b border-gray-200 px-4 md:px-6 lg:px-8 py-3 md:py-4 flex justify-between items-center sticky top-0 z-10">
 
           {/* Left: hamburger + greeting */}
-          <div className="flex items-center gap-2 md:gap-3 min-w-0">
+          {/* <div className="flex items-center gap-2 md:gap-3 min-w-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               className="md:hidden p-1.5 text-black hover:bg-zinc-100 rounded transition-colors shrink-0"
@@ -222,6 +229,63 @@ export default function Dashboard() {
                 Welcome back to your career portal.
               </p>
             </div>
+          </div> */}
+
+          <div className="flex items-center gap-2 md:gap-3 min-w-0">
+
+            {/* Hamburger — mobile only */}
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="md:hidden p-1.5 text-black hover:bg-zinc-100 rounded transition-colors shrink-0"
+              aria-label="Open menu"
+            >
+              <Menu size={22} />
+            </button>
+
+            {/* Back button — visible on all sizes when not on overview */}
+            {activeTab !== 'overview' && (
+              <button
+                onClick={() => setActiveTab('overview')}
+                className="flex items-center gap-1 text-sm font-semibold text-gray-500
+                 hover:text-gray-900 hover:bg-gray-100 px-2 py-1.5 rounded-lg
+                 transition-all shrink-0"
+                aria-label="Back to overview"
+              >
+                <ArrowLeft size={16} />
+                <span className="hidden sm:inline">Back</span>
+              </button>
+            )}
+
+            {/* Title / breadcrumb area */}
+            <div className="min-w-0">
+              {activeTab === 'overview' ? (
+                <>
+                  <h1 className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-zinc-900 truncate">
+                    {greeting},&nbsp;<span className="text-emerald-600">{user.name}</span>! 👋
+                  </h1>
+                  <p className="hidden sm:block text-xs text-gray-500 mt-0.5">
+                    Welcome back to your career portal.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-0.5">
+                    <span
+                      className="hover:text-gray-600 cursor-pointer transition-colors"
+                      onClick={() => setActiveTab('overview')}
+                    >
+                      Dashboard
+                    </span>
+                    <span>/</span>
+                    <span className="text-gray-900 font-semibold">{PAGE_TITLES[activeTab]}</span>
+                  </div>
+                  <h1 className="text-base sm:text-lg font-bold text-zinc-900">
+                    {PAGE_TITLES[activeTab]}
+                  </h1>
+                </>
+              )}
+            </div>
+
           </div>
 
           {/* Right: user badge + avatar */}
