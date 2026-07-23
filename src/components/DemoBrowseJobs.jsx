@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import { useNavigate } from 'react-router-dom';
+import { handleGoogleLogin } from '../utils/AuthenticationUtilities';
 
 
 // ─── API ──────────────────────────────────────────────────────────────────────
@@ -247,12 +248,8 @@ function JobCard({ job, view }) {
           <Globe size={11} />
           <span>Arbeitnow</span>
         </div>
-        <button className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700
-                     text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer" onClick={() => navigate("/demo-login")}> Apply Now </button>
-        {/* <button onClick={() => navigate("/demo-login")}
-          className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700
-                     text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer">
-          Apply Now          </button> */}
+        <button className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer" 
+        onClick={() => navigate("/demo-login")}> Apply Now </button>
       </div>
     </div>
   );
@@ -323,6 +320,8 @@ function Pagination({ meta, page, onPageChange, loading }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function JobsPage() {
+  const navigate = useNavigate();
+
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -389,6 +388,11 @@ export default function JobsPage() {
     return true;
   }), [jobs, search, locationType, jobType, catFilter]);
 
+  const FREE_JOB_LIMIT = 20;
+
+  const displayedJobs = filtered.slice(0, FREE_JOB_LIMIT);
+  const hasMoreJobs = filtered.length > FREE_JOB_LIMIT;
+
   const hasActive = search || locationType !== 'all' || jobType !== 'all' || catFilter !== 'all';
   const clearAll = () => { setSearch(''); setJobType('all'); setLocationType('all'); setCatFilter('all'); };
 
@@ -421,7 +425,7 @@ export default function JobsPage() {
                 : 'Live Job Listings'}
             </h2>
             <p className="text-sm" style={{ color: '#94a3b8' }}>
-              English-language roles worldwide · page {page}{meta?.last_page ? ` of ${meta.last_page}` : ''} · More job sources coming soon... Where f/m/d = female/male/diverse
+              English-language roles worldwide · page {page}{meta?.last_page ? ` of ${meta.last_page}` : ''} · Where f/m/d = female/male/diverse
             </p>
           </div>
 
@@ -647,21 +651,63 @@ export default function JobsPage() {
       ) : (
         /* Job cards */
         <div className={view === 'grid' ? 'grid sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
-          {filtered.map(job => (
+          {/* {filtered.map(job => (
             <JobCard key={job.slug} job={job} view={view} />
+          ))} */}
+
+          {displayedJobs.map(job => (
+            <JobCard
+              key={job.slug}
+              job={job}
+              view={view}
+            />
           ))}
         </div>
       )}
 
-      {/* ── Pagination ────────────────────────────────────────────────────── */}
       {!error && !loading && filtered.length > 0 && (
+        hasMoreJobs ? (
+          <React.Fragment>
+            
+          <div className="text-center py-8">
+            <h1>Over 80+ more jobs exist</h1>
+            <p className="text-gray-500 mb-4">
+              Sign in today to browse all available jobs.
+            </p>
+
+            <button
+              onClick={() => navigate("/demo-login")}
+              className="bg-green-800 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 mr-5 cursor-pointer"
+            >
+              Sign in
+            </button>
+
+            <button
+              onClick={handleGoogleLogin}
+              className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 cursor-pointer"
+            >
+              Sign in with Google
+            </button>
+          </div>
+          </React.Fragment>
+        ) : (
+          <Pagination
+            meta={meta}
+            page={page}
+            onPageChange={handlePageChange}
+            loading={loading}
+          />
+        )
+      )}
+      {/* No pagination for guest users */}
+      {/* {!error && !loading && filtered.length > 0 && (
         <Pagination
           meta={meta}
           page={page}
           onPageChange={handlePageChange}
           loading={loading}
         />
-      )}
+      )} */}
 
     </div>
   );
