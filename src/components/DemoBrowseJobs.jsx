@@ -13,7 +13,11 @@ import { handleGoogleLogin } from '../utils/AuthenticationUtilities';
 
 // ─── API ──────────────────────────────────────────────────────────────────────
 
-const API_BASE = 'https://www.arbeitnow.com/api/job-board-api';
+const API_ENDPOINTS = {
+  jobs: "https://hr-backend-0odh.onrender.com/api/v1/jobs",
+};
+const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/';
+// const API_BASE = 'https://www.arbeitnow.com/api/job-board-api';
 
 // ─── Category config ──────────────────────────────────────────────────────────
 
@@ -157,7 +161,7 @@ function JobCard({ job, view }) {
   const cfg = CAT[category] ?? CAT.Other;
   const jobType = normalizeJobType(job.job_types);
   const preview = stripHtml(job.description).slice(0, 180);
-  const posted = formatPosted(job.created_at);
+  const posted = formatPosted(job.createdAt);
   const isGrid = view === 'grid';
 
   return (
@@ -191,7 +195,7 @@ function JobCard({ job, view }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 font-medium mb-3">
           <span className="flex items-center gap-1 min-w-0">
             <Building2 size={12} className="shrink-0" />
-            <span className="truncate">{job.company_name}</span>
+            <span className="truncate">{job.company}</span>
           </span>
           {job.location && (
             <span className="flex items-center gap-1 shrink-0">
@@ -246,10 +250,12 @@ function JobCard({ job, view }) {
         {/* Source label */}
         <div className="flex items-center gap-1 text-xs text-gray-400">
           <Globe size={11} />
-          <span>Arbeitnow</span>
+          <span className="capitalize">
+            {job.source}
+          </span>
         </div>
-        <button className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer" 
-        onClick={() => navigate("/demo-login")}> Apply Now </button>
+        <button className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer"
+          onClick={() => navigate("/demo-login")}> Apply Now </button>
       </div>
     </div>
   );
@@ -322,6 +328,7 @@ function Pagination({ meta, page, onPageChange, loading }) {
 export default function JobsPage() {
   const navigate = useNavigate();
 
+  const [access, setAccess] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -337,19 +344,70 @@ export default function JobsPage() {
 
   // ── Fetch ──────────────────────────────────────────────────────────────────
 
+  // const fetchJobs = async (p = 1) => {
+  //   setLoading(true);
+  //   setError(null);
+  //   try {
+  //     // const res = await fetch(`${API_BASE}?page=${p}`);
+
+  //     const res = await fetch(`${API_BASE}?page=${p}`, {
+  //       headers: {
+  //         Accept: "application/json",
+  //       },
+  //     }); if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+
+  //     const json = await res.json();
+  //     setJobs(json.data ?? []);
+  //     setMeta(json.meta ?? null);
+  //   } catch (err) {
+  //     setError('Could not load jobs. Please check your connection and try again.');
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const fetchJobs = async (p = 1) => {
     setLoading(true);
     setError(null);
+
     try {
-      const res = await fetch(`${API_BASE}?page=${p}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      setJobs(json.data ?? []);
-      setMeta(json.meta ?? null);
+
+      const response = await fetch(
+        `${API_ENDPOINTS.jobs}?page=${p}`,
+        {
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch jobs.");
+      }
+
+      const data = await response.json();
+
+      setJobs(data.jobs ?? []);
+
+      setAccess(data.access);
+
+      setMeta({
+        current_page: p,
+        total: data.jobs?.length ?? 0,
+        last_page: 1, // until backend returns pagination metadata
+      });
+
     } catch (err) {
-      setError('Could not load jobs. Please check your connection and try again.');
+
+      console.error(err);
+
+      setError("Could not load jobs. Please try again.");
+
     } finally {
+
       setLoading(false);
+
     }
   };
 
@@ -365,7 +423,7 @@ export default function JobsPage() {
 
   const remoteCount = jobs.filter(j => j.remote).length;
   const onsiteCount = jobs.filter(j => !j.remote).length;
-  const uniqueCompanies = new Set(jobs.map(j => j.company_name)).size;
+  const uniqueCompanies = new Set(jobs.map(j => j.company)).size;
 
   // Dynamic category list from what's actually on this page
   const allCategories = useMemo(
@@ -378,12 +436,12 @@ export default function JobsPage() {
   const filtered = useMemo(() => jobs.filter(j => {
     if (search) {
       const q = search.toLowerCase();
-      const hay = [j.title, j.company_name, ...(j.tags ?? [])].join(' ').toLowerCase();
+      const hay = [j.title, j.company, ...(j.tags ?? [])].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     if (locationType === 'Remote' && !j.remote) return false;
     if (locationType === 'On-site' && j.remote) return false;
-    if (jobType !== 'all' && normalizeJobType(j.job_types) !== jobType) return false;
+    // if (jobType !== 'all' && normalizeJobType(j.job_types) !== jobType) return false;
     if (catFilter !== 'all' && deriveCategory(j.title, j.tags) !== catFilter) return false;
     return true;
   }), [jobs, search, locationType, jobType, catFilter]);
@@ -655,12 +713,21 @@ export default function JobsPage() {
             <JobCard key={job.slug} job={job} view={view} />
           ))} */}
 
-          {displayedJobs.map(job => (
+          {/* {displayedJobs.map(job => (
             <JobCard
               key={job.slug}
               job={job}
               view={view}
             />
+          ))} */}
+          {
+            displayedJobs.map(job => (
+              <JobCard
+              key={`${job.source}-${job.id}`}
+              job={job}
+              view={view}
+              />
+              // console.log(displayedJobs[0]);
           ))}
         </div>
       )}
@@ -668,27 +735,27 @@ export default function JobsPage() {
       {!error && !loading && filtered.length > 0 && (
         hasMoreJobs ? (
           <React.Fragment>
-            
-          <div className="text-center py-8">
-            <h1>Over 80+ more jobs exist</h1>
-            <p className="text-gray-500 mb-4">
-              Sign in today to browse all available jobs.
-            </p>
 
-            <button
-              onClick={() => navigate("/demo-login")}
-              className="bg-green-800 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 mr-5 cursor-pointer"
-            >
-              Sign in
-            </button>
+            <div className="text-center py-8">
+              <h1>Over 80+ more jobs exist</h1>
+              <p className="text-gray-500 mb-4">
+                Sign in today to browse all available jobs.
+              </p>
 
-            <button
-              onClick={handleGoogleLogin}
-              className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 cursor-pointer"
-            >
-              Sign in with Google
-            </button>
-          </div>
+              <button
+                onClick={() => navigate("/demo-login")}
+                className="bg-green-800 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 mr-5 cursor-pointer"
+              >
+                Sign in
+              </button>
+
+              <button
+                onClick={handleGoogleLogin}
+                className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 cursor-pointer"
+              >
+                Sign in with Google
+              </button>
+            </div>
           </React.Fragment>
         ) : (
           <Pagination
