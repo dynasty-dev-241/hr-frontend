@@ -9,7 +9,7 @@ import {
 
 // ─── API ──────────────────────────────────────────────────────────────────────
 
-const API_BASE = 'https://www.arbeitnow.com/api/job-board-api';
+const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/';
 
 // ─── Category config ──────────────────────────────────────────────────────────
 
@@ -151,7 +151,7 @@ function JobCard({ job, view }) {
   const cfg      = CAT[category] ?? CAT.Other;
   const jobType  = normalizeJobType(job.job_types);
   const preview  = stripHtml(job.description).slice(0, 180);
-  const posted   = formatPosted(job.created_at);
+  const posted   = formatPosted(job.createdAt);
   const isGrid   = view === 'grid';
 
   return (
@@ -185,7 +185,7 @@ function JobCard({ job, view }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 font-medium mb-3">
           <span className="flex items-center gap-1 min-w-0">
             <Building2 size={12} className="shrink-0" />
-            <span className="truncate">{job.company_name}</span>
+            <span className="truncate">{job.company}</span>
           </span>
           {job.location && (
             <span className="flex items-center gap-1 shrink-0">
@@ -240,7 +240,10 @@ function JobCard({ job, view }) {
         {/* Source label */}
         <div className="flex items-center gap-1 text-xs text-gray-400">
           <Globe size={11} />
-          <span>Arbeitnow</span>
+          {/* <span>Arbeitnow</span> */}
+          <span className="capitalize">
+            {job.source}
+          </span>
         </div>
 
         {/* Apply */}
@@ -324,6 +327,7 @@ function Pagination({ meta, page, onPageChange, loading }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function JobsPage() {
+  const [access, setAccess] = useState(null);
   const [jobs,    setJobs]    = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(null);
@@ -339,21 +343,56 @@ export default function JobsPage() {
 
   // ── Fetch ──────────────────────────────────────────────────────────────────
 
+  // const fetchJobs = async (p = 1) => {
+  //   setLoading(true);
+  //   setError(null);
+  //   try {
+  //     const res = await fetch(`${API_BASE}?page=${p}`);
+  //     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  //     const json = await res.json();
+  //     setJobs(json.data ?? []);
+  //     setMeta(json.meta ?? null);
+  //   } catch (err) {
+  //     setError('Could not load jobs. Please check your connection and try again.');
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const fetchJobs = async (p = 1) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`${API_BASE}?page=${p}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      setJobs(json.data ?? []);
-      setMeta(json.meta ?? null);
-    } catch (err) {
-      setError('Could not load jobs. Please check your connection and try again.');
-    } finally {
-      setLoading(false);
+  setLoading(true);
+  setError(null);
+
+  try {
+    const res = await fetch(`${API_BASE}?page=${p}`, {
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
     }
-  };
+
+    const json = await res.json();
+
+    setJobs(json.jobs ?? []);
+    setAccess(json.access ?? null);
+
+    // Use pagination if your backend returns it.
+    setMeta(json.pagination ?? null);
+
+  } catch (err) {
+    console.error(err);
+
+    setError(
+      "Could not load jobs. Please check your connection and try again."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => { fetchJobs(page); }, [page]);
 
@@ -367,7 +406,7 @@ export default function JobsPage() {
 
   const remoteCount    = jobs.filter(j => j.remote).length;
   const onsiteCount    = jobs.filter(j => !j.remote).length;
-  const uniqueCompanies = new Set(jobs.map(j => j.company_name)).size;
+  const uniqueCompanies = new Set(jobs.map(j => j.company)).size;
 
   // Dynamic category list from what's actually on this page
   const allCategories = useMemo(
@@ -380,7 +419,7 @@ export default function JobsPage() {
   const filtered = useMemo(() => jobs.filter(j => {
     if (search) {
       const q = search.toLowerCase();
-      const hay = [j.title, j.company_name, ...(j.tags ?? [])].join(' ').toLowerCase();
+      const hay = [j.title, j.company, ...(j.tags ?? [])].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     if (locationType === 'Remote'  && !j.remote)  return false;
@@ -653,20 +692,20 @@ export default function JobsPage() {
         /* Job cards */
         <div className={view === 'grid' ? 'grid sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
           {filtered.map(job => (
-            <JobCard key={job.slug} job={job} view={view} />
+            <JobCard key={`${job.source}-${job.id}`} job={job} view={view} />
           ))}
         </div>
       )}
 
       {/* ── Pagination ────────────────────────────────────────────────────── */}
-      {!error && !loading && filtered.length > 0 && (
+      {/* {!error && !loading && filtered.length > 0 && (
         <Pagination
           meta={meta}
           page={page}
           onPageChange={handlePageChange}
           loading={loading}
         />
-      )}
+      )} */}
 
     </div>
   );
