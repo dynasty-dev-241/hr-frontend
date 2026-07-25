@@ -364,10 +364,22 @@ export default function JobsPage() {
   setError(null);
 
   try {
+    // const res = await fetch(`${API_BASE}?page=${p}`, {
+    //   credentials: "include",
+    //   headers: {
+    //     Accept: "application/json",
+    //   },
+    // });
+
+    const token = localStorage.getItem("authToken");
+
     const res = await fetch(`${API_BASE}?page=${p}`, {
       credentials: "include",
       headers: {
         Accept: "application/json",
+        ...(token && {
+          Authorization: `Bearer ${token}`,
+        }),
       },
     });
 
