@@ -9,7 +9,7 @@ export default function AuthenticatedFooter() {
   ];
 
   return (
-    <footer className="w-full h-full bg-[#0B0F19] text-white border-t border-white/5 px-6 py-4">
+    <footer className="w-full bg-[#0B0F19] text-white border-t border-white/5 px-6 py-4">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
         
         {/* Left Side: Brand and Context */}
