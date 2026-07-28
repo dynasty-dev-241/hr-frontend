@@ -9,14 +9,15 @@ import {
 
 import { useNavigate } from 'react-router-dom';
 import { handleGoogleLogin } from '../utils/AuthenticationUtilities';
-
+import Footer from './Footer';
 
 // ─── API ──────────────────────────────────────────────────────────────────────
 
 const API_ENDPOINTS = {
-  jobs: "https://hr-backend-0odh.onrender.com/api/v1/jobs",
+  jobs: "http://localhost:5000/api/v1/jobs/",
+  // jobs: "https://hr-backend-0odh.onrender.com/api/v1/jobs",
 };
-const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/';
+// const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/';
 // const API_BASE = 'https://www.arbeitnow.com/api/job-board-api';
 
 // ─── Category config ──────────────────────────────────────────────────────────
@@ -382,21 +383,27 @@ export default function JobsPage() {
         }
       );
 
+      
       if (!response.ok) {
         throw new Error("Failed to fetch jobs.");
       }
-
+      
       const data = await response.json();
+      console.log(response);
+      console.log(data);
 
       setJobs(data.jobs ?? []);
 
-      setAccess(data.access);
+      setAccess(data.access ?? null);
 
-      setMeta({
-        current_page: p,
-        total: data.jobs?.length ?? 0,
-        last_page: 1, // until backend returns pagination metadata
-      });
+      // setMeta({
+      //   current_page: p,
+      //   total: data.jobs?.length ?? 0,
+      //   last_page: 1, // until backend returns pagination metadata
+      // });
+
+      setMeta(data.pagination ?? null);
+
 
     } catch (err) {
 
@@ -457,8 +464,9 @@ export default function JobsPage() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
+    
+    <React.Fragment>
     <div className="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 space-y-5">
-
       {/* ── Stats / header banner ─────────────────────────────────────────── */}
       <div
         className="rounded-2xl overflow-hidden p-6 md:p-8 text-white"
@@ -474,7 +482,7 @@ export default function JobsPage() {
                 style={{ background: 'rgba(110,231,183,0.15)', color: '#6ee7b7', border: '1px solid rgba(110,231,183,0.25)' }}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                LIVE · ARBEITNOW API
+                LIVE · SINGUP.COM.NG JOB BOARD
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight mb-1">
@@ -723,12 +731,12 @@ export default function JobsPage() {
           {
             displayedJobs.map(job => (
               <JobCard
-              key={`${job.source}-${job.id}`}
-              job={job}
-              view={view}
+                key={`${job.source}-${job.id}`}
+                job={job}
+                view={view}
               />
               // console.log(displayedJobs[0]);
-          ))}
+            ))}
         </div>
       )}
 
@@ -777,5 +785,8 @@ export default function JobsPage() {
       )} */}
 
     </div>
+
+    <Footer />
+</React.Fragment>
   );
 }

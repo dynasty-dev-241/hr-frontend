@@ -8,7 +8,7 @@ export default function Footer() {
         <div>
           <h3 className="text-lg font-bold">HR Nexus</h3>
           <p className="mt-3 text-white/60 leading-relaxed">
-            A modern platform for CV building, job discovery, and career growth in Nigeria.
+            A modern platform for CV building, job discovery, and career growth in Nigeria. <br /> <br /> HR Nexus is powered by Signup.com.ng
           </p>
         </div>
 
