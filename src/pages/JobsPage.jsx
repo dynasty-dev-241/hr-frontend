@@ -10,36 +10,37 @@ import {
 // ─── API ──────────────────────────────────────────────────────────────────────
 
 const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/';
-
+// const API_BASE =
+//   "http://localhost:5000/api/v1/jobs";
 // ─── Category config ──────────────────────────────────────────────────────────
 
 const CAT = {
   Engineering: { border: '#6366f1', bg: '#eef2ff', text: '#3730a3' },
-  Design:      { border: '#a855f7', bg: '#faf5ff', text: '#6b21a8' },
-  Data:        { border: '#f59e0b', bg: '#fffbeb', text: '#92400e' },
-  Management:  { border: '#3b82f6', bg: '#eff6ff', text: '#1e40af' },
-  Security:    { border: '#ef4444', bg: '#fef2f2', text: '#991b1b' },
-  DevOps:      { border: '#14b8a6', bg: '#f0fdfa', text: '#0f766e' },
-  Sales:       { border: '#f97316', bg: '#fff7ed', text: '#9a3412' },
-  Marketing:   { border: '#ec4899', bg: '#fdf2f8', text: '#9d174d' },
-  HR:          { border: '#06b6d4', bg: '#ecfeff', text: '#155e75' },
-  Finance:     { border: '#65a30d', bg: '#f7fee7', text: '#3f6212' },
-  Other:       { border: '#6b7280', bg: '#f9fafb', text: '#374151' },
+  Design: { border: '#a855f7', bg: '#faf5ff', text: '#6b21a8' },
+  Data: { border: '#f59e0b', bg: '#fffbeb', text: '#92400e' },
+  Management: { border: '#3b82f6', bg: '#eff6ff', text: '#1e40af' },
+  Security: { border: '#ef4444', bg: '#fef2f2', text: '#991b1b' },
+  DevOps: { border: '#14b8a6', bg: '#f0fdfa', text: '#0f766e' },
+  Sales: { border: '#f97316', bg: '#fff7ed', text: '#9a3412' },
+  Marketing: { border: '#ec4899', bg: '#fdf2f8', text: '#9d174d' },
+  HR: { border: '#06b6d4', bg: '#ecfeff', text: '#155e75' },
+  Finance: { border: '#65a30d', bg: '#f7fee7', text: '#3f6212' },
+  Other: { border: '#6b7280', bg: '#f9fafb', text: '#374151' },
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function deriveCategory(title = '', tags = []) {
   const t = [title, ...tags].join(' ').toLowerCase();
-  if (/\bdesign\b|figma|ui\/ux|\bux\b|creative director/i.test(t))                            return 'Design';
+  if (/\bdesign\b|figma|ui\/ux|\bux\b|creative director/i.test(t)) return 'Design';
   if (/\bdata\b|analytics|machine learning|\bml\b|\bai\b|data scientist|tableau|spark/i.test(t)) return 'Data';
-  if (/product manager|scrum master|programme manager|project manager/i.test(t))               return 'Management';
-  if (/security|cyber|penetration|soc analyst|infosec/i.test(t))                              return 'Security';
-  if (/devops|sre|cloud|aws|azure|gcp|kubernetes|terraform|infrastructure/i.test(t))          return 'DevOps';
-  if (/\bsales\b|business development|account executive/i.test(t))                            return 'Sales';
-  if (/marketing|seo|growth hacking|content|social media|\bbrand\b/i.test(t))                 return 'Marketing';
-  if (/\bhr\b|human resources|recruitment|talent acquisition|people ops/i.test(t))            return 'HR';
-  if (/finance|accounting|\btax\b|audit|controller|\bcfo\b/i.test(t))                         return 'Finance';
+  if (/product manager|scrum master|programme manager|project manager/i.test(t)) return 'Management';
+  if (/security|cyber|penetration|soc analyst|infosec/i.test(t)) return 'Security';
+  if (/devops|sre|cloud|aws|azure|gcp|kubernetes|terraform|infrastructure/i.test(t)) return 'DevOps';
+  if (/\bsales\b|business development|account executive/i.test(t)) return 'Sales';
+  if (/marketing|seo|growth hacking|content|social media|\bbrand\b/i.test(t)) return 'Marketing';
+  if (/\bhr\b|human resources|recruitment|talent acquisition|people ops/i.test(t)) return 'HR';
+  if (/finance|accounting|\btax\b|audit|controller|\bcfo\b/i.test(t)) return 'Finance';
   if (/engineer|developer|programmer|architect|backend|frontend|fullstack|full.stack|react|angular|vue|node|python|java(?!script)|php|ruby|golang|rust|swift|kotlin|flutter|mobile|ios|android/i.test(t)) return 'Engineering';
   return 'Other';
 }
@@ -52,12 +53,12 @@ function normalizeJobType(jobTypes = []) {
 
 function formatPosted(createdAt) {
   if (!createdAt) return null;
-  const d    = typeof createdAt === 'number' ? new Date(createdAt * 1000) : new Date(createdAt);
+  const d = typeof createdAt === 'number' ? new Date(createdAt * 1000) : new Date(createdAt);
   const days = Math.floor((Date.now() - d.getTime()) / 86_400_000);
-  if (days === 0)  return 'Today';
-  if (days === 1)  return 'Yesterday';
-  if (days < 7)   return `${days}d ago`;
-  if (days < 30)  return `${Math.floor(days / 7)}w ago`;
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days}d ago`;
+  if (days < 30) return `${Math.floor(days / 7)}w ago`;
   return `${Math.floor(days / 30)}mo ago`;
 }
 
@@ -131,11 +132,10 @@ function FilterRow({ label, options, value, onChange }) {
         <button
           key={opt.value}
           onClick={() => onChange(opt.value)}
-          className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
-            value === opt.value
+          className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${value === opt.value
               ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
               : 'bg-white text-gray-500 border-gray-200 hover:border-emerald-400 hover:text-gray-800'
-          }`}
+            }`}
         >
           {opt.label}
         </button>
@@ -148,11 +148,11 @@ function FilterRow({ label, options, value, onChange }) {
 
 function JobCard({ job, view }) {
   const category = deriveCategory(job.title, job.tags);
-  const cfg      = CAT[category] ?? CAT.Other;
-  const jobType  = normalizeJobType(job.job_types);
-  const preview  = stripHtml(job.description).slice(0, 180);
-  const posted   = formatPosted(job.createdAt);
-  const isGrid   = view === 'grid';
+  const cfg = CAT[category] ?? CAT.Other;
+  const jobType = normalizeJobType(job.job_types);
+  const preview = stripHtml(job.description).slice(0, 180);
+  const posted = formatPosted(job.createdAt);
+  const isGrid = view === 'grid';
 
   return (
     <div
@@ -265,9 +265,9 @@ function JobCard({ job, view }) {
 
 function Pagination({ meta, page, onPageChange, loading }) {
   if (!meta) return null;
-  const last  = meta.last_page ?? 1;
+  const last = meta.last_page ?? 1;
   const start = Math.max(1, page - 2);
-  const end   = Math.min(last, start + 4);
+  const end = Math.min(last, start + 4);
   const pages = Array.from({ length: end - start + 1 }, (_, i) => start + i);
 
   const btn = (label, action, disabled) => (
@@ -298,11 +298,10 @@ function Pagination({ meta, page, onPageChange, loading }) {
           key={p}
           onClick={() => onPageChange(p)}
           disabled={loading}
-          className={`w-8 h-8 text-xs font-semibold rounded-lg border transition-all ${
-            p === page
+          className={`w-8 h-8 text-xs font-semibold rounded-lg border transition-all ${p === page
               ? 'bg-emerald-600 text-white border-emerald-600'
               : 'border-gray-200 text-gray-600 hover:border-emerald-400 hover:text-emerald-600'
-          }`}
+            }`}
         >
           {p}
         </button>
@@ -328,18 +327,18 @@ function Pagination({ meta, page, onPageChange, loading }) {
 
 export default function JobsPage() {
   const [access, setAccess] = useState(null);
-  const [jobs,    setJobs]    = useState([]);
+  const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState(null);
-  const [page,    setPage]    = useState(1);
-  const [meta,    setMeta]    = useState(null);
+  const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState(null);
 
-  const [search,       setSearch]       = useState('');
-  const [jobType,      setJobType]      = useState('all');
+  const [search, setSearch] = useState('');
+  const [jobType, setJobType] = useState('all');
   const [locationType, setLocationType] = useState('all');
-  const [catFilter,    setCatFilter]    = useState('all');
-  const [view,         setView]         = useState('list');
-  const [showFilters,  setShowFilters]  = useState(true);
+  const [catFilter, setCatFilter] = useState('all');
+  const [view, setView] = useState('list');
+  const [showFilters, setShowFilters] = useState(true);
 
   // ── Fetch ──────────────────────────────────────────────────────────────────
 
@@ -359,27 +358,76 @@ export default function JobsPage() {
   //   }
   // };
 
+  // const fetchJobs = async (p = 1) => {
+  //   console.log("fetchJobs() was called");
+  //   setLoading(true);
+  //   setError(null);
+
+  //   try {
+  //     // const res = await fetch(`${API_BASE}?page=${p}`, {
+  //     //   credentials: "include",
+  //     //   headers: {
+  //     //     Accept: "application/json",
+  //     //   },
+  //     // });
+
+  //     // const token = localStorage.getItem("authToken");
+
+  //     // console.log("Token:", token);
+
+  //     // const headers = {
+  //     //   Accept: "application/json",
+  //     //   ...(token && {
+  //     //     Authorization: `Bearer ${token}`,
+  //     //   }),
+  //     // };
+
+  //     // console.log("Headers:", headers);
+
+  //     const res = await fetch(`${API_BASE}?page=${p}`, {
+  //       credentials: "include",
+  //       headers: {
+  //         Accept: "application/json",
+  //         ...(token && {
+  //           Authorization: `Bearer ${token}`,
+  //         }),
+  //       },
+  //     });
+
+  //     if (!res.ok) {
+  //       throw new Error(`HTTP ${res.status}`);
+  //     }
+
+  //     const json = await res.json();
+
+  //     setJobs(json.jobs ?? []);
+  //     setAccess(json.access ?? null);
+
+  //     // Use pagination if your backend returns it.
+  //     setMeta(json.pagination ?? null);
+
+  //   } catch (err) {
+  //     console.error(err);
+
+  //     setError(
+  //       "Could not load jobs. Please check your connection and try again."
+  //     );
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const fetchJobs = async (p = 1) => {
+  console.log("fetchJobs() was called");
+
   setLoading(true);
   setError(null);
 
   try {
-    // const res = await fetch(`${API_BASE}?page=${p}`, {
-    //   credentials: "include",
-    //   headers: {
-    //     Accept: "application/json",
-    //   },
-    // });
-
-    const token = localStorage.getItem("authToken");
-
     const res = await fetch(`${API_BASE}?page=${p}`, {
       credentials: "include",
       headers: {
         Accept: "application/json",
-        ...(token && {
-          Authorization: `Bearer ${token}`,
-        }),
       },
     });
 
@@ -391,8 +439,6 @@ export default function JobsPage() {
 
     setJobs(json.jobs ?? []);
     setAccess(json.access ?? null);
-
-    // Use pagination if your backend returns it.
     setMeta(json.pagination ?? null);
 
   } catch (err) {
@@ -416,8 +462,8 @@ export default function JobsPage() {
 
   // ── Derived stats ─────────────────────────────────────────────────────────
 
-  const remoteCount    = jobs.filter(j => j.remote).length;
-  const onsiteCount    = jobs.filter(j => !j.remote).length;
+  const remoteCount = jobs.filter(j => j.remote).length;
+  const onsiteCount = jobs.filter(j => !j.remote).length;
   const uniqueCompanies = new Set(jobs.map(j => j.company)).size;
 
   // Dynamic category list from what's actually on this page
@@ -434,15 +480,15 @@ export default function JobsPage() {
       const hay = [j.title, j.company, ...(j.tags ?? [])].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
-    if (locationType === 'Remote'  && !j.remote)  return false;
-    if (locationType === 'On-site' &&  j.remote)  return false;
+    if (locationType === 'Remote' && !j.remote) return false;
+    if (locationType === 'On-site' && j.remote) return false;
     if (jobType !== 'all' && normalizeJobType(j.job_types) !== jobType) return false;
     if (catFilter !== 'all' && deriveCategory(j.title, j.tags) !== catFilter) return false;
     return true;
   }), [jobs, search, locationType, jobType, catFilter]);
 
   const hasActive = search || locationType !== 'all' || jobType !== 'all' || catFilter !== 'all';
-  const clearAll  = () => { setSearch(''); setJobType('all'); setLocationType('all'); setCatFilter('all'); };
+  const clearAll = () => { setSearch(''); setJobType('all'); setLocationType('all'); setCatFilter('all'); };
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -480,10 +526,10 @@ export default function JobsPage() {
           {/* Right: stat tiles */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
             {[
-              { label: 'This Page',  value: jobs.length,      icon: <Briefcase size={13} />, color: '#6ee7b7' },
-              { label: 'Remote',     value: remoteCount,      icon: <Wifi size={13} />,      color: '#a5f3fc' },
-              { label: 'On-site',    value: onsiteCount,      icon: <MapPin size={13} />,    color: '#fde68a' },
-              { label: 'Companies',  value: uniqueCompanies,  icon: <Building2 size={13} />, color: '#c4b5fd' },
+              { label: 'This Page', value: jobs.length, icon: <Briefcase size={13} />, color: '#6ee7b7' },
+              { label: 'Remote', value: remoteCount, icon: <Wifi size={13} />, color: '#a5f3fc' },
+              { label: 'On-site', value: onsiteCount, icon: <MapPin size={13} />, color: '#fde68a' },
+              { label: 'Companies', value: uniqueCompanies, icon: <Building2 size={13} />, color: '#c4b5fd' },
             ].map(s => (
               <div
                 key={s.label}
@@ -545,19 +591,17 @@ export default function JobsPage() {
           <button
             onClick={() => setShowFilters(f => !f)}
             className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold
-              border transition-all ${
-                showFilters
-                  ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+              border transition-all ${showFilters
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
               }`}
           >
             <SlidersHorizontal size={14} />
             Filters
             {hasActive && (
               <span
-                className={`w-4 h-4 rounded-full text-center text-xs font-bold leading-4 ${
-                  showFilters ? 'bg-white text-emerald-600' : 'bg-emerald-600 text-white'
-                }`}
+                className={`w-4 h-4 rounded-full text-center text-xs font-bold leading-4 ${showFilters ? 'bg-white text-emerald-600' : 'bg-emerald-600 text-white'
+                  }`}
               >
                 !
               </span>
@@ -573,9 +617,8 @@ export default function JobsPage() {
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={`px-3 py-2.5 transition-colors ${
-                  view === v ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-800'
-                }`}
+                className={`px-3 py-2.5 transition-colors ${view === v ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-800'
+                  }`}
               >
                 {icon}
               </button>
@@ -592,9 +635,9 @@ export default function JobsPage() {
             value={locationType}
             onChange={setLocationType}
             options={[
-              { value: 'all',     label: 'Anywhere'   },
-              { value: 'Remote',  label: '🌐 Remote'   },
-              { value: 'On-site', label: '🏢 On-site'  },
+              { value: 'all', label: 'Anywhere' },
+              { value: 'Remote', label: '🌐 Remote' },
+              { value: 'On-site', label: '🏢 On-site' },
             ]}
           />
           <div className="h-px bg-gray-100" />
@@ -603,12 +646,12 @@ export default function JobsPage() {
             value={jobType}
             onChange={setJobType}
             options={[
-              { value: 'all',        label: 'All Types'  },
-              { value: 'Full-time',  label: 'Full-time'  },
-              { value: 'Part-time',  label: 'Part-time'  },
-              { value: 'Contract',   label: 'Contract'   },
+              { value: 'all', label: 'All Types' },
+              { value: 'Full-time', label: 'Full-time' },
+              { value: 'Part-time', label: 'Part-time' },
+              { value: 'Contract', label: 'Contract' },
               { value: 'Internship', label: 'Internship' },
-              { value: 'Freelance',  label: 'Freelance'  },
+              { value: 'Freelance', label: 'Freelance' },
             ]}
           />
           {/* Category — only renders once jobs have loaded */}
@@ -618,21 +661,20 @@ export default function JobsPage() {
               <div className="flex items-start gap-2 flex-wrap">
                 <span className="text-xs font-semibold text-gray-400 mt-1 min-w-fit">Category</span>
                 {['all', ...allCategories].map(c => {
-                  const cfg    = c !== 'all' ? (CAT[c] ?? null) : null;
+                  const cfg = c !== 'all' ? (CAT[c] ?? null) : null;
                   const active = catFilter === c;
                   return (
                     <button
                       key={c}
                       onClick={() => setCatFilter(c)}
-                      className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
-                        active ? 'text-white shadow-sm' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
-                      }`}
+                      className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${active ? 'text-white shadow-sm' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
+                        }`}
                       style={
                         active && cfg
                           ? { background: cfg.border, borderColor: cfg.border }
                           : active
-                          ? { background: '#111827', borderColor: '#111827' }
-                          : {}
+                            ? { background: '#111827', borderColor: '#111827' }
+                            : {}
                       }
                     >
                       {c === 'all' ? 'All Categories' : c}

@@ -1,1 +1,4 @@
 GET http://localhost:5000/api/v1/auth/google
+
+###
+GET http://localhost:5000/api/v1/jobs
