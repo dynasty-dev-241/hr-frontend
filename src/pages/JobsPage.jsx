@@ -11,9 +11,9 @@ import AuthenticatedFooter from '../components/AuthenticatedFooter';
 
 // ─── API ──────────────────────────────────────────────────────────────────────
 
-// const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/';
-const API_BASE =
-  "http://localhost:5000/api/v1/jobs/all";
+const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/all';
+// const API_BASE =
+//   "http://localhost:5000/api/v1/jobs/all";
 // ─── Category config ──────────────────────────────────────────────────────────
 
 const CAT = {
