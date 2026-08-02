@@ -182,6 +182,11 @@ export default function MainLayout({ user, handleLogout }) {
                     label: "See All Templates",
                     icon: <FileUser size={18} />,
                   },
+                  {
+                    to: "/dashboard/become-an-employer",
+                    label: "Become an Employer",
+                    icon: <Briefcase size={18} />,
+                  },
                 ].map((item) => (
                   <NavLink
                     key={item.to}
