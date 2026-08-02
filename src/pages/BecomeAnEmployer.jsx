@@ -217,7 +217,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                             </div> */}
 
                             <div className="flex flex-wrap gap-3">
-                                <button
+                                {/* <button
                                     onClick={handleConfirm}
                                     disabled={loading || userLoading}
                                     className="inline-flex items-center gap-2 px-7 py-3.5 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
@@ -229,6 +229,21 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                             ? 'Loading your account…'
                                             : 'Yes, make me an employer'
                                     }
+
+                                    {!loading && !userLoading && <ArrowRight size={15} />}
+                                </button> */}
+
+                                <button
+                                    onClick={handleConfirm}
+                                    disabled={loading || userLoading}
+                                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60"
+                                    style={dsp}
+                                >
+                                    {loading
+                                        ? 'Upgrading your account…'
+                                        : userLoading
+                                            ? 'Loading your account…'
+                                            : 'Yes, make me an employer'}
 
                                     {!loading && !userLoading && <ArrowRight size={15} />}
                                 </button>
