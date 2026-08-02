@@ -13,6 +13,7 @@ import DemoCv from "../src/components/DemoCv";
 import DemoBrowseJobs from "../src/components/DemoBrowseJobs";
 import DemoLogin from "../src/components/DemoLogin";
 import PublicTemplateGallery from "../src/components/PublicTemplateGallery"
+import BecomeAnEmployer from './pages/BecomeAnEmployer';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -116,6 +117,7 @@ export default function App() {
             <Route path="cv-builder" element={<CVBuilderPage />} />
             <Route path="jobs" element={<JobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
+            <Route path="become-an-employer" element={< BecomeAnEmployer/>} />
         </Route>
       </Routes>
     </Router>
