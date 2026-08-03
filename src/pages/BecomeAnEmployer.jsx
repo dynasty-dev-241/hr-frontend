@@ -1,3 +1,4 @@
+import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import {
     Briefcase, Users, PenLine, BarChart2, BadgeCheck,
@@ -64,8 +65,47 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
     const [error, setError] = useState('');
 
 
-    const BASE_URL = import.meta.VITE_BASE_URL;
+    const BASE_URL = import.meta.env.VITE_BASE_URL;
     console.log(BASE_URL);
+
+    // Was used for debugging
+    // const fetchAuthenticatedUser = async () => {
+    //     try {
+    //         console.log('1. Starting auth request...');
+
+    //         const response = await fetch(
+    //             'https://hr-backend-0odh.onrender.com/api/v1/auth/me',
+    //             {
+    //                 method: 'GET',
+    //                 credentials: 'include',
+    //             }
+    //         );
+
+    //         console.log('2. Fetch returned:', response);
+    //         console.log('3. Status:', response?.status);
+    //         console.log('4. OK:', response?.ok);
+
+    //         const text = await response.text();
+
+    //         console.log('5. Raw response:', text);
+
+    //         if (!response.ok) {
+    //             throw new Error(`Request failed with status ${response.status}`);
+    //         }
+
+    //         const data = JSON.parse(text);
+
+    //         console.log('6. Parsed data:', data);
+
+    //         setCurrentUser(data.user);
+
+    //     } catch (error) {
+    //         console.error('7. Error fetching authenticated user:', error);
+    //         setError(error.message || 'Unable to load your account information.');
+    //     } finally {
+    //         setUserLoading(false);
+    //     }
+    // };
 
     useEffect(() => {
         const fetchAuthenticatedUser = async () => {
@@ -73,10 +113,13 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                 setUserLoading(true);
                 setError('');
 
-                const response = await fetch(`${BASE_URL}/auth/me`, {
-                    method: 'GET',
-                    credentials: 'include',
-                });
+                const response = await fetch(
+                    `${BASE_URL}/auth/me`,
+                    {
+                        method: 'GET',
+                        credentials: 'include',
+                    }
+                );
 
                 const data = await response.json();
 
@@ -89,6 +132,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                 setCurrentUser(data.user);
             } catch (error) {
                 console.error('Error fetching authenticated user:', error);
+
                 setError(
                     error.message || 'Unable to load your account information.'
                 );
@@ -102,9 +146,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
 
     const displayName = currentUser?.fullName || 'Your Account';
 
-    const initial = displayName
-        .charAt(0)
-        .toUpperCase();
+    const initial = displayName.charAt(0).toUpperCase();
 
     const handleConfirm = async () => {
         try {
@@ -112,7 +154,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
             setError('');
 
             const response = await fetch(
-                `${BASE_URL}/jobs/upgrade-to-employer`,
+                `${BASE_URL}/users/me/upgrade-to-employer`,
                 {
                     method: 'PATCH',
                     credentials: 'include',
@@ -127,18 +169,18 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
 
             const data = await response.json();
 
+            console.log('Upgrade response:', data);
+
             if (!response.ok) {
                 throw new Error(
                     data?.message || 'Failed to upgrade your account.'
                 );
             }
 
-            console.log('Account upgraded successfully:', data);
-
             await onConfirm?.(data);
 
         } catch (error) {
-            console.error('Error upgrading account:', error);
+            console.error('Employer upgrade error:', error);
 
             setError(
                 error.message || 'Something went wrong while upgrading your account.'
@@ -237,7 +279,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                 <button
                                     onClick={handleConfirm}
                                     disabled={loading || userLoading}
-                                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60"
+                                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
                                     style={dsp}
                                 >
                                     {loading
