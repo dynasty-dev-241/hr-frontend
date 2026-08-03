@@ -121,7 +121,7 @@ export default function App() {
             <Route path="jobs" element={<JobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
             <Route path="become-an-employer" element={< BecomeAnEmployer/>} />
-            <Route path="employer" element={< EmployerPortal/>} />
+            <Route path="/employer" element={< EmployerPortal/>} />
         </Route>
       </Routes>
     </Router>
