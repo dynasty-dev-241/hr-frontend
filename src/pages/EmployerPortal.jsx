@@ -468,6 +468,7 @@ export default function EmployerPortal() {
                   <p className="text-sm text-gray-500 mt-2 max-w-xl leading-relaxed">
                     Manage your listings, keep an eye on applicants, and find
                     the right people for your team from one place.
+                    TalentHubNG is powered by Signup.com.ng, your Nigerian's number 1 HR Platform
                   </p>
                 </div>
 
@@ -1074,7 +1075,7 @@ export default function EmployerPortal() {
             {/* Footer */}
             <footer className="mt-8 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] text-gray-400">
               <p>
-                TalentHubNG Employer Portal · Manage your hiring workspace
+                TalentHub, Powered by Signup.com.ng Employer Portal · Manage your hiring workspace
               </p>
 
               <div className="flex items-center gap-4">
