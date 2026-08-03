@@ -14,6 +14,7 @@ import DemoBrowseJobs from "../src/components/DemoBrowseJobs";
 import DemoLogin from "../src/components/DemoLogin";
 import PublicTemplateGallery from "../src/components/PublicTemplateGallery"
 import BecomeAnEmployer from './pages/BecomeAnEmployer';
+import EmployerPortal from './pages/EmployerPortal';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -102,7 +103,8 @@ export default function App() {
         <Route path="/demo-login" element={<DemoLogin />} />
         <Route path="/templates" element={<PublicTemplateGallery />} />
         {/* <Route path="jobs" element={<JobsPage />} /> */}
-        <Route path="/become-employer" element={<BecomeAnEmployer />} />
+        {/* <Route path="/become-employer" element={<BecomeAnEmployer />} />
+        <Route path="/employer" element={<EmployerPortal />} /> */}
         
         <Route
           path="/dashboard"
@@ -119,6 +121,7 @@ export default function App() {
             <Route path="jobs" element={<JobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
             <Route path="become-an-employer" element={< BecomeAnEmployer/>} />
+            <Route path="employer" element={< EmployerPortal/>} />
         </Route>
       </Routes>
     </Router>

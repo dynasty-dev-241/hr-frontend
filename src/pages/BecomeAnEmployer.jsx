@@ -3,9 +3,11 @@ import React, { useEffect, useState } from 'react';
 import {
     Briefcase, Users, PenLine, BarChart2, BadgeCheck,
     Bell, ArrowRight, CheckCircle, Zap, ArrowDown,
-    Building2, Trash2, Eye
+    Building2, Trash2, Eye, CheckCircle2, ShieldCheck
 } from 'lucide-react';
 import { handleBackToJobs } from '../utils/AuthenticationUtilities';
+import { useNavigate } from 'react-router-dom';
+
 
 const STEPS = [
     {
@@ -63,6 +65,9 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
     const [userLoading, setUserLoading] = useState(true);
     const [currentUser, setCurrentUser] = useState(null);
     const [error, setError] = useState('');
+    const navigate = useNavigate();
+    const [redirecting, setRedirecting] = useState(false);
+    const [redirectCountdown, setRedirectCountdown] = useState(4);
 
 
     const BASE_URL = import.meta.env.VITE_BASE_URL;
@@ -124,10 +129,38 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(
-                        data?.message || 'Unable to fetch your account information.'
-                    );
+                    throw new Error(data?.message || 'Unable to fetch your account information.');
                 }
+
+                // if (!response.ok) {
+                //     throw new Error(data?.message || 'Failed to upgrade your account.');
+                // }
+
+                // navigate('/employer', { replace: true });
+
+                const isEmployer = data.user.roles?.includes("employer");
+
+                if (isEmployer) {
+                    // navigate('/employer', { replace: true });
+                    // return;
+                    setRedirecting(true);
+                    setRedirectCountdown(10);
+
+                    let countdown = 10;
+
+                    const countdownInterval = setInterval(() => {
+                        countdown -= 1;
+                        setRedirectCountdown(countdown);
+
+                        if (countdown <= 0) {
+                            clearInterval(countdownInterval);
+                            navigate('/employer', { replace: true });
+                        }
+                    }, 1000);
+
+                    return () => clearInterval(countdownInterval);
+                }
+
 
                 setCurrentUser(data.user);
             } catch (error) {
@@ -193,6 +226,83 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
     const dsp = {
         fontFamily: "'Plus Jakarta Sans', sans-serif"
     };
+
+    if (redirecting) {
+        return (
+            <div className="min-h-screen bg-black flex items-center justify-center px-4 py-10">
+                <div className="relative w-full max-w-md">
+
+                    {/* Ambient glow */}
+                    <div className="absolute -inset-4 bg-emerald-500/10 blur-3xl rounded-full" />
+
+                    <div className="relative bg-zinc-950 border border-emerald-500/20 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-emerald-950/20 text-center">
+
+                        {/* Success Icon */}
+                        <div className="mx-auto mb-6 relative w-20 h-20 flex items-center justify-center">
+                            <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-pulse" />
+
+                            <div className="relative w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+                                <CheckCircle2
+                                    size={34}
+                                    className="text-emerald-400"
+                                    strokeWidth={2}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Heading */}
+                        <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            You're already an employer!
+                        </h2>
+
+                        {/* Message */}
+                        <p className="mt-3 text-sm sm:text-base text-zinc-400 leading-relaxed">
+                            Your account already has employer access.
+                            <span className="text-zinc-200 font-medium">
+                                {' '}We're taking you straight to your Employer Portal.
+                            </span>
+                        </p>
+
+                        {/* Redirect Indicator */}
+                        <div className="mt-8 rounded-2xl bg-white/[0.03] border border-white/[0.06] p-5">
+
+                            <div className="flex items-center justify-center gap-2 text-sm text-zinc-400">
+                                <ShieldCheck
+                                    size={16}
+                                    className="text-emerald-400"
+                                />
+
+                                <span>
+                                    Redirecting securely in
+                                </span>
+
+                                <span className="text-emerald-400 font-bold tabular-nums">
+                                    {redirectCountdown}s
+                                </span>
+                            </div>
+
+                            {/* Progress bar */}
+                            <div className="mt-4 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-emerald-500 rounded-full transition-all duration-1000 ease-linear"
+                                    style={{
+                                        width: `${((4 - redirectCountdown) / 4) * 100}%`
+                                    }}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Destination */}
+                        <div className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-emerald-400">
+                            Employer Portal
+                            <ArrowRight size={14} />
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-white" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
