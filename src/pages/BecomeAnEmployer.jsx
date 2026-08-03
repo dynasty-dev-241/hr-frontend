@@ -64,7 +64,8 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
     const [error, setError] = useState('');
 
 
-    const BASE_URL = import.meta.BASE_URL;
+    const BASE_URL = import.meta.VITE_BASE_URL;
+    console.log(BASE_URL);
 
     useEffect(() => {
         const fetchAuthenticatedUser = async () => {
