@@ -111,6 +111,7 @@ export default function App() {
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <MainLayout user={user} handleLogout={handleLogout} />
+              <Route path="/employer" element={< EmployerPortal/>} />
               {/* <AuthedTemplateGallery path="/my-templates" /> */}
             </ProtectedRoute>
           }
@@ -121,7 +122,6 @@ export default function App() {
             <Route path="jobs" element={<JobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
             <Route path="become-an-employer" element={< BecomeAnEmployer/>} />
-            <Route path="/employer" element={< EmployerPortal/>} />
         </Route>
       </Routes>
     </Router>
