@@ -29,6 +29,7 @@ import {
   CalendarDays,
   ExternalLink,
 } from 'lucide-react';
+import { handleBackToHome } from '../utils/AuthenticationUtilities';
 
 const INITIAL_JOBS = [
   {
@@ -360,6 +361,11 @@ export default function EmployerPortal() {
               <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all">
                 <Settings size={17} />
                 Settings
+              </button>
+
+              <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all" onClick={handleBackToHome}>
+                <Building2 size={17} />
+                Back to Dashboard
               </button>
             </nav>
           </div>
