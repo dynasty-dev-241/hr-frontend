@@ -105,13 +105,13 @@ export default function App() {
         {/* <Route path="jobs" element={<JobsPage />} /> */}
         {/* <Route path="/become-employer" element={<BecomeAnEmployer />} />
         <Route path="/employer" element={<EmployerPortal />} /> */}
+        <Route path="/employer" element={< EmployerPortal/>} />
         
         <Route
           path="/dashboard"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <MainLayout user={user} handleLogout={handleLogout} />
-              <Route path="/employer" element={< EmployerPortal/>} />
               {/* <AuthedTemplateGallery path="/my-templates" /> */}
             </ProtectedRoute>
           }
@@ -122,6 +122,8 @@ export default function App() {
             <Route path="jobs" element={<JobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
             <Route path="become-an-employer" element={< BecomeAnEmployer/>} />
+            {/* <Route path="/employer" element={< EmployerPortal/>} /> */}
+          {/* TODO: Figure out why this did not particularly work as expected */}
         </Route>
       </Routes>
     </Router>
