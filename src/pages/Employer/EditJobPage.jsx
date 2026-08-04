@@ -42,6 +42,8 @@ export default function EditJobPage() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+
     /*
      * Fetch the job that is being edited.
      *
@@ -53,18 +55,18 @@ export default function EditJobPage() {
      * passed through navigation state.
      */
 
-      useEffect(() => {
+    useEffect(() => {
         setLoading(false);
-      }, []);
+    }, []);
 
-      const handleChange = (event) => {
+    const handleChange = (event) => {
         const { name, value } = event.target;
 
         setForm((current) => ({
-          ...current,
-          [name]: value,
+            ...current,
+            [name]: value,
         }));
-      };
+    };
 
     useEffect(() => {
         if (!existingJob) {
@@ -256,16 +258,13 @@ export default function EditJobPage() {
                 );
             }
 
-            setSuccess(
-                data?.message ||
-                'Job updated successfully.'
-            );
+            setShowSuccessModal(true);
 
             setTimeout(() => {
                 navigate('/employer', {
                     replace: true,
                 });
-            }, 1200);
+            }, 10000);
 
         } catch (error) {
             console.error(
@@ -748,6 +747,72 @@ export default function EditJobPage() {
 
                 </form>
             </main>
+
+            {showSuccessModal && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+
+                    <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-white shadow-2xl">
+
+                        {/* Emerald accent */}
+                        <div className="h-1.5 w-full bg-emerald-500" />
+
+                        <div className="px-6 pb-7 pt-8 text-center sm:px-8">
+
+                            {/* Success icon */}
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
+
+                                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-black shadow-lg shadow-emerald-500/20">
+
+                                    <CheckCircle2
+                                        size={25}
+                                        strokeWidth={2.5}
+                                    />
+
+                                </div>
+
+                            </div>
+
+                            {/* Heading */}
+                            <h2 className="mt-5 text-2xl font-bold tracking-tight text-zinc-950">
+                                Job updated successfully
+                            </h2>
+
+                            {/* Description */}
+                            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-zinc-500">
+                                Your changes have been saved successfully.
+                                Your job listing is now up to date.
+                            </p>
+
+                            {/* Redirect message */}
+                            <div className="mt-6 rounded-2xl bg-zinc-50 px-4 py-3">
+
+                                <div className="flex items-center justify-center gap-2 text-sm font-medium text-zinc-700">
+
+                                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+
+                                    Returning you to your Employer Portal...
+
+                                </div>
+
+                            </div>
+
+                            {/* Progress indicator */}
+                            <div className="mt-5 h-1 overflow-hidden rounded-full bg-zinc-100">
+
+                                <div
+                                    className="h-full origin-left rounded-full bg-emerald-500"
+                                    style={{
+                                        animation:
+                                            'successProgress 10s linear forwards',
+                                    }}
+                                />
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

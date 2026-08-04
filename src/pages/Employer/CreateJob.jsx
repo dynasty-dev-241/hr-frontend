@@ -38,6 +38,8 @@ export default function CreateJobPage() {
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
 
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -158,15 +160,24 @@ export default function CreateJobPage() {
         );
       }
 
-      setSuccess(
-        data?.message || 'Job created successfully.'
-      );
+      setShowSuccessModal(true);
 
       setTimeout(() => {
         navigate('/employer', {
           replace: true,
         });
-      }, 1200);
+      }, 10000);
+
+
+      // setSuccess(
+      //   data?.message || 'Job created successfully.'
+      // );
+
+      // setTimeout(() => {
+      //   navigate('/employer', {
+      //     replace: true,
+      //   });
+      // }, 1200);
 
     } catch (err) {
       console.error('Create job error:', err);
@@ -367,7 +378,7 @@ export default function CreateJobPage() {
                         type="text"
                         value={form.location}
                         onChange={handleChange}
-                        placeholder="e.g. Lagos, Nigeria"
+                        placeholder="Insert the exact company location e.g. No. 7, Ogba Street, Central City Close, Lagos, Nigeria"
                         className="w-full rounded-xl border border-zinc-300 bg-white py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
                       />
                     </div>
@@ -633,6 +644,72 @@ export default function CreateJobPage() {
 
         </form>
       </main>
+
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-white shadow-2xl">
+
+            {/* Emerald accent */}
+            <div className="h-1.5 w-full bg-emerald-500" />
+
+            <div className="px-6 pb-7 pt-8 text-center sm:px-8">
+
+              {/* Success icon */}
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
+
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-black shadow-lg shadow-emerald-500/20">
+
+                  <CheckCircle2
+                    size={25}
+                    strokeWidth={2.5}
+                  />
+
+                </div>
+
+              </div>
+
+              {/* Heading */}
+              <h2 className="mt-5 text-2xl font-bold tracking-tight text-zinc-950">
+                Job has been created successfully
+              </h2>
+
+              {/* Description */}
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-zinc-500">
+                Your new job has been created successfully.
+                Your job listing will be automatically updated.
+              </p>
+
+              {/* Redirect message */}
+              <div className="mt-6 rounded-2xl bg-zinc-50 px-4 py-3">
+
+                <div className="flex items-center justify-center gap-2 text-sm font-medium text-zinc-700">
+
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+
+                  Returning you to your Employer Portal...
+
+                </div>
+
+              </div>
+
+              {/* Progress indicator */}
+              <div className="mt-5 h-1 overflow-hidden rounded-full bg-zinc-100">
+
+                <div
+                  className="h-full origin-left rounded-full bg-emerald-500"
+                  style={{
+                    animation:
+                      'successProgress 10s linear forwards',
+                  }}
+                />
+
+              </div>
+
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
