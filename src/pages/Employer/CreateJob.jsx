@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1';
+const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 const initialForm = {
   title: '',
@@ -131,7 +131,7 @@ export default function CreateJobPage() {
     try {
       setSubmitting(true);
 
-      const response = await fetch(`${API_BASE}/jobs/new`, {
+      const response = await fetch(`${BASE_URL}/jobs/new`, {
         method: 'POST',
         credentials: 'include',
         headers: {

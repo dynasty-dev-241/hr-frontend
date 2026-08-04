@@ -13,8 +13,7 @@ import {
     X,
 } from 'lucide-react';
 
-const API_BASE =
-    'https://hr-backend-0odh.onrender.com/api/v1';
+const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function EditJobPage() {
     const navigate = useNavigate();
@@ -232,7 +231,7 @@ export default function EditJobPage() {
             setSaving(true);
 
             const response = await fetch(
-                `${API_BASE}/jobs/update-job?jobId=${jobId}`,
+                `${BASE_URL}/jobs/update-job?jobId=${jobId}`,
                 {
                     method: 'PATCH',
                     credentials: 'include',

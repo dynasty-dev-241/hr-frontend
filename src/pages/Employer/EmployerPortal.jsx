@@ -37,53 +37,6 @@ import { handleBackToHome } from '../../utils/AuthenticationUtilities';
 import { useNavigate } from 'react-router-dom';
 import EmployerPortalSideNavRight from './EmployerPortalSideNavRight';
 
-const INITIAL_JOBS = [
-  {
-    id: 1,
-    title: 'Backend Engineer (Node.js)',
-    location: 'Lagos, Nigeria',
-    type: 'Full-time',
-    applicants: 18,
-    views: 124,
-    status: 'Open',
-    posted: '2 days ago',
-    salary: '₦350k – ₦550k',
-  },
-  {
-    id: 2,
-    title: 'Corporate Driver',
-    location: 'Ikeja, Lagos',
-    type: 'Full-time',
-    applicants: 24,
-    views: 189,
-    status: 'Open',
-    posted: '5 days ago',
-    salary: '₦150k – ₦220k',
-  },
-  {
-    id: 3,
-    title: 'Kitchen Assistant',
-    location: 'Lekki, Lagos',
-    type: 'Full-time',
-    applicants: 5,
-    views: 47,
-    status: 'Closed',
-    posted: '12 days ago',
-    salary: '₦100k – ₦140k',
-  },
-  {
-    id: 4,
-    title: 'Frontend Developer',
-    location: 'Remote',
-    type: 'Contract',
-    applicants: 31,
-    views: 236,
-    status: 'Open',
-    posted: '14 days ago',
-    salary: '₦300k – ₦500k',
-  },
-];
-
 const RECENT_APPLICANTS = [
   {
     id: 1,
@@ -140,8 +93,7 @@ const ACTIVITY = [
   },
 ];
 
-const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1';
-    const BASE_URL = import.meta.env.VITE_BASE_URL;
+const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 
 function StatCard({ icon: Icon, label, value, detail, trend }) {
@@ -192,9 +144,9 @@ function StatusBadge({ status }) {
 
 export default function EmployerPortal() {
   const [currentUser, setCurrentUser] = useState(null);
-      const [userLoading, setUserLoading] = useState(true);
-      const [error, setError] = useState('');
-  
+  const [userLoading, setUserLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [jobs, setJobs] = useState([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [jobsError, setJobsError] = useState('');
@@ -253,7 +205,7 @@ export default function EmployerPortal() {
       setJobsError('');
 
       const response = await fetch(
-        `${API_BASE}/jobs/user-defined-jobs`,
+        `${BASE_URL}/jobs/user-defined-jobs`,
         {
           method: 'GET',
           credentials: 'include',
@@ -326,7 +278,7 @@ export default function EmployerPortal() {
         deletingJob._id || deletingJob.id;
 
       const response = await fetch(
-        `${API_BASE}/jobs/delete-job?jobId=${jobId}`,
+        `${BASE_URL}/jobs/delete-job?jobId=${jobId}`,
         {
           method: 'DELETE',
           credentials: 'include',
