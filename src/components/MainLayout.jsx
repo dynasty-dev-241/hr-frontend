@@ -27,7 +27,7 @@ export default function MainLayout({ user, handleLogout }) {
     { to: "/dashboard/cv-builder", label: "Build / Manage CV", icon: <FileText size={18} /> },
     { to: "/dashboard/jobs", label: "Apply for Jobs", icon: <Briefcase size={18} /> },
     { to: "/dashboard/available-templates", label: "See All Templates", icon: <FileUser size={18} /> },
-    { to: "/dashboard/become-an-employer", label: "Become an Employer",  icon: <Briefcase size={18} />}
+    { to: "/become-an-employer", label: "Become an Employer",  icon: <Briefcase size={18} />}
   ];
 
   return (
@@ -183,7 +183,7 @@ export default function MainLayout({ user, handleLogout }) {
                     icon: <FileUser size={18} />,
                   },
                   {
-                    to: "/dashboard/become-an-employer",
+                    to: "/become-employer",
                     label: "Become an Employer",
                     icon: <Briefcase size={18} />,
                   },
