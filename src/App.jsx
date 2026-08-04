@@ -14,7 +14,9 @@ import DemoBrowseJobs from "../src/components/DemoBrowseJobs";
 import DemoLogin from "../src/components/DemoLogin";
 import PublicTemplateGallery from "../src/components/PublicTemplateGallery"
 import BecomeAnEmployer from './pages/BecomeAnEmployer';
-import EmployerPortal from './pages/EmployerPortal';
+import EmployerPortal from './pages/Employer/EmployerPortal';
+import CreateJobPage from './pages/Employer/CreateJob';
+import EditJobPage from './pages/Employer/EditJobPage';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -103,10 +105,13 @@ export default function App() {
         <Route path="/demo-login" element={<DemoLogin />} />
         <Route path="/templates" element={<PublicTemplateGallery />} />
         {/* <Route path="jobs" element={<JobsPage />} /> */}
-        {/* <Route path="/become-employer" element={<BecomeAnEmployer />} />
-        <Route path="/employer" element={<EmployerPortal />} /> */}
+        <Route path="/become-employer" element={<BecomeAnEmployer />} />
+        <Route path="/employer" element={<EmployerPortal />} />
         <Route path="/employer" element={< EmployerPortal/>} />
-        
+        <Route path="/employer/create-job" element={< CreateJobPage/>} />
+        <Route path="employer/edit-job/:jobId" element={<EditJobPage />}
+/>
+
         <Route
           path="/dashboard"
           element={
@@ -121,7 +126,7 @@ export default function App() {
             <Route path="cv-builder" element={<CVBuilderPage />} />
             <Route path="jobs" element={<JobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
-            <Route path="become-an-employer" element={< BecomeAnEmployer/>} />
+            {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
             {/* <Route path="/employer" element={< EmployerPortal/>} /> */}
           {/* TODO: Figure out why this did not particularly work as expected */}
         </Route>

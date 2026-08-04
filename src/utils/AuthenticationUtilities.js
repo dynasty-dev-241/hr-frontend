@@ -17,5 +17,3 @@ export const handleBackToHome = () => {
 export const handleBackToJobs = () => {
         window.location.href = "https://hr-platform-ui-jade.vercel.app/jobs";
 }
-
-// You have to sign in to continue...
