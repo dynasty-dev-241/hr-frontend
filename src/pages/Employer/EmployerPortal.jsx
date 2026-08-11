@@ -36,6 +36,7 @@ import {
 import { handleBackToHome } from '../../utils/AuthenticationUtilities';
 import { useNavigate } from 'react-router-dom';
 import EmployerPortalSideNavRight from './EmployerPortalSideNavRight';
+import formatTimeAgo from '../../utils/FormatTimeAgo';
 
 const RECENT_APPLICANTS = [
   {
@@ -137,7 +138,7 @@ function StatusBadge({ status }) {
         className={`w-1.5 h-1.5 rounded-full ${isOpen ? 'bg-green-500' : 'bg-gray-400'
           }`}
       />
-      
+
       {status}
     </span>
   );
@@ -786,8 +787,43 @@ export default function EmployerPortal() {
                                   <CheckCircle2 size={12} />
                                   Published
                                 </span>
+                                {Date.now() - new Date(job.createdAt).getTime() < 86400000 && (
+                                  <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                                    New
+                                  </span>
+                                )}
 
                               </div>
+
+                              {/* <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-500">
+
+                                {job.company_name && (
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <Building2 size={14} />
+                                    {job.company_name}
+                                  </span>
+                                )}
+
+                                {job.location && (
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <MapPin size={14} />
+                                    {job.location}
+                                  </span>
+                                )}
+
+                                {job.workplaceType && (
+                                  <span className="capitalize">
+                                    {job.workplaceType}
+                                  </span>
+                                )}
+
+                                {job.employmentType && (
+                                  <span>
+                                    {job.employmentType}
+                                  </span>
+                                )}
+
+                              </div> */}
 
                               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-500">
 
@@ -814,6 +850,16 @@ export default function EmployerPortal() {
                                 {job.employmentType && (
                                   <span>
                                     {job.employmentType}
+                                  </span>
+                                )}
+
+                                {job.createdAt && (
+                                  <span
+                                    className="inline-flex items-center gap-1.5"
+                                    title={new Date(job.createdAt).toLocaleString()}
+                                  >
+                                    <Clock size={14} />
+                                    {formatTimeAgo(job.createdAt)}
                                   </span>
                                 )}
 
