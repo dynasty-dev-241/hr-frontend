@@ -245,6 +245,9 @@ export default function EmployerPortal() {
     fetchUserJobs();
   }, []);
 
+  const sortedJobs = [...jobs].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  console.log("Here is the list of sorted jobs: ", sortedJobs);
+
   const filteredJobs = useMemo(() => {
     return jobs.filter((job) => {
       const matchesSearch =
@@ -755,7 +758,7 @@ export default function EmployerPortal() {
                 {!loadingJobs && !jobsError && jobs.length > 0 && (
                   <div className="divide-y divide-zinc-100">
 
-                    {jobs.map((job) => (
+                    {sortedJobs.map((job) => (
                       <article
                         key={job._id || job.id}
                         className="px-5 py-6 transition hover:bg-zinc-50/70 sm:px-6"
@@ -801,9 +804,9 @@ export default function EmployerPortal() {
                                   </span>
                                 )}
 
-                                {job.workPlaceType && (
+                                {job.workplaceType && (
                                   <span className="capitalize">
-                                    {job.workPlaceType}
+                                    {job.workplaceType}
                                   </span>
                                 )}
 
