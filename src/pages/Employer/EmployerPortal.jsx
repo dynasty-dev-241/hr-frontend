@@ -137,6 +137,7 @@ function StatusBadge({ status }) {
         className={`w-1.5 h-1.5 rounded-full ${isOpen ? 'bg-green-500' : 'bg-gray-400'
           }`}
       />
+      
       {status}
     </span>
   );
