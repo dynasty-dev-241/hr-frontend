@@ -1,5 +1,6 @@
 import React from "react";
 import { ZapIcon, Plus, Users, BarChart3, Building2, ArrowUpRight, Clock3, Eye, CircleCheck } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const RECENT_APPLICANTS = [
   {
@@ -58,6 +59,10 @@ const ACTIVITY = [
 ];
 
 export default function EmployerPortalSideNav() {
+  const navigate = useNavigate();
+    const [activeNav, setActiveNav] = useState('Overview');
+  
+
     return (
         <React.Fragment>
             <aside className="space-y-6">
