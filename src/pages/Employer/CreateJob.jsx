@@ -166,7 +166,7 @@ export default function CreateJobPage() {
         navigate('/employer', {
           replace: true,
         });
-      }, 10000);
+      }, 6000);
 
 
       // setSuccess(
