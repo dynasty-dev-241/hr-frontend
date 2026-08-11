@@ -864,6 +864,19 @@ export default function EmployerPortal() {
                                   </span>
                                 )}
 
+                                {
+                                  job.status && (
+                                    <span className="inline-flex items-center gap-1.5">
+                                      This Job is currently {job.status}
+                                      {/* {
+                                        if (job.status == "opened") {
+                                          They are actively recruiting for this role
+                                        }
+                                      } */}
+                                    </span>
+                                  )
+                                }
+
                               </div>
 
                               {/* Tags */}
