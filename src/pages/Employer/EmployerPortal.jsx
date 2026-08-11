@@ -265,8 +265,8 @@ export default function EmployerPortal() {
   }, [jobs, search, statusFilter]);
 
   // TODO:
-  // const activeJobs = jobs.filter((job) => job.status === 'Open').length;
-  const activeJobs = jobs.length;
+  const activeJobs = jobs.filter((job) => job.status === 'opened').length;
+  // const activeJobs = jobs.length;
 
   const totalApplicants = jobs.reduce(
     (total, job) => total + job.applicants,
