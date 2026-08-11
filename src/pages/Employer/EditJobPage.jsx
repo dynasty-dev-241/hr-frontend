@@ -31,6 +31,7 @@ export default function EditJobPage() {
         employmentType: 'Full-time',
         minSalary: '',
         maxSalary: '',
+        status: 'opened'
     });
 
     const [tags, setTags] = useState([]);
@@ -90,6 +91,8 @@ export default function EditJobPage() {
                 existingJob.minSalary ?? '',
             maxSalary:
                 existingJob.maxSalary ?? '',
+            status: 
+                existingJob.status || 'opened'
         });
 
         setTags(
@@ -219,6 +222,7 @@ export default function EditJobPage() {
             tags,
             workplaceType: form.workplaceType,
             employmentType: form.employmentType,
+            status: form.status
         };
 
         if (form.minSalary !== '') {
@@ -565,6 +569,26 @@ export default function EditJobPage() {
                                         <option value="Internship">
                                             Internship
                                         </option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="status"
+                                        className="mb-2 block text-sm font-semibold text-zinc-800"
+                                    >
+                                        Job status
+                                    </label>
+
+                                    <select
+                                        id="status"
+                                        name="status"
+                                        value={form.status}
+                                        onChange={handleChange}
+                                        className="w-full appearance-none rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                    >
+                                        <option value="opened">Opened</option>
+                                        <option value="closed">Closed</option>
                                     </select>
                                 </div>
 
