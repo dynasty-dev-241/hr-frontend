@@ -25,6 +25,7 @@ const initialForm = {
   employmentType: 'Full-time',
   minSalary: '',
   maxSalary: '',
+  status: 'opened'
 };
 
 export default function CreateJobPage() {
@@ -149,6 +150,7 @@ export default function CreateJobPage() {
           employmentType: form.employmentType,
           minSalary,
           maxSalary,
+          status: form.status
         }),
       });
 
@@ -449,6 +451,26 @@ export default function CreateJobPage() {
                       <option value="Part-time">Part-time</option>
                       <option value="Contract">Contract</option>
                       <option value="Internship">Internship</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="status"
+                      className="mb-2 block text-sm font-semibold text-zinc-800"
+                    >
+                      Job status
+                    </label>
+
+                    <select
+                      id="status"
+                      name="status"
+                      value={form.status}
+                      onChange={handleChange}
+                      className="w-full appearance-none rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                    >
+                      <option value="opened">Opened</option>
+                      <option value="closed">Closed</option>
                     </select>
                   </div>
 
