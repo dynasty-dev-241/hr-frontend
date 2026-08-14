@@ -1,6 +1,6 @@
 const API_BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:5000/api";
 
-const getToken = () => localStorage.getItem("token"); // adjust key name if yours differs
+const getToken = () => localStorage.getItem("authToken"); // adjust key name if yours differs
 
 const request = async (path, options = {}) => {
     const token = getToken();
