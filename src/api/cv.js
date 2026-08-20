@@ -25,6 +25,8 @@ const request = async (path, options = {}) => {
 
 export const getCVs = () => request("/cvs");
 
+export const getCVById = (id) => request(`/cvs/${id}`);
+
 export const createCV = (payload) =>
     request("/cvs/new", {
         method: "POST",
