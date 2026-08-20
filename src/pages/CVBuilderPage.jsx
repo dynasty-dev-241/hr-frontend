@@ -26,6 +26,11 @@ export default function CVBuilderPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [actionLoadingId, setActionLoadingId] = useState(null); // disables buttons mid-request
+  // add to state declarations
+const [cvToDelete, setCvToDelete] = useState(null);
+const [deleting, setDeleting] = useState(false);
+
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -57,18 +62,34 @@ export default function CVBuilderPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    try {
-      setActionLoadingId(id);
-      await deleteCV(id);
-      setCvs((prev) => prev.filter((cv) => cv._id !== id));
-      if (selectedCv?._id === id) setSelectedCv(null);
-    } catch (err) {
-      setError(err.message || "Failed to delete CV");
-    } finally {
-      setActionLoadingId(null);
-    }
-  };
+  // const handleDelete = async (id) => {
+  //   try {
+  //     setActionLoadingId(id);
+  //     await deleteCV(id);
+  //     setCvs((prev) => prev.filter((cv) => cv._id !== id));
+  //     if (selectedCv?._id === id) setSelectedCv(null);
+  //   } catch (err) {
+  //     setError(err.message || "Failed to delete CV");
+  //   } finally {
+  //     setActionLoadingId(null);
+  //   }
+  // };
+
+  // replace handleDelete with:
+const confirmDelete = async () => {
+  if (!cvToDelete) return;
+  try {
+    setDeleting(true);
+    await deleteCV(cvToDelete._id);
+    setCvs((prev) => prev.filter((cv) => cv._id !== cvToDelete._id));
+    if (selectedCv?._id === cvToDelete._id) setSelectedCv(null);
+    setCvToDelete(null);
+  } catch (err) {
+    setError(err.message || "Failed to delete CV");
+  } finally {
+    setDeleting(false);
+  }
+};
 
   const filteredCvs = cvs.filter((cv) =>
     cv.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -202,7 +223,7 @@ export default function CVBuilderPage() {
 
                 {!cv.isDefault && (
                   <button
-                    onClick={() => handleDelete(cv._id)}
+                    onClick={() => setCvToDelete(cv)}
                     disabled={actionLoadingId === cv._id}
                     className="p-1.5 text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
                   >
@@ -321,6 +342,35 @@ export default function CVBuilderPage() {
               </div>
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION MODAL — place near the end, alongside the preview drawer */}
+      {cvToDelete && (
+        <div className="fixed inset-0 bg-zinc-950/60 z-[60] flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6">
+            <h3 className="font-bold text-zinc-900 text-base">Delete this CV?</h3>
+            <p className="text-sm text-gray-500 mt-2">
+              "{cvToDelete.title}" will be permanently deleted. This can't be undone.
+            </p>
+            <div className="flex items-center justify-end gap-2 mt-6">
+              <button
+                onClick={() => setCvToDelete(null)}
+                disabled={deleting}
+                className="px-4 py-2 text-sm font-semibold text-zinc-600 hover:bg-zinc-100 rounded-lg transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                disabled={deleting}
+                className="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              >
+                {deleting && <Loader2 size={14} className="animate-spin" />}
+                Delete CV
+              </button>
+            </div>
           </div>
         </div>
       )}
