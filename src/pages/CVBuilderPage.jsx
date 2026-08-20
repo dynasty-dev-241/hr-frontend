@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Plus, FileText, Eye, Download, Trash2, CheckCircle, Search, 
   SlidersHorizontal, Sparkles, X, Mail, Phone, MapPin, Globe, 
-  Briefcase, GraduationCap, Code, Loader2
+  Briefcase, GraduationCap, Code, Loader2, Pencil
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getCVs, updateCV, deleteCV } from '../api/cv'; // adjust path to match your project
@@ -121,6 +121,7 @@ export default function CVBuilderPage() {
           <p className="text-xs text-gray-400 mt-1 max-w-[200px]">Launch the live constructor to build from first principles.</p>
         </div>
 
+
         {loading && (
           <div className="col-span-full flex items-center justify-center py-12 text-zinc-400 gap-2">
             <Loader2 size={18} className="animate-spin" /> Loading your CVs...
@@ -191,6 +192,14 @@ export default function CVBuilderPage() {
                 <button className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded-md transition-colors">
                   <Download size={16} />
                 </button>
+                <button
+                  onClick={() => navigate(`/dashboard/cv/editor?cvId=${cv._id}`)}
+                  className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded-md transition-colors"
+                  title="Edit CV"
+                >
+                  <Pencil size={16} />
+                </button>
+
                 {!cv.isDefault && (
                   <button
                     onClick={() => handleDelete(cv._id)}
