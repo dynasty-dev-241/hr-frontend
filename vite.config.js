@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
+    allowedHosts: [
+      'hr-nexus-uo7q.onrender.com'
+    ],
     proxy: {
       '/api-jobs': {
         target: 'https://arbeitnow.com',
