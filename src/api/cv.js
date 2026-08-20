@@ -3,7 +3,7 @@ console.log("VITE_BASE_URL:", import.meta.env.VITE_BASE_URL);
 
 // const API_BASE_URL = import.meta.env.VITE_BASE_URL;
 
-const API_BASE_URL = import.meta.env.VITE_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_BASE_URL || 'https://hr-backend-0odh.onrender.com/api/v1';
 console.log(API_BASE_URL);
 
 const getToken = () => localStorage.getItem("authToken"); // adjust key name if yours differs
