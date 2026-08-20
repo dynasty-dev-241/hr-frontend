@@ -20,7 +20,7 @@ export default function AuthedTemplateGallery() {
     }, [templates, query]);
 
     const handleSelect = (template) => {
-        navigate(`/cv/editor?templateId=${template.id}`);
+        navigate(`/dashboard/cv/editor?templateId=${template.id}`);
     };
 
     if (error) {
