@@ -17,6 +17,7 @@ import BecomeAnEmployer from './pages/BecomeAnEmployer';
 import EmployerPortal from './pages/Employer/EmployerPortal';
 import CreateJobPage from './pages/Employer/CreateJob';
 import EditJobPage from './pages/Employer/EditJobPage';
+import CVEditor from './pages/CVEditor';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -107,10 +108,10 @@ export default function App() {
         {/* <Route path="jobs" element={<JobsPage />} /> */}
         <Route path="/become-employer" element={<BecomeAnEmployer />} />
         <Route path="/employer" element={<EmployerPortal />} />
-        <Route path="/employer" element={< EmployerPortal/>} />
-        <Route path="/employer/create-job" element={< CreateJobPage/>} />
+        <Route path="/employer" element={< EmployerPortal />} />
+        <Route path="/employer/create-job" element={< CreateJobPage />} />
         <Route path="employer/edit-job/:jobId" element={<EditJobPage />}
-/>
+        />
 
         <Route
           path="/dashboard"
@@ -121,13 +122,14 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          
+
           <Route index element={<OverviewPage />} />
-            <Route path="cv-builder" element={<CVBuilderPage />} />
-            <Route path="jobs" element={<JobsPage />} />
-            <Route path="available-templates" element={<AuthedTemplateGallery />} />
-            {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
-            {/* <Route path="/employer" element={< EmployerPortal/>} /> */}
+          <Route path="cv-builder" element={<CVBuilderPage />} />
+          <Route path="cv/editor" element={<CVEditor />} />
+          <Route path="jobs" element={<JobsPage />} />
+          <Route path="available-templates" element={<AuthedTemplateGallery />} />
+          {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
+          {/* <Route path="/employer" element={< EmployerPortal/>} /> */}
           {/* TODO: Figure out why this did not particularly work as expected */}
         </Route>
       </Routes>
