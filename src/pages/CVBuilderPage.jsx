@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Plus, FileText, Eye, Download, Trash2, CheckCircle, Search, 
   SlidersHorizontal, Sparkles, X, Mail, Phone, MapPin, Globe, 
   Briefcase, GraduationCap, Code, Loader2, Pencil
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { getCVs, updateCV, deleteCV } from '../api/cv'; // adjust path to match your project
+import { getCVs, updateCV, deleteCV } from '../api/cv';
+import { useTemplates, getThumbnailUrl } from '../components/UseTemplates';
+
 
 const formatRelativeTime = (dateString) => {
   const diffMs = Date.now() - new Date(dateString).getTime();
@@ -32,6 +34,15 @@ const [deleting, setDeleting] = useState(false);
 
 
   const navigate = useNavigate();
+  const { templates } = useTemplates(); // fetches https://cv.signup.com.ng/v1/api/templates
+
+    // id → template lookup, since your Cv.template stores the raw templateId
+  const templateMap = useMemo(() => {
+    const map = {};
+    templates.forEach((t) => { map[t.id] = t; });
+    return map;
+  }, [templates]);
+
 
   useEffect(() => {
     fetchCVs();
@@ -173,12 +184,18 @@ const confirmDelete = async () => {
                 <h4 className="font-bold text-sm text-zinc-950 truncate" title={cv.title}>
                   {cv.title}
                 </h4>
-                {cv.template && (
+                {/* {cv.template && (
                   <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
                     <SlidersHorizontal size={12} />
                     <span>{cv.template}</span>
                   </div>
-                )}
+                )} */}
+                {cv.template && templateMap[cv.template] && (
+  <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
+    <SlidersHorizontal size={12} />
+    <span>{templateMap[cv.template].name}</span>
+  </div>
+)}
                 <p className="text-[11px] text-zinc-400 font-medium">
                   Updated {formatRelativeTime(cv.updatedAt)}
                 </p>
@@ -241,13 +258,25 @@ const confirmDelete = async () => {
         <div className="fixed inset-0 bg-zinc-950/60 z-50 flex justify-end transition-opacity duration-300 animate-fadeIn p-0 sm:p-4">
           <div className="w-full max-w-4xl bg-zinc-100 h-full rounded-none sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slideLeft">
 
-            <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shrink-0">
+            {/* <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shrink-0">
               <div className="min-w-0">
                 <span className="text-[10px] uppercase tracking-widest bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
                   Preview State
                 </span>
                 <h3 className="text-sm font-bold text-zinc-950 truncate mt-1">{selectedCv.title}</h3>
-              </div>
+              </div> */}
+              <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shrink-0">
+                <div className="min-w-0">
+                  <span className="text-[10px] uppercase tracking-widest bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
+                    Preview State
+                  </span>
+                  <h3 className="text-sm font-bold text-zinc-950 truncate mt-1">{selectedCv.title}</h3>
+                  {templateMap[selectedCv.template] && (
+                    <p className="text-xs text-gray-400 truncate">
+                      Template: {templateMap[selectedCv.template].name}
+                    </p>
+                  )}
+                </div>
               <div className="flex items-center gap-2">
                 <button className="flex items-center gap-1.5 px-3 py-1.5 bg-black text-white rounded-lg text-xs font-semibold hover:bg-zinc-800 transition-colors">
                   <Download size={14} /> Download PDF
@@ -261,7 +290,7 @@ const confirmDelete = async () => {
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 md:p-8 flex justify-center">
+            {/* <div className="flex-1 overflow-y-auto p-4 md:p-8 flex justify-center">
               <div className="w-full max-w-3xl bg-white shadow-md border border-gray-200/60 min-h-[1000px] text-zinc-900 p-6 md:p-10 text-xs leading-relaxed">
 
                 <div className="space-y-6">
@@ -340,7 +369,100 @@ const confirmDelete = async () => {
                 </div>
 
               </div>
+            </div> */}
+
+            <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center gap-6">
+
+  {templateMap[selectedCv.template] && (
+    <div className="w-full max-w-3xl">
+      <p className="text-xs font-semibold text-zinc-500 mb-2">Chosen design (reference)</p>
+      <img
+        src={getThumbnailUrl(templateMap[selectedCv.template].url, 700)}
+        alt={`${templateMap[selectedCv.template].name} template design`}
+        className="w-full max-w-sm mx-auto rounded-lg border border-gray-200 shadow-sm"
+      />
+    </div>
+  )}
+
+  <div className="w-full max-w-3xl bg-white shadow-md border border-gray-200/60 min-h-[1000px] text-zinc-900 p-6 md:p-10 text-xs leading-relaxed">
+
+    <div className="space-y-6">
+      <div className="text-center space-y-2 border-b-2 border-zinc-950 pb-4">
+        <h1 className="text-2xl font-black text-zinc-950 tracking-wide uppercase">
+          {selectedCv.personalInfo?.fullName}
+        </h1>
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-zinc-600 font-medium text-[11px]">
+          {selectedCv.personalInfo?.email && (
+            <span className="flex items-center gap-1"><Mail size={12}/> {selectedCv.personalInfo.email}</span>
+          )}
+          {selectedCv.personalInfo?.phone && (
+            <span className="flex items-center gap-1"><Phone size={12}/> {selectedCv.personalInfo.phone}</span>
+          )}
+          {selectedCv.personalInfo?.location && (
+            <span className="flex items-center gap-1"><MapPin size={12}/> {selectedCv.personalInfo.location}</span>
+          )}
+        </div>
+      </div>
+
+      {selectedCv.personalInfo?.summary && (
+        <div className="space-y-1.5">
+          <h2 className="font-bold uppercase tracking-widest text-zinc-950 border-b border-zinc-300 pb-0.5 text-[11px] flex items-center gap-2">
+            <Briefcase size={14}/> Professional Summary
+          </h2>
+          <p className="text-zinc-600 text-justify">{selectedCv.personalInfo.summary}</p>
+        </div>
+      )}
+
+      {selectedCv.experience?.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="font-bold uppercase tracking-widest text-zinc-950 border-b border-zinc-300 pb-0.5 text-[11px] flex items-center gap-2">
+            <Briefcase size={14}/> Work Experience
+          </h2>
+          {selectedCv.experience.map((exp, idx) => (
+            <div key={idx} className="space-y-1">
+              <div className="flex justify-between font-bold text-zinc-950 text-sm">
+                <span>{exp.role} <span className="font-normal text-zinc-500">| {exp.company}</span></span>
+                <span className="text-zinc-500 font-medium text-xs">
+                  {exp.startDate && new Date(exp.startDate).getFullYear()}
+                  {" — "}
+                  {exp.current ? "Present" : exp.endDate ? new Date(exp.endDate).getFullYear() : ""}
+                </span>
+              </div>
+              {exp.description && <p className="text-zinc-600 text-justify">{exp.description}</p>}
             </div>
+          ))}
+        </div>
+      )}
+
+      {selectedCv.skills?.length > 0 && (
+        <div className="space-y-1.5">
+          <h2 className="font-bold uppercase tracking-widest text-zinc-950 border-b border-zinc-300 pb-0.5 text-[11px] flex items-center gap-2">
+            <Code size={14}/> Core Skills & Technologies
+          </h2>
+          <p className="text-zinc-600 font-medium">{selectedCv.skills.join(' • ')}</p>
+        </div>
+      )}
+
+      {selectedCv.education?.length > 0 && (
+        <div className="space-y-2">
+          <h2 className="font-bold uppercase tracking-widest text-zinc-950 border-b border-zinc-300 pb-0.5 text-[11px] flex items-center gap-2">
+            <GraduationCap size={14}/> Education
+          </h2>
+          {selectedCv.education.map((edu, idx) => (
+            <div key={idx} className="flex justify-between font-bold text-zinc-950">
+              <span>{edu.degree} <span className="font-normal text-zinc-500">— {edu.school}</span></span>
+              <span className="text-zinc-400 font-normal">
+                {edu.startDate && new Date(edu.startDate).getFullYear()}
+                {edu.endDate ? ` — ${new Date(edu.endDate).getFullYear()}` : ""}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+  </div>
+</div>
 
           </div>
         </div>
