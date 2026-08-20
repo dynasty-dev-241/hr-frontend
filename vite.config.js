@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+console.log("========== VERCEL BUILD ENV ==========");
+console.log("VITE_BASE_URL:", process.env.VITE_BASE_URL);
+console.log("======================================");
+
 export default defineConfig({
   plugins: [react()],
   server: {
