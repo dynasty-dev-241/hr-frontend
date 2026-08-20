@@ -384,7 +384,7 @@ const confirmDelete = async () => {
     </div>
   )}
 
-  <div className="w-full max-w-3xl bg-white shadow-md border border-gray-200/60 min-h-[1000px] text-zinc-900 p-6 md:p-10 text-xs leading-relaxed">
+  {/* <div className="w-full max-w-3xl bg-white shadow-md border border-gray-200/60 min-h-[1000px] text-zinc-900 p-6 md:p-10 text-xs leading-relaxed">
 
     <div className="space-y-6">
       <div className="text-center space-y-2 border-b-2 border-zinc-950 pb-4">
@@ -461,7 +461,7 @@ const confirmDelete = async () => {
       )}
     </div>
 
-  </div>
+  </div> */}
 </div>
 
           </div>
