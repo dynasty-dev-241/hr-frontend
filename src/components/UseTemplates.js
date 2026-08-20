@@ -4,9 +4,6 @@
 
 import { useEffect, useState } from 'react';
 
-
-// const TEMPLATES_ENDPOINT = import.meta.env.TEMPLATES_ENDPOINT || https://://cv.signup.com.ng/v1/api/templates;
-
 const TEMPLATES_ENDPOINT = 'https://cv.signup.com.ng/v1/api/templates';
 
 export function useTemplates() {
