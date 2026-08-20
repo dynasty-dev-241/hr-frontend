@@ -25,3 +25,6 @@ dist-ssr
 
 # For Testing
 Testing.jsx
+
+#Environment Variables
+.env
