@@ -89,7 +89,8 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={ <PublicRoute isAuthenticated={isAuthenticated}> <LandingPage /> </PublicRoute> } />
+        {/* PUBLIC ROUTES */}
+        <Route path="/" element={<PublicRoute isAuthenticated={isAuthenticated}> <LandingPage /> </PublicRoute>} />
         <Route
           path="/login"
           element={
@@ -103,6 +104,7 @@ export default function App() {
         {/* <Route path="test" element={<Testing />} /> */}
 
 
+        {/* DEMO & PUBLIC PAGES */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/demo-create-cv" element={<DemoCv />} />
         <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
@@ -110,11 +112,38 @@ export default function App() {
         <Route path="/templates" element={<PublicTemplateGallery />} />
         {/* <Route path="jobs" element={<JobsPage />} /> */}
         {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
-        {/* <Route path="/employer" element={<EmployerPortal />} />
-        <Route path="/employer" element={< EmployerPortal />} /> */}
-        {/* <Route path="/employer/create-job" element={< CreateJobPage />} />
+        {/* <Route path="/employer" element={<EmployerPortal />} /> */}
+        {/* <Route path="/employer" element={<PublicEmployerPortalRoute isAuthenticated={isAuthenticated}> < EmployerPortal /> </PublicEmployerPortalRoute> } />
+        <Route path="/employer/create-job" element={< CreateJobPage />} />
         <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
 
+        {/* PROTECTED EMPLOYER ROUTES */}
+        <Route
+          path="/employer"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <EmployerPortal />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/employer/create-job"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <CreateJobPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/employer/edit-job/:jobId"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <EditJobPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* PROTECTED USER DASHBOARD ROUTES */}
         <Route
           path="/dashboard"
           element={
@@ -132,9 +161,9 @@ export default function App() {
           <Route path="available-templates" element={<AuthedTemplateGallery />} />
           {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
           <Route path="become-employer" element={<BecomeAnEmployer />} />
-          <Route path="employer" element={< EmployerPortal/>} />
+          {/* <Route path="employer" element={< EmployerPortal/>} />
           <Route path="employer/create-job" element={< CreateJobPage />} />
-          <Route path="employer/edit-job/:jobId" element={<EditJobPage />} />
+          <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
           {/* TODO: Figure out why this did not particularly work as expected */}
         </Route>
         <Route path="*" element={<NotFound />} />

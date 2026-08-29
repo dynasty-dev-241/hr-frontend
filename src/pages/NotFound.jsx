@@ -44,7 +44,7 @@ export default function NotFound() {
                         </Link>
 
                         <Link
-                            to="/dashboard/employer"
+                            to="/employer"
                             className="flex flex-col p-4 rounded-xl bg-black border border-zinc-800 hover:border-emerald-500 transition-all group"
                         >
                             <span className="font-semibold text-white group-hover:text-emerald-400 transition-colors">
