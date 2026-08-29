@@ -105,7 +105,7 @@ export default function App() {
         <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
         <Route path="/demo-login" element={<DemoLogin />} />
         <Route path="/templates" element={<PublicTemplateGallery />} />
-        {/* <Route path="jobs" element={<JobsPage />} /> */}
+        <Route path="jobs" element={<JobsPage />} />
         <Route path="/become-employer" element={<BecomeAnEmployer />} />
         <Route path="/employer" element={<EmployerPortal />} />
         <Route path="/employer" element={< EmployerPortal />} />
