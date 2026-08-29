@@ -112,11 +112,8 @@ export default function App() {
         {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
         {/* <Route path="/employer" element={<EmployerPortal />} />
         <Route path="/employer" element={< EmployerPortal />} /> */}
-        <Route path="/employer/create-job" element={< CreateJobPage />} />
-        <Route path="employer/edit-job/:jobId" element={<EditJobPage />}
-        // <Route path="/employer/create-job" element={< CreateJobPage />} />
-        // <Route path="employer/edit-job/:jobId" element={<EditJobPage />}
-        />
+        {/* <Route path="/employer/create-job" element={< CreateJobPage />} />
+        <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
 
         <Route
           path="/dashboard"
