@@ -16,8 +16,9 @@ import PublicTemplateGallery from "../src/components/PublicTemplateGallery"
 import BecomeAnEmployer from './pages/BecomeAnEmployer';
 import EmployerPortal from './pages/Employer/EmployerPortal';
 import CreateJobPage from './pages/Employer/CreateJob';
-import EditJobPage from './pages/Employer/EditJobPage';
 import CVEditor from './pages/CVEditor';
+import EditJobPage from './pages/Employer/EditJobPage';
+import NotFound from './pages/NotFound';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -132,6 +133,7 @@ export default function App() {
           {/* <Route path="/employer" element={< EmployerPortal/>} /> */}
           {/* TODO: Figure out why this did not particularly work as expected */}
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );
