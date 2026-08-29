@@ -19,6 +19,7 @@ import CreateJobPage from './pages/Employer/CreateJob';
 import CVEditor from './pages/CVEditor';
 import EditJobPage from './pages/Employer/EditJobPage';
 import NotFound from './pages/NotFound';
+import PublicRoute from './components/PublicRouter';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -88,6 +89,7 @@ export default function App() {
   return (
     <Router>
       <Routes>
+        <Route path="/" element={ <PublicRoute isAuthenticated={isAuthenticated}> <LandingPage /> </PublicRoute> } />
         <Route
           path="/login"
           element={
@@ -106,12 +108,14 @@ export default function App() {
         <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
         <Route path="/demo-login" element={<DemoLogin />} />
         <Route path="/templates" element={<PublicTemplateGallery />} />
-        <Route path="jobs" element={<JobsPage />} />
-        <Route path="/become-employer" element={<BecomeAnEmployer />} />
-        <Route path="/employer" element={<EmployerPortal />} />
-        <Route path="/employer" element={< EmployerPortal />} />
+        {/* <Route path="jobs" element={<JobsPage />} /> */}
+        {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
+        {/* <Route path="/employer" element={<EmployerPortal />} />
+        <Route path="/employer" element={< EmployerPortal />} /> */}
         <Route path="/employer/create-job" element={< CreateJobPage />} />
         <Route path="employer/edit-job/:jobId" element={<EditJobPage />}
+        // <Route path="/employer/create-job" element={< CreateJobPage />} />
+        // <Route path="employer/edit-job/:jobId" element={<EditJobPage />}
         />
 
         <Route
@@ -130,7 +134,10 @@ export default function App() {
           <Route path="jobs" element={<JobsPage />} />
           <Route path="available-templates" element={<AuthedTemplateGallery />} />
           {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
-          {/* <Route path="/employer" element={< EmployerPortal/>} /> */}
+          <Route path="become-employer" element={<BecomeAnEmployer />} />
+          <Route path="employer" element={< EmployerPortal/>} />
+          <Route path="/employer/create-job" element={< CreateJobPage />} />
+          <Route path="employer/edit-job/:jobId" element={<EditJobPage />} />
           {/* TODO: Figure out why this did not particularly work as expected */}
         </Route>
         <Route path="*" element={<NotFound />} />

@@ -23,7 +23,6 @@ const API_ENDPOINTS = {
 // ─── Category config ──────────────────────────────────────────────────────────
 
 
-
 const CAT = {
   Engineering: { border: '#6366f1', bg: '#eef2ff', text: '#3730a3' },
   Design: { border: '#a855f7', bg: '#faf5ff', text: '#6b21a8' },
@@ -154,6 +153,8 @@ function FilterRow({ label, options, value, onChange }) {
   );
 }
 
+
+
 // ─── Job card ─────────────────────────────────────────────────────────────────
 
 function JobCard({ job, view }) {
@@ -164,6 +165,8 @@ function JobCard({ job, view }) {
   const preview = stripHtml(job.description).slice(0, 180);
   const posted = formatPosted(job.createdAt);
   const isGrid = view === 'grid';
+
+
 
   return (
     <div
@@ -343,6 +346,10 @@ export default function JobsPage() {
   const [view, setView] = useState('list');
   const [showFilters, setShowFilters] = useState(true);
 
+  const goToSignIn = () => {
+    navigate('/login', { state: { redirectTo: '/jobs' } });
+  };
+
   // ── Fetch ──────────────────────────────────────────────────────────────────
 
   // const fetchJobs = async (p = 1) => {
@@ -383,11 +390,11 @@ export default function JobsPage() {
         }
       );
 
-      
+
       if (!response.ok) {
         throw new Error("Failed to fetch jobs.");
       }
-      
+
       const data = await response.json();
       console.log(response);
       console.log(data);
@@ -464,318 +471,349 @@ export default function JobsPage() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    
+
     <React.Fragment>
-    <div className="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 space-y-5">
-      {/* ── Stats / header banner ─────────────────────────────────────────── */}
-      <div
-        className="rounded-2xl overflow-hidden p-6 md:p-8 text-white"
-        style={{ background: 'linear-gradient(135deg, #064e3b 0%, #111827 60%, #0f172a 100%)' }}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+      <div className="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 space-y-5">
+        {/* ── Stats / header banner ─────────────────────────────────────────── */}
+        <div
+          className="rounded-2xl overflow-hidden p-6 md:p-8 text-white"
+          style={{ background: 'linear-gradient(135deg, #064e3b 0%, #111827 60%, #0f172a 100%)' }}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
 
-          {/* Left: title */}
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span
-                className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full"
-                style={{ background: 'rgba(110,231,183,0.15)', color: '#6ee7b7', border: '1px solid rgba(110,231,183,0.25)' }}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                LIVE · SINGUP.COM.NG JOB BOARD
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight mb-1">
-              {meta?.total
-                ? `${meta.total.toLocaleString()} Positions Available`
-                : 'Live Job Listings'}
-            </h2>
-            <p className="text-sm" style={{ color: '#94a3b8' }}>
-              English-language roles worldwide · page {page}{meta?.last_page ? ` of ${meta.last_page}` : ''} · Where f/m/d = female/male/diverse
-            </p>
-          </div>
-
-          {/* Right: stat tiles */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-            {[
-              { label: 'This Page', value: jobs.length, icon: <Briefcase size={13} />, color: '#6ee7b7' },
-              { label: 'Remote', value: remoteCount, icon: <Wifi size={13} />, color: '#a5f3fc' },
-              { label: 'On-site', value: onsiteCount, icon: <MapPin size={13} />, color: '#fde68a' },
-              { label: 'Companies', value: uniqueCompanies, icon: <Building2 size={13} />, color: '#c4b5fd' },
-            ].map(s => (
-              <div
-                key={s.label}
-                className="rounded-xl px-4 py-3"
-                style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.08)' }}
-              >
-                <div className="flex items-center gap-1.5 mb-1" style={{ color: s.color }}>
-                  {s.icon}
-                  <span className="text-xs font-semibold">{s.label}</span>
-                </div>
-                {loading
-                  ? <div className="h-6 w-8 bg-white/20 rounded animate-pulse mt-0.5" />
-                  : <div className="text-2xl font-extrabold">{s.value}</div>
-                }
+            {/* Left: title */}
+            <div>
+              <div className="flex items-center gap-2 mb-1.5">
+                <span
+                  className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full"
+                  style={{ background: 'rgba(110,231,183,0.15)', color: '#6ee7b7', border: '1px solid rgba(110,231,183,0.25)' }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  LIVE · SINGUP.COM.NG JOB BOARD
+                </span>
               </div>
-            ))}
+              <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight mb-1">
+                {meta?.total
+                  ? `${meta.total.toLocaleString()} Positions Available`
+                  : 'Live Job Listings'}
+              </h2>
+              <p className="text-sm" style={{ color: '#94a3b8' }}>
+                English-language roles worldwide · page {page}{meta?.last_page ? ` of ${meta.last_page}` : ''} · Where f/m/d = female/male/diverse
+              </p>
+            </div>
+
+            {/* Right: stat tiles */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+              {[
+                { label: 'This Page', value: jobs.length, icon: <Briefcase size={13} />, color: '#6ee7b7' },
+                { label: 'Remote', value: remoteCount, icon: <Wifi size={13} />, color: '#a5f3fc' },
+                { label: 'On-site', value: onsiteCount, icon: <MapPin size={13} />, color: '#fde68a' },
+                { label: 'Companies', value: uniqueCompanies, icon: <Building2 size={13} />, color: '#c4b5fd' },
+              ].map(s => (
+                <div
+                  key={s.label}
+                  className="rounded-xl px-4 py-3"
+                  style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.08)' }}
+                >
+                  <div className="flex items-center gap-1.5 mb-1" style={{ color: s.color }}>
+                    {s.icon}
+                    <span className="text-xs font-semibold">{s.label}</span>
+                  </div>
+                  {loading
+                    ? <div className="h-6 w-8 bg-white/20 rounded animate-pulse mt-0.5" />
+                    : <div className="text-2xl font-extrabold">{s.value}</div>
+                  }
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* ── Search + controls ─────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Search by title, company or tag…"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-9 py-2.5 text-sm bg-white border border-gray-200 rounded-xl
+        {/* ── Search + controls ─────────────────────────────────────────────── */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search by title, company or tag…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full pl-9 pr-9 py-2.5 text-sm bg-white border border-gray-200 rounded-xl
                        focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-emerald-400
                        placeholder-gray-400 text-gray-900"
-          />
-          {search && (
+            />
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+
+            {/* Refresh */}
             <button
-              onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              onClick={() => fetchJobs(page)}
+              disabled={loading}
+              title="Refresh"
+              className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-500
+                       hover:border-emerald-400 hover:text-emerald-600 transition-all
+                       disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <X size={14} />
+              <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} />
+            </button>
+
+            {/* Filters toggle */}
+            <button
+              onClick={() => setShowFilters(f => !f)}
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold
+              border transition-all ${showFilters
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                }`}
+            >
+              <SlidersHorizontal size={14} />
+              Filters
+              {hasActive && (
+                <span
+                  className={`w-4 h-4 rounded-full text-center text-xs font-bold leading-4 ${showFilters ? 'bg-white text-emerald-600' : 'bg-emerald-600 text-white'
+                    }`}
+                >
+                  !
+                </span>
+              )}
+            </button>
+
+            {/* View toggle */}
+            <div className="flex bg-white border border-gray-200 rounded-xl overflow-hidden">
+              {[
+                ['list', <LayoutList size={15} />],
+                ['grid', <LayoutGrid size={15} />],
+              ].map(([v, icon]) => (
+                <button
+                  key={v}
+                  onClick={() => setView(v)}
+                  className={`px-3 py-2.5 transition-colors ${view === v ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                >
+                  {icon}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* ── Filter panel ──────────────────────────────────────────────────── */}
+        {showFilters && (
+          <div className="bg-white border border-gray-200 rounded-2xl p-4 md:p-5 space-y-3.5">
+            <FilterRow
+              label="Location"
+              value={locationType}
+              onChange={setLocationType}
+              options={[
+                { value: 'all', label: 'Anywhere' },
+                { value: 'Remote', label: '🌐 Remote' },
+                { value: 'On-site', label: '🏢 On-site' },
+              ]}
+            />
+            <div className="h-px bg-gray-100" />
+            <FilterRow
+              label="Job type"
+              value={jobType}
+              onChange={setJobType}
+              options={[
+                { value: 'all', label: 'All Types' },
+                { value: 'Full-time', label: 'Full-time' },
+                { value: 'Part-time', label: 'Part-time' },
+                { value: 'Contract', label: 'Contract' },
+                { value: 'Internship', label: 'Internship' },
+                { value: 'Freelance', label: 'Freelance' },
+              ]}
+            />
+            {/* Category — only renders once jobs have loaded */}
+            {!loading && allCategories.length > 0 && (
+              <>
+                <div className="h-px bg-gray-100" />
+                <div className="flex items-start gap-2 flex-wrap">
+                  <span className="text-xs font-semibold text-gray-400 mt-1 min-w-fit">Category</span>
+                  {['all', ...allCategories].map(c => {
+                    const cfg = c !== 'all' ? (CAT[c] ?? null) : null;
+                    const active = catFilter === c;
+                    return (
+                      <button
+                        key={c}
+                        onClick={() => setCatFilter(c)}
+                        className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${active ? 'text-white shadow-sm' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
+                          }`}
+                        style={
+                          active && cfg
+                            ? { background: cfg.border, borderColor: cfg.border }
+                            : active
+                              ? { background: '#111827', borderColor: '#111827' }
+                              : {}
+                        }
+                      >
+                        {c === 'all' ? 'All Categories' : c}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* ── Results count ─────────────────────────────────────────────────── */}
+        <div className="flex items-center justify-between gap-3 min-h-[24px]">
+          <p className="text-sm text-gray-500">
+            {loading ? (
+              <span className="inline-block h-4 w-40 bg-gray-200 rounded animate-pulse" />
+            ) : (
+              <>
+                <span className="font-bold text-gray-900">{filtered.length}</span>
+                {' '}{filtered.length === 1 ? 'position' : 'positions'}
+                {hasActive && <span className="text-gray-400"> of {jobs.length} on this page</span>}
+              </>
+            )}
+          </p>
+          {hasActive && !loading && (
+            <button
+              onClick={clearAll}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:text-emerald-800 transition-colors"
+            >
+              <X size={13} /> Clear filters
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-
-          {/* Refresh */}
-          <button
-            onClick={() => fetchJobs(page)}
-            disabled={loading}
-            title="Refresh"
-            className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-500
-                       hover:border-emerald-400 hover:text-emerald-600 transition-all
-                       disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} />
-          </button>
-
-          {/* Filters toggle */}
-          <button
-            onClick={() => setShowFilters(f => !f)}
-            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold
-              border transition-all ${showFilters
-                ? 'bg-emerald-600 text-white border-emerald-600'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
-              }`}
-          >
-            <SlidersHorizontal size={14} />
-            Filters
-            {hasActive && (
-              <span
-                className={`w-4 h-4 rounded-full text-center text-xs font-bold leading-4 ${showFilters ? 'bg-white text-emerald-600' : 'bg-emerald-600 text-white'
-                  }`}
-              >
-                !
-              </span>
-            )}
-          </button>
-
-          {/* View toggle */}
-          <div className="flex bg-white border border-gray-200 rounded-xl overflow-hidden">
-            {[
-              ['list', <LayoutList size={15} />],
-              ['grid', <LayoutGrid size={15} />],
-            ].map(([v, icon]) => (
-              <button
-                key={v}
-                onClick={() => setView(v)}
-                className={`px-3 py-2.5 transition-colors ${view === v ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-800'
-                  }`}
-              >
-                {icon}
-              </button>
-            ))}
+        {/* ── Main content ──────────────────────────────────────────────────── */}
+        {error ? (
+          /* Error state */
+          <div className="flex flex-col items-center py-20 text-center">
+            <AlertCircle size={44} className="text-red-400 mb-3 opacity-60" />
+            <p className="text-base font-semibold text-gray-700 mb-1">Couldn't load jobs</p>
+            <p className="text-sm text-gray-400 mb-5 max-w-sm">{error}</p>
+            <button
+              onClick={() => fetchJobs(page)}
+              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-colors"
+            >
+              Try again
+            </button>
           </div>
-        </div>
-      </div>
-
-      {/* ── Filter panel ──────────────────────────────────────────────────── */}
-      {showFilters && (
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 md:p-5 space-y-3.5">
-          <FilterRow
-            label="Location"
-            value={locationType}
-            onChange={setLocationType}
-            options={[
-              { value: 'all', label: 'Anywhere' },
-              { value: 'Remote', label: '🌐 Remote' },
-              { value: 'On-site', label: '🏢 On-site' },
-            ]}
-          />
-          <div className="h-px bg-gray-100" />
-          <FilterRow
-            label="Job type"
-            value={jobType}
-            onChange={setJobType}
-            options={[
-              { value: 'all', label: 'All Types' },
-              { value: 'Full-time', label: 'Full-time' },
-              { value: 'Part-time', label: 'Part-time' },
-              { value: 'Contract', label: 'Contract' },
-              { value: 'Internship', label: 'Internship' },
-              { value: 'Freelance', label: 'Freelance' },
-            ]}
-          />
-          {/* Category — only renders once jobs have loaded */}
-          {!loading && allCategories.length > 0 && (
-            <>
-              <div className="h-px bg-gray-100" />
-              <div className="flex items-start gap-2 flex-wrap">
-                <span className="text-xs font-semibold text-gray-400 mt-1 min-w-fit">Category</span>
-                {['all', ...allCategories].map(c => {
-                  const cfg = c !== 'all' ? (CAT[c] ?? null) : null;
-                  const active = catFilter === c;
-                  return (
-                    <button
-                      key={c}
-                      onClick={() => setCatFilter(c)}
-                      className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${active ? 'text-white shadow-sm' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
-                        }`}
-                      style={
-                        active && cfg
-                          ? { background: cfg.border, borderColor: cfg.border }
-                          : active
-                            ? { background: '#111827', borderColor: '#111827' }
-                            : {}
-                      }
-                    >
-                      {c === 'all' ? 'All Categories' : c}
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* ── Results count ─────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-3 min-h-[24px]">
-        <p className="text-sm text-gray-500">
-          {loading ? (
-            <span className="inline-block h-4 w-40 bg-gray-200 rounded animate-pulse" />
-          ) : (
-            <>
-              <span className="font-bold text-gray-900">{filtered.length}</span>
-              {' '}{filtered.length === 1 ? 'position' : 'positions'}
-              {hasActive && <span className="text-gray-400"> of {jobs.length} on this page</span>}
-            </>
-          )}
-        </p>
-        {hasActive && !loading && (
-          <button
-            onClick={clearAll}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:text-emerald-800 transition-colors"
-          >
-            <X size={13} /> Clear filters
-          </button>
-        )}
-      </div>
-
-      {/* ── Main content ──────────────────────────────────────────────────── */}
-      {error ? (
-        /* Error state */
-        <div className="flex flex-col items-center py-20 text-center">
-          <AlertCircle size={44} className="text-red-400 mb-3 opacity-60" />
-          <p className="text-base font-semibold text-gray-700 mb-1">Couldn't load jobs</p>
-          <p className="text-sm text-gray-400 mb-5 max-w-sm">{error}</p>
-          <button
-            onClick={() => fetchJobs(page)}
-            className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-colors"
-          >
-            Try again
-          </button>
-        </div>
-      ) : loading ? (
-        /* Skeleton loading */
-        <div className={view === 'grid' ? 'grid sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
-          {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
-        </div>
-      ) : filtered.length === 0 ? (
-        /* Empty state */
-        <div className="text-center py-20">
-          <Briefcase size={44} className="mx-auto mb-3 text-gray-300" />
-          <p className="text-base font-semibold text-gray-500 mb-1">No positions match your filters</p>
-          <p className="text-sm text-gray-400">Try different keywords or clear some filters.</p>
-          <button
-            onClick={clearAll}
-            className="mt-5 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-colors"
-          >
-            Clear filters
-          </button>
-        </div>
-      ) : (
-        /* Job cards */
-        <div className={view === 'grid' ? 'grid sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
-          {/* {filtered.map(job => (
+        ) : loading ? (
+          /* Skeleton loading */
+          <div className={view === 'grid' ? 'grid sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
+            {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
+          </div>
+        ) : filtered.length === 0 ? (
+          /* Empty state */
+          <div className="text-center py-20">
+            <Briefcase size={44} className="mx-auto mb-3 text-gray-300" />
+            <p className="text-base font-semibold text-gray-500 mb-1">No positions match your filters</p>
+            <p className="text-sm text-gray-400">Try different keywords or clear some filters.</p>
+            <button
+              onClick={clearAll}
+              className="mt-5 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-colors"
+            >
+              Clear filters
+            </button>
+          </div>
+        ) : (
+          /* Job cards */
+          <div className={view === 'grid' ? 'grid sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
+            {/* {filtered.map(job => (
             <JobCard key={job.slug} job={job} view={view} />
           ))} */}
 
-          {/* {displayedJobs.map(job => (
+            {/* {displayedJobs.map(job => (
             <JobCard
               key={job.slug}
               job={job}
               view={view}
             />
           ))} */}
-          {
-            displayedJobs.map(job => (
-              <JobCard
-                key={`${job.source}-${job.id}`}
-                job={job}
-                view={view}
-              />
-              // console.log(displayedJobs[0]);
-            ))}
+            {
+              displayedJobs.map(job => (
+                <JobCard
+                  key={`${job.source}-${job.id}`}
+                  job={job}
+                  view={view}
+                />
+                // console.log(displayedJobs[0]);
+              ))}
+          </div>
+        )}
+
+        {!error && !loading && filtered.length > 0 && (
+          hasMoreJobs ? (
+            <React.Fragment>
+
+              <div className="text-center py-8">
+                <h1>Over 200+ more jobs exist</h1>
+                <p className="text-gray-500 mb-4">
+                  Sign in today to browse all available jobs.
+                </p>
+
+                <button
+                  onClick={() => navigate("/demo-login")}
+                  className="bg-green-800 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 mr-5 cursor-pointer"
+                >
+                  Sign in
+                </button>
+
+                <button
+                  onClick={handleGoogleLogin}
+                  className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 cursor-pointer"
+                >
+                  Sign in with Google
+                </button>
+              </div>
+            </React.Fragment>
+          ) : (
+            <Pagination
+              meta={meta}
+              page={page}
+              onPageChange={handlePageChange}
+              loading={loading}
+            />
+          )
+        )}
+
+        <div className="mt-8 flex flex-col items-center gap-2 rounded-xl border border-dashed
+                                 border-blue-200 bg-blue-50/60 px-6 py-8 text-center">
+          {/* <p className="text-sm text-slate-600">
+            +{remaining} more template{remaining === 1 ? '' : 's'} waiting for you...
+          </p> */}
+          <p className="text-sm text-slate-600">
+            +200 more jobs waiting for you...
+          </p>
+          <button
+            type="button"
+            onClick={goToSignIn}
+            className="mt-1 rounded-full bg-[#00A86B] px-6 py-2.5 text-sm font-semibold
+                                   text-white shadow-sm transition-colors hover:bg-green-700
+                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500
+                                   focus-visible:ring-offset-2 cursor-pointer"
+          >
+            Sign in to see all jobs
+          </button>
         </div>
-      )}
 
-      {!error && !loading && filtered.length > 0 && (
-        hasMoreJobs ? (
-          <React.Fragment>
-
-            <div className="text-center py-8">
-              <h1>Over 80+ more jobs exist</h1>
-              <p className="text-gray-500 mb-4">
-                Sign in today to browse all available jobs.
-              </p>
-
-              <button
-                onClick={() => navigate("/demo-login")}
-                className="bg-green-800 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 mr-5 cursor-pointer"
-              >
-                Sign in
-              </button>
-
-              <button
-                onClick={handleGoogleLogin}
-                className="bg-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700 cursor-pointer"
-              >
-                Sign in with Google
-              </button>
-            </div>
-          </React.Fragment>
-        ) : (
-          <Pagination
-            meta={meta}
-            page={page}
-            onPageChange={handlePageChange}
-            loading={loading}
-          />
-        )
-      )}
-      {/* No pagination for guest users */}
-      {/* {!error && !loading && filtered.length > 0 && (
+        {/* <button
+          type="button"
+          onClick={goToSignIn}
+          className="mt-1 rounded-full bg-[#00A86B] px-6 py-2.5 text-sm font-semibold
+                                   text-white shadow-sm transition-colors hover:bg-green-700
+                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500
+                                   focus-visible:ring-offset-2 cursor-pointer"
+        >
+          Sign in to see all Jobs
+        </button> */}
+        {/* No pagination for guest users */}
+        {/* {!error && !loading && filtered.length > 0 && (
         <Pagination
           meta={meta}
           page={page}
@@ -784,9 +822,9 @@ export default function JobsPage() {
         />
       )} */}
 
-    </div>
+      </div>
 
-    <Footer />
-</React.Fragment>
+      <Footer />
+    </React.Fragment>
   );
 }
