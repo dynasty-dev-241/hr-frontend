@@ -5,7 +5,7 @@ import {
   Briefcase, GraduationCap, Code, Loader2, Pencil
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { getCVs, updateCV, deleteCV } from '../api/cv';
+import { getCVs, updateCV, deleteCV } from '../api/cvs';
 import { useTemplates, getThumbnailUrl } from '../components/UseTemplates';
 
 
