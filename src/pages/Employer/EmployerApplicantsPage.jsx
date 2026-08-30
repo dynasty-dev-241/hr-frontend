@@ -319,7 +319,7 @@ export default function EmployerApplicantsPage() {
             disabled={loading}
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm font-semibold text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50 self-start"
           >
-            <RefreshW size={16} className={loading ? 'animate-spin' : ''} />
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Refresh
           </button>
         </div>
