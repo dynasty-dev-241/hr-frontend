@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, X, Plus, Loader2, Check } from 'lucide-react';
-import { createCV, updateCV, getCVById } from '../api/cv';
+import { createCV, updateCV, getCVById } from '../api/cvs';
 
 const STEPS = ['Personal Info', 'Experience', 'Education', 'Skills'];
 
