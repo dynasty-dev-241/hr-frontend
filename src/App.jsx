@@ -16,6 +16,7 @@ import DemoLogin from "../src/components/DemoLogin";
 import PublicTemplateGallery from "../src/components/PublicTemplateGallery"
 import BecomeAnEmployer from './pages/BecomeAnEmployer';
 import EmployerPortal from './pages/Employer/EmployerPortal';
+import EmployerApplicantsPage from './pages/Employer/EmployerApplicantsPage';
 import CreateJobPage from './pages/Employer/CreateJob';
 import CVEditor from './pages/CVEditor';
 import EditJobPage from './pages/Employer/EditJobPage';
@@ -144,6 +145,14 @@ export default function App() {
             element={
               <ProtectedRoute isAuthenticated={isAuthenticated}>
                 <EditJobPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/employer/applicants/:jobId"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <EmployerApplicantsPage />
               </ProtectedRoute>
             }
           />

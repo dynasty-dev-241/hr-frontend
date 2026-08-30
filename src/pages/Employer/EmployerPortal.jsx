@@ -907,6 +907,14 @@ export default function EmployerPortal() {
 
                           {/* Actions */}
                           <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/employer/applicants/${job._id || job.id}`)}
+                              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100"
+                            >
+                              <Users size={15} />
+                              Applicants
+                            </button>
 
                             <button
                               type="button"

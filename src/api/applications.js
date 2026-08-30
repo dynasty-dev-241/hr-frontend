@@ -29,3 +29,17 @@ export const applyToJob = (jobId, cvId) =>
 
 export const withdrawApplication = (applicationId) =>
   request(`/applications/${applicationId}/withdraw`, { method: "PATCH" });
+
+export const getApplicantsForJob = (jobId) => request(`/applications/job/${jobId}`);
+
+export const markUnderReview = (applicationId) =>
+  request(`/applications/${applicationId}/review`, { method: "PATCH" });
+
+export const shortlistCandidate = (applicationId) =>
+  request(`/applications/${applicationId}/shortlist`, { method: "PATCH" });
+
+export const inviteCandidate = (applicationId) =>
+  request(`/applications/${applicationId}/invite`, { method: "PATCH" });
+
+export const rejectCandidate = (applicationId) =>
+  request(`/applications/${applicationId}/reject`, { method: "PATCH" });
