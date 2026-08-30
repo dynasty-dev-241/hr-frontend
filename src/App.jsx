@@ -21,6 +21,7 @@ import CVEditor from './pages/CVEditor';
 import EditJobPage from './pages/Employer/EditJobPage';
 import NotFound from './pages/NotFound';
 import PublicRoute from './components/PublicRouter';
+import PlatformJobsPage from './pages/PlatformJobsPage';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -112,6 +113,8 @@ export default function App() {
           <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
           <Route path="/demo-login" element={<DemoLogin />} />
           <Route path="/templates" element={<PublicTemplateGallery />} />
+          {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
+
           {/* <Route path="jobs" element={<JobsPage />} /> */}
           {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
           {/* <Route path="/employer" element={<EmployerPortal />} /> */}
@@ -160,6 +163,7 @@ export default function App() {
             <Route path="cv-builder" element={<CVBuilderPage />} />
             <Route path="cv/editor" element={<CVEditor />} />
             <Route path="jobs" element={<JobsPage />} />
+            <Route path="platform-jobs" element={<PlatformJobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
             {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
             <Route path="become-employer" element={<BecomeAnEmployer />} />
