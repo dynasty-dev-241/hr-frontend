@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
+import { AuthProvider } from './context/AuthContext';
 import AuthedTemplateGallery from './pages/AuthedTemplateGallery';
 import CVBuilderPage from './pages/CVBuilderPage';
 import MainLayout from './components/MainLayout';
@@ -87,87 +88,89 @@ export default function App() {
   }
 
   return (
-    <Router>
-      <Routes>
-        {/* PUBLIC ROUTES */}
-        <Route path="/" element={<PublicRoute isAuthenticated={isAuthenticated}> <LandingPage /> </PublicRoute>} />
-        <Route
-          path="/login"
-          element={
-            !isAuthenticated ? (
-              <LoginPage handleLogin={handleSuccessLogin} />
-            ) : (
-              <Navigate to="/dashboard" replace />
-            )
-          }
-        />
-        {/* <Route path="test" element={<Testing />} /> */}
+    <AuthProvider>
+      <Router>
+        <Routes>
+          {/* PUBLIC ROUTES */}
+          <Route path="/" element={<PublicRoute isAuthenticated={isAuthenticated}> <LandingPage /> </PublicRoute>} />
+          <Route
+            path="/login"
+            element={
+              !isAuthenticated ? (
+                <LoginPage handleLogin={handleSuccessLogin} />
+              ) : (
+                <Navigate to="/dashboard" replace />
+              )
+            }
+          />
+          {/* <Route path="test" element={<Testing />} /> */}
 
 
-        {/* DEMO & PUBLIC PAGES */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/demo-create-cv" element={<DemoCv />} />
-        <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
-        <Route path="/demo-login" element={<DemoLogin />} />
-        <Route path="/templates" element={<PublicTemplateGallery />} />
-        {/* <Route path="jobs" element={<JobsPage />} /> */}
-        {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
-        {/* <Route path="/employer" element={<EmployerPortal />} /> */}
-        {/* <Route path="/employer" element={<PublicEmployerPortalRoute isAuthenticated={isAuthenticated}> < EmployerPortal /> </PublicEmployerPortalRoute> } />
+          {/* DEMO & PUBLIC PAGES */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/demo-create-cv" element={<DemoCv />} />
+          <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
+          <Route path="/demo-login" element={<DemoLogin />} />
+          <Route path="/templates" element={<PublicTemplateGallery />} />
+          {/* <Route path="jobs" element={<JobsPage />} /> */}
+          {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
+          {/* <Route path="/employer" element={<EmployerPortal />} /> */}
+          {/* <Route path="/employer" element={<PublicEmployerPortalRoute isAuthenticated={isAuthenticated}> < EmployerPortal /> </PublicEmployerPortalRoute> } />
         <Route path="/employer/create-job" element={< CreateJobPage />} />
         <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
 
-        {/* PROTECTED EMPLOYER ROUTES */}
-        <Route
-          path="/employer"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <EmployerPortal />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/employer/create-job"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <CreateJobPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/employer/edit-job/:jobId"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <EditJobPage />
-            </ProtectedRoute>
-          }
-        />
+          {/* PROTECTED EMPLOYER ROUTES */}
+          <Route
+            path="/employer"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <EmployerPortal />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/employer/create-job"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <CreateJobPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/employer/edit-job/:jobId"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <EditJobPage />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* PROTECTED USER DASHBOARD ROUTES */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <MainLayout user={user} handleLogout={handleLogout} />
-              {/* <AuthedTemplateGallery path="/my-templates" /> */}
-            </ProtectedRoute>
-          }
-        >
+          {/* PROTECTED USER DASHBOARD ROUTES */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <MainLayout user={user} handleLogout={handleLogout} />
+                {/* <AuthedTemplateGallery path="/my-templates" /> */}
+              </ProtectedRoute>
+            }
+          >
 
-          <Route index element={<OverviewPage />} />
-          <Route path="cv-builder" element={<CVBuilderPage />} />
-          <Route path="cv/editor" element={<CVEditor />} />
-          <Route path="jobs" element={<JobsPage />} />
-          <Route path="available-templates" element={<AuthedTemplateGallery />} />
-          {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
-          <Route path="become-employer" element={<BecomeAnEmployer />} />
-          {/* <Route path="employer" element={< EmployerPortal/>} />
+            <Route index element={<OverviewPage />} />
+            <Route path="cv-builder" element={<CVBuilderPage />} />
+            <Route path="cv/editor" element={<CVEditor />} />
+            <Route path="jobs" element={<JobsPage />} />
+            <Route path="available-templates" element={<AuthedTemplateGallery />} />
+            {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
+            <Route path="become-employer" element={<BecomeAnEmployer />} />
+            {/* <Route path="employer" element={< EmployerPortal/>} />
           <Route path="employer/create-job" element={< CreateJobPage />} />
           <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
-          {/* TODO: Figure out why this did not particularly work as expected */}
-        </Route>
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Router>
+            {/* TODO: Figure out why this did not particularly work as expected */}
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }
