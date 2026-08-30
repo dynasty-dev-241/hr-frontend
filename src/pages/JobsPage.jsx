@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 import AuthenticatedFooter from '../components/AuthenticatedFooter';
-
+import { trackJobClick, getJobClickCounts } from '../api/jobClicks';
 // ─── API ──────────────────────────────────────────────────────────────────────
 
 const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/all';
@@ -149,7 +149,7 @@ function FilterRow({ label, options, value, onChange }) {
 
 // ─── Job card ─────────────────────────────────────────────────────────────────
 
-function JobCard({ job, view }) {
+function JobCard({ job, view, clickCount }) {
   const category = deriveCategory(job.title, job.tags);
   const cfg = CAT[category] ?? CAT.Other;
   const jobType = normalizeJobType(job.job_types);
@@ -249,6 +249,13 @@ function JobCard({ job, view }) {
           </span>
         </div>
 
+        {/* Click count — LinkedIn-style social proof */}
+        {clickCount > 0 && (
+          <span className="text-[11px] text-gray-400 font-medium whitespace-nowrap">
+            {clickCount} {clickCount === 1 ? 'person' : 'people'} clicked Apply
+          </span>
+        )}
+
         {/* Apply */}
         <a
           href={job.url}
@@ -343,6 +350,7 @@ export default function JobsPage() {
   const [catFilter, setCatFilter] = useState('all');
   const [view, setView] = useState('list');
   const [showFilters, setShowFilters] = useState(true);
+  const [clickCounts, setClickCounts] = useState({});
 
   // ── Fetch ──────────────────────────────────────────────────────────────────
 
@@ -445,6 +453,12 @@ export default function JobsPage() {
       setJobs(json.results ?? []);
       setAccess(json.access ?? null);
       setMeta(json.pagination ?? null);
+
+      // Batch-fetch click counts for this page's jobs
+      const pairs = (json.results ?? [])
+        .filter((j) => j.source && j.id)
+        .map((j) => `${j.source}:${j.id}`);
+      getJobClickCounts(pairs).then(setClickCounts).catch(() => { });
 
     } catch (err) {
       console.error(err);
@@ -775,8 +789,16 @@ export default function JobsPage() {
         ) : (
           /* Job cards */
           <div className={view === 'grid' ? 'grid sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
-            {filtered.map(job => (
+            {/* {filtered.map(job => (
               <JobCard key={`${job.source}-${job.id}`} job={job} view={view} />
+            ))} */}
+            {filtered.map(job => (
+              <JobCard
+                key={`${job.source}-${job.id}`}
+                job={job}
+                view={view}
+                clickCount={clickCounts[`${job.source}:${job.id}`]}
+              />
             ))}
           </div>
         )}
