@@ -207,12 +207,17 @@ export default function EmployerPortal() {
       setLoadingJobs(true);
       setJobsError('');
 
+      // const response = await fetch(
+      //   `${BASE_URL}/jobs/user-defined-jobs`,
+      //   {
+      //     method: 'GET',
+      //     credentials: 'include',
+      //   }
+      // );
+
       const response = await fetch(
-        `${BASE_URL}/jobs/user-defined-jobs`,
-        {
-          method: 'GET',
-          credentials: 'include',
-        }
+        `${BASE_URL}/jobs/user-defined-jobs-with-counts`,
+        { method: 'GET', credentials: 'include' }
       );
 
       const data = await response.json();
@@ -268,8 +273,12 @@ export default function EmployerPortal() {
   const activeJobs = jobs.filter((job) => job.status === 'opened').length;
   // const activeJobs = jobs.length;
 
+  // const totalApplicants = jobs.reduce(
+  //   (total, job) => total + job.applicants,
+  //   0
+  // );
   const totalApplicants = jobs.reduce(
-    (total, job) => total + job.applicants,
+    (total, job) => total + (job.applicantCount || 0),
     0
   );
   const totalViews = jobs.reduce((total, job) => total + job.views, 0);
@@ -611,11 +620,18 @@ export default function EmployerPortal() {
                 trend="+1 this month"
               />
 
-              <StatCard
+              {/* <StatCard
                 icon={Users}
                 label="Total applicants"
                 value={10}
                 // value={totalApplicants}
+                detail="Across all your listings"
+                trend="+18.4%"
+              /> */}
+              <StatCard
+                icon={Users}
+                label="Total applicants"
+                value={totalApplicants}
                 detail="Across all your listings"
                 trend="+18.4%"
               />
