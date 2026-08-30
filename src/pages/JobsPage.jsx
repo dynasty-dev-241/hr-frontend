@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Building2, MapPin, Search, X, Clock,
   LayoutList, LayoutGrid, ExternalLink,
   Briefcase, SlidersHorizontal, Globe,
   RefreshCcw, ChevronLeft, ChevronRight,
-  AlertCircle, Wifi, Star
+  AlertCircle, Wifi, Sparkles
 } from 'lucide-react';
 
 import AuthenticatedFooter from '../components/AuthenticatedFooter';
@@ -328,6 +329,7 @@ function Pagination({ meta, page, onPageChange, loading }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function JobsPage() {
+  const navigate = useNavigate();
   const [access, setAccess] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -552,6 +554,30 @@ export default function JobsPage() {
               ))}
             </div>
           </div>
+        </div>
+
+        {/* ── HRNexus native jobs CTA ───────────────────────────────────────── */}
+        <div className="bg-white border border-emerald-100 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+              <Sparkles size={18} className="text-emerald-600" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-zinc-950">
+                Prefer roles you can track end-to-end?
+              </h3>
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed max-w-lg">
+                These listings link out to external sites. For jobs posted directly on HRNexus — where you can 1-click apply, save to your wishlist, and track your application status — check out Platform Jobs.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => navigate('/dashboard/platform-jobs')}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700
+               text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0"
+          >
+            Browse Platform Jobs
+          </button>
         </div>
 
         {/* ── Search + controls ─────────────────────────────────────────────── */}
