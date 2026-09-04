@@ -14,6 +14,8 @@ const request = async (path, options = {}) => {
   return data;
 };
 
+export const getWishlist = () => request("/wishlist");
+
 export const saveJob = (jobId) =>
   request("/wishlist", { method: "POST", body: JSON.stringify({ jobId }) });
 
