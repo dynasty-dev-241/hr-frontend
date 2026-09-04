@@ -342,10 +342,25 @@ export default function EmployerPortal() {
     }
   };
 
+  const handleMarkAllAsRead = async () => {
+    if (unreadCount === 0) return;
+
+    try {
+      await fetch(`${BASE_URL}/notifications/read-all`, {
+        method: 'PATCH',
+        credentials: 'include',
+      });
+      setNotifications((current) => current.map((n) => ({ ...n, read: true })));
+      setUnreadCount(0);
+    } catch (error) {
+      console.error('Error marking all notifications as read:', error);
+    }
+  };
+
   useEffect(() => {
     fetchUserJobs();
     fetchEmployerApplications();
-    fetchNotifications
+    fetchNotifications();
   }, []);
 
   const sortedJobs = [...jobs].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -1158,11 +1173,30 @@ export default function EmployerPortal() {
 
                 {notificationsOpen && (
                   <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-zinc-200 bg-white shadow-xl z-40 overflow-hidden">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
+                    {/* <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
                       <p className="text-sm font-bold text-zinc-950">Notifications</p>
                       {unreadCount > 0 && (
                         <span className="text-[10px] font-bold text-green-600">{unreadCount} unread</span>
                       )}
+                    </div> */}
+
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
+                      <p className="text-sm font-bold text-zinc-950">Notifications</p>
+
+                      <div className="flex items-center gap-3">
+                        {unreadCount > 0 && (
+                          <span className="text-[10px] font-bold text-green-600">{unreadCount} unread</span>
+                        )}
+
+                        {unreadCount > 0 && (
+                          <button
+                            onClick={handleMarkAllAsRead}
+                            className="text-[11px] font-semibold text-zinc-500 hover:text-green-600 transition-colors"
+                          >
+                            Mark all read
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     <div className="max-h-80 overflow-y-auto portal-scrollbar">
@@ -1174,7 +1208,7 @@ export default function EmployerPortal() {
                         <p className="px-4 py-6 text-sm text-zinc-400 text-center">No notifications yet.</p>
                       )}
 
-                      {!loadingNotifications && notifications.map((n) => (
+                      {/* {!loadingNotifications && notifications.map((n) => (
                         <button
                           key={n._id}
                           onClick={() => !n.read && handleMarkAsRead(n._id)}
@@ -1183,6 +1217,29 @@ export default function EmployerPortal() {
                         >
                           <p className="text-sm text-zinc-800 leading-snug">{n.message}</p>
                           <p className="text-[11px] text-zinc-400 mt-1">{formatTimeAgo(n.createdAt)}</p>
+                        </button>
+                      ))} */}
+
+                      {!loadingNotifications && notifications.map((n) => (
+                        <button
+                          key={n._id}
+                          onClick={() => !n.read && handleMarkAsRead(n._id)}
+                          title={n.read ? undefined : 'Click to mark as read'}
+                          className={`w-full flex items-start gap-3 text-left px-4 py-3 border-b border-zinc-50 hover:bg-zinc-50 transition ${n.read ? '' : 'bg-green-50/40 cursor-pointer'
+                            }`}
+                        >
+                          <span className="mt-1.5 shrink-0">
+                            {n.read ? (
+                              <CheckCircle2 size={14} className="text-zinc-300" />
+                            ) : (
+                              <span className="block w-2 h-2 rounded-full bg-green-500" />
+                            )}
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm text-zinc-800 leading-snug">{n.message}</p>
+                            <p className="text-[11px] text-zinc-400 mt-1">{formatTimeAgo(n.createdAt)}</p>
+                          </div>
                         </button>
                       ))}
                     </div>
