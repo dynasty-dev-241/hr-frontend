@@ -16,10 +16,7 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
-
-    if (tokenExpiredError) {
-
-    }
+    
     try {
       // const res = await fetch(`${API_BASE_URL}/auth/me`, {
       //   headers: { Authorization: `Bearer ${token}` },
