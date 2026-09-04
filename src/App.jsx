@@ -23,6 +23,7 @@ import EditJobPage from './pages/Employer/EditJobPage';
 import NotFound from './pages/NotFound';
 import PublicRoute from './components/PublicRouter';
 import PlatformJobsPage from './pages/PlatformJobsPage';
+import WishlistPage from './pages/Wishlist';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -175,12 +176,14 @@ export default function App() {
             <Route path="platform-jobs" element={<PlatformJobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
             {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
-            <Route path="become-employer" element={<BecomeAnEmployer />} />
+            <Route path="become-employer" element={<BecomeAnEmployer />} /> </Route>
+            <Route path="wishlist" element={<WishlistPage />} />
             {/* <Route path="employer" element={< EmployerPortal/>} />
           <Route path="employer/create-job" element={< CreateJobPage />} />
           <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
             {/* TODO: Figure out why this did not particularly work as expected */}
-          </Route>
+            
+          
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
