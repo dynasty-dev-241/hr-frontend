@@ -110,7 +110,7 @@ export default function App() {
 
 
           {/* DEMO & PUBLIC PAGES */}
-          <Route path="/" element={<LandingPage />} />
+          {/* <Route path="/" element={<LandingPage />} /> */}
           <Route path="/demo-create-cv" element={<DemoCv />} />
           <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
           <Route path="/demo-login" element={<DemoLogin />} />
@@ -175,15 +175,9 @@ export default function App() {
             <Route path="jobs" element={<JobsPage />} />
             <Route path="platform-jobs" element={<PlatformJobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
-            {/* <Route path="become-an-employer" element={< BecomeAnEmployer/>} /> */}
-            <Route path="become-employer" element={<BecomeAnEmployer />} /> </Route>
+            <Route path="become-employer" element={<BecomeAnEmployer />} />
             <Route path="wishlist" element={<WishlistPage />} />
-            {/* <Route path="employer" element={< EmployerPortal/>} />
-          <Route path="employer/create-job" element={< CreateJobPage />} />
-          <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
-            {/* TODO: Figure out why this did not particularly work as expected */}
-            
-          
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
