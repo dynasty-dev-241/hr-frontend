@@ -1,5 +1,6 @@
 // src/context/AuthContext.jsx
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { apiFetch } from '../lib/apiClient';
 const API_BASE_URL = import.meta.env.VITE_BASE_URL || 'https://hr-backend-0odh.onrender.com/api/v1';
 
 const AuthContext = createContext(null);
@@ -15,10 +16,18 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
+
+    if (tokenExpiredError) {
+
+    }
     try {
-      const res = await fetch(`${API_BASE_URL}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      // const res = await fetch(`${API_BASE_URL}/auth/me`, {
+      //   headers: { Authorization: `Bearer ${token}` },
+      // });
+
+      const res = await apiFetch('/auth/me');
+      if (!res) return; // apiFetch already redirected on expiry
+
       const data = await res.json();
       setUser(res.ok ? data.user : null);
     } catch {
