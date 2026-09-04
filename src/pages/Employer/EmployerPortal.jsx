@@ -202,6 +202,12 @@ export default function EmployerPortal() {
   const [openMenu, setOpenMenu] = useState(null);
   const [deletingJob, setDeletingJob] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [loadingNotifications, setLoadingNotifications] = useState(true);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -303,9 +309,43 @@ export default function EmployerPortal() {
     }
   };
 
+  const fetchNotifications = async () => {
+    try {
+      setLoadingNotifications(true);
+      const response = await fetch(`${BASE_URL}/notifications/mine`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.message || 'Unable to fetch notifications.');
+      setNotifications(data.data);
+      setUnreadCount(data.unreadCount || 0);
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+    } finally {
+      setLoadingNotifications(false);
+    }
+  };
+
+  const handleMarkAsRead = async (notificationId) => {
+    try {
+      await fetch(`${BASE_URL}/notifications/${notificationId}/read`, {
+        method: 'PATCH',
+        credentials: 'include',
+      });
+      setNotifications((current) =>
+        current.map((n) => (n._id === notificationId ? { ...n, read: true } : n))
+      );
+      setUnreadCount((count) => Math.max(0, count - 1));
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+    }
+  };
+
   useEffect(() => {
     fetchUserJobs();
     fetchEmployerApplications();
+    fetchNotifications
   }, []);
 
   const sortedJobs = [...jobs].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -1100,10 +1140,55 @@ export default function EmployerPortal() {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <button className="relative w-10 h-10 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-500 transition-colors">
+              {/* <button className="relative w-10 h-10 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-500 transition-colors">
                 <Bell size={17} />
                 <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-green-500 rounded-full ring-2 ring-white" />
-              </button>
+              </button> */}
+
+              <div className="relative">
+                <button
+                  onClick={() => setNotificationsOpen((open) => !open)}
+                  className="relative w-10 h-10 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-500 transition-colors"
+                >
+                  <Bell size={17} />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-green-500 rounded-full ring-2 ring-white" />
+                  )}
+                </button>
+
+                {notificationsOpen && (
+                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-zinc-200 bg-white shadow-xl z-40 overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
+                      <p className="text-sm font-bold text-zinc-950">Notifications</p>
+                      {unreadCount > 0 && (
+                        <span className="text-[10px] font-bold text-green-600">{unreadCount} unread</span>
+                      )}
+                    </div>
+
+                    <div className="max-h-80 overflow-y-auto portal-scrollbar">
+                      {loadingNotifications && (
+                        <p className="px-4 py-6 text-sm text-zinc-400 text-center">Loading…</p>
+                      )}
+
+                      {!loadingNotifications && notifications.length === 0 && (
+                        <p className="px-4 py-6 text-sm text-zinc-400 text-center">No notifications yet.</p>
+                      )}
+
+                      {!loadingNotifications && notifications.map((n) => (
+                        <button
+                          key={n._id}
+                          onClick={() => !n.read && handleMarkAsRead(n._id)}
+                          className={`w-full text-left px-4 py-3 border-b border-zinc-50 hover:bg-zinc-50 transition ${n.read ? '' : 'bg-green-50/40'
+                            }`}
+                        >
+                          <p className="text-sm text-zinc-800 leading-snug">{n.message}</p>
+                          <p className="text-[11px] text-zinc-400 mt-1">{formatTimeAgo(n.createdAt)}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <button className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50">
                 <div className="w-7 h-7 rounded-full bg-green-600 flex items-center justify-center text-white text-xs font-bold">
