@@ -1,0 +1,61 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, deploy]
+  pull_request:
+    branches: [main, deploy]
+  workflow_dispatch: {}
+
+jobs:
+  ci:
+    name: Lint & build check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Works around a known npm bug where optional platform-specific native
+      # binaries (rolldown, lightningcss) aren't always fetched by `npm ci`.
+      - run: npm install @rolldown/binding-linux-x64-gnu@1.0.3 lightningcss-linux-x64-gnu@1.32.0 --no-save
+
+      - name: Lint (non-blocking, repo has pre-existing lint debt)
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_BASE_URL: /api/v1
+          VITE_FIND_WORK_API_KEY: ${{ secrets.VITE_FIND_WORK_API_KEY }}
+
+  deploy:
+    name: Deploy to production
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/deploy'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_PORT }}
+          script: |
+            set -e
+            cd /home/obas/web/job.signup.com.ng/nodeapp/hr-frontend
+            git fetch origin deploy
+            git checkout deploy
+            git reset --hard origin/deploy
+            npm ci
+            npm install @rolldown/binding-linux-x64-gnu@1.0.3 lightningcss-linux-x64-gnu@1.32.0 --no-save
+            npm run build
+            touch /home/obas/web/job.signup.com.ng/nodeapp/.restart/restart
