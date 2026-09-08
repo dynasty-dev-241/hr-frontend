@@ -24,6 +24,7 @@ import NotFound from './pages/NotFound';
 import PublicRoute from './components/PublicRouter';
 import PlatformJobsPage from './pages/PlatformJobsPage';
 import WishlistPage from './pages/Wishlist';
+import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -116,13 +117,14 @@ export default function App() {
           <Route path="/demo-login" element={<DemoLogin />} />
           <Route path="/templates" element={<PublicTemplateGallery />} />
           {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
-
+            
           {/* <Route path="jobs" element={<JobsPage />} /> */}
           {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
           {/* <Route path="/employer" element={<EmployerPortal />} /> */}
           {/* <Route path="/employer" element={<PublicEmployerPortalRoute isAuthenticated={isAuthenticated}> < EmployerPortal /> </PublicEmployerPortalRoute> } />
         <Route path="/employer/create-job" element={< CreateJobPage />} />
         <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
+        <Route path="/employer/analytics" element={<EmployerAnalytics />} />
 
           {/* PROTECTED EMPLOYER ROUTES */}
           <Route
@@ -154,6 +156,15 @@ export default function App() {
             element={
               <ProtectedRoute isAuthenticated={isAuthenticated}>
                 <EmployerApplicantsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route 
+            path="/employer/analytics"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                  <EmployerAnalytics />
               </ProtectedRoute>
             }
           />
