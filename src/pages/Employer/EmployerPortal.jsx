@@ -1424,7 +1424,7 @@ export default function EmployerPortal() {
                   </p>
                 </div>
 
-                {EmployerAnalytics()}
+                {<EmployerAnalytics />}
                 {/* {renderAnalyticsSection()} */}
               </section>
             )}
