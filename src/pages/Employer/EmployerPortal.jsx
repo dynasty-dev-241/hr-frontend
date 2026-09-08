@@ -40,6 +40,7 @@ import { handleBackToHome } from '../../utils/AuthenticationUtilities';
 import { useNavigate } from 'react-router-dom';
 import EmployerPortalSideNavRight from './EmployerPortalSideNavRight';
 import formatTimeAgo from '../../utils/FormatTimeAgo';
+import EmployerAnalytics from './EmployerAnalytics';
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -1423,7 +1424,8 @@ export default function EmployerPortal() {
                   </p>
                 </div>
 
-                {renderAnalyticsSection()}
+                {EmployerAnalytics()}
+                {/* {renderAnalyticsSection()} */}
               </section>
             )}
 
