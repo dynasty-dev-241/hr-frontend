@@ -10,6 +10,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { handleGoogleLogin } from '../utils/AuthenticationUtilities';
 import Footer from './Footer';
+import { trackJobView } from "../api/analytics";
 
 // ─── API ──────────────────────────────────────────────────────────────────────
 
@@ -426,6 +427,24 @@ export default function JobsPage() {
   };
 
   useEffect(() => { fetchJobs(page); }, [page]);
+
+  // UseEffect for tracking jobs users view when they are not yet authenticated
+  // THis is pretty much a future management requirement.
+  useEffect(() => {
+  if (!jobId) return;
+
+  // Retrieve or generate a lightweight session ID for anonymous viewers
+  let sessionId = localStorage.getItem("hr_session_id");
+  if (!sessionId) {
+    sessionId = `anon_${Math.random().toString(36).substring(2, 11)}_${Date.now()}`;
+    localStorage.setItem("hr_session_id", sessionId);
+  }
+
+  // Fire and forget view tracking call
+  trackJobView(jobId, sessionId).catch(() => {
+    // Non-blocking catch to ensure viewing is unaffected by tracking errors
+  });
+}, [jobId]);
 
   const handlePageChange = (p) => {
     setPage(p);
