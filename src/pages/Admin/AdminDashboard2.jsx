@@ -57,7 +57,9 @@ function ErrorNote({ error, onRetry }) {
 function StatsPanel() {
   const { data, loading, error, refetch } = useSystemStats();
 
-  const jobsData = usePlatformJobs();
+//   const jobsData = usePlatformJobs();
+  const { data: jobs, loading: jobsLoading } = usePlatformJobs();
+
 
   console.log(jobsData);
 
@@ -67,7 +69,8 @@ function StatsPanel() {
     ? Math.max(0, data.totalUsers - data.verifiedUsers)
     : 0;
 
-    const verifiedJobs = jobsData?.data?.length?? 0;
+    // const verifiedJobs = jobsData?.data?.length?? 0;
+    const verifiedJobs = jobs?.length ?? 0;
     console.log(verifiedJobs);
     // const verifiedJobs = 
 
@@ -81,7 +84,12 @@ function StatsPanel() {
       />
       <StatTile label="Awaiting verification" value={unverified} loading={loading} />
 
-      <StatTile label="Approved Active Jobs" value={verifiedJobs} loading={loading} />
+      {/* <StatTile label="Approved Active Jobs" value={verifiedJobs} loading={loading} /> */}
+        <StatTile 
+        label="Approved Active Jobs" 
+        value={verifiedJobs} 
+        loading={jobsLoading} 
+      />
     </div>
   );
 }
