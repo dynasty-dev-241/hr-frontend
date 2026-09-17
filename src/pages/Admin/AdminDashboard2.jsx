@@ -65,7 +65,8 @@ function StatsPanel() {
     ? Math.max(0, data.totalUsers - data.verifiedUsers)
     : 0;
 
-    const verifiedJobs = jobsData.length;
+    const verifiedJobs = jobsData.data.length;
+    console.log(verifiedJobs);
     // const verifiedJobs = 
 
   return (
