@@ -1,0 +1,115 @@
+// src/services/admin.service.js
+//
+// One function per backend endpoint. No React in here, no state, no toasts.
+// This file's only job is: take plain arguments, call the endpoint, hand back
+// the useful part of the payload (or throw a clean Error).
+//
+// Swap `api` for whatever your axios instance is actually called.
+// import {api} from "../lib/apiClient.js";
+import { apiFetch } from "../lib/apiClient.js";
+
+/**
+ * Your backend answers with { success, message, data } on every route.
+ * Rather than repeat `res.data.data` and error-shape juggling in 8 places,
+ * unwrap it once here.
+ */
+const unwrap = (res) => res?.data?.data ?? res?.data;
+
+/**
+ * Turn any axios failure into an Error with a message worth showing a user.
+ * Priority: the backend's own `message`, then a status-specific fallback,
+ * then a generic one. The status is attached so callers can branch on 403/429.
+ */
+const toError = (err) => {
+    const status = err?.response?.status;
+    const backendMessage = err?.response?.data?.message;
+
+    const fallbacks = {
+        401: "Your session has expired. Sign in again to continue.",
+        403: "You don't have permission to do that.",
+        404: "That record no longer exists.",
+        429: "You've made too many admin requests. Wait a few minutes and retry.",
+    };
+
+    const error = new Error(
+        backendMessage ||
+        fallbacks[status] ||
+        "Something went wrong reaching the server."
+    );
+    error.status = status;
+    return error;
+};
+
+/** Wrap a call so every service function fails the same way. */
+const call = async (fn) => {
+    try {
+        return unwrap(await fn());
+    } catch (err) {
+        throw toError(err);
+    }
+};
+
+// ─── Reads ──────────────────────────────────────────────────────────────────
+
+/** GET /admin/stats → { totalUsers, verifiedUsers } */
+export const getSystemStats = () => call(() => apiFetch.get("/admin/stats"));
+
+/**
+ * GET /admin/audit-logs → { logs, pagination: { total, page, pages } }
+ * super_admin only. Your controller reads `page` and `limit` off the query.
+ */
+export const getAuditLogs = ({ page = 1, limit = 20 } = {}) =>
+    call(() => apiFetch.get("/admin/audit-logs", { params: { page, limit } }));
+
+// ─── Mutations ──────────────────────────────────────────────────────────────
+
+/**
+ * PATCH /admin/users/:userId/suspend
+ * The controller expects `isSuspended` and `suspensionReason` in the body.
+ * Pass isSuspended explicitly — don't rely on the toggle fallback, it's
+ * unreachable given the 409 guard above it.
+ */
+export const setUserSuspension = ({ userId, isSuspended, suspensionReason }) =>
+    call(() =>
+        apiFetch.patch(`/admin/users/${userId}/suspend`, {
+            isSuspended,
+            suspensionReason,
+        })
+    );
+
+/**
+ * PATCH /admin/users/:userId/promote-admin  (super_admin only)
+ * Body takes `roleToAdd`, which your controller validates against
+ * ["admin", "employer", "job_seeker"] — note "super_admin" is deliberately
+ * not grantable through this route.
+ */
+export const promoteUser = ({ userId, roleToAdd = "admin" }) =>
+    call(() =>
+        apiFetch.patch(`/admin/users/${userId}/promote-admin`, { roleToAdd })
+    );
+
+/**
+ * PATCH /admin/users/:userId/demote-admin  (super_admin only)
+ * Takes no body — the controller hardcodes removing the "admin" role.
+ */
+export const demoteUser = ({ userId }) =>
+    call(() => apiFetch.patch(`/admin/users/${userId}/demote-admin`));
+
+/**
+ * PATCH /admin/jobs/:jobId/moderate
+ * moderationStatus must be one of approved | rejected | flagged | pending.
+ */
+export const MODERATION_STATUSES = [
+    "approved",
+    "rejected",
+    "flagged",
+    "pending",
+];
+
+export const moderateJob = ({ jobId, moderationStatus, moderationReason }) =>
+    call(() =>
+        apiFetch.patch(`/admin/jobs/${jobId}/moderate`, {
+            moderationStatus,
+            moderationReason,
+        })
+    );

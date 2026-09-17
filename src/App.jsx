@@ -27,6 +27,7 @@ import WishlistPage from './pages/Wishlist';
 import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 import AdminRoute from './components/Admin/AdminRoute';
+import AdminDashboard2 from './pages/Admin/AdminDashboard2';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -122,7 +123,7 @@ export default function App() {
             <Route
               path="/test-admin"
               element={
-                  <AdminDashboard />
+                  <AdminDashboard2 />
               }
             />
           {/* <Route path="jobs" element={<JobsPage />} /> */}
