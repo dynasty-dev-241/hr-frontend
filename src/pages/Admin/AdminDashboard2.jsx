@@ -61,7 +61,7 @@ function StatsPanel() {
   const { data: jobs, loading: jobsLoading } = usePlatformJobs();
 
 
-  console.log(jobsData);
+//   console.log(jobsData);
 
   if (error) return <ErrorNote error={error} onRetry={refetch} />;
 
