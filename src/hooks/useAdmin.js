@@ -117,8 +117,9 @@ export const useModerateJob = () => useAdminMutation(adminApi.moderateJob);
  * your test data reads ["job_seeker", "employer", "super_admin"].
  */
 export function useRoles(user) {
-//   const roles = user?.roles ?? [];
-  const roles = ["admin", "super_admin"]
+  const roles = user?.roles ?? [];
+//   const roles = ["admin", "super_admin"]
+console.log(user);
   console.log(roles);
   return {
     roles,
