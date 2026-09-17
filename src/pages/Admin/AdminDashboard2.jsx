@@ -7,11 +7,11 @@ import {
   usePromoteUser,
   useDemoteUser,
   useRoles,
+  usePlatformJobs,
 } from "../../hooks/useAdmin";
 
 // Replace with however you read the signed-in user (context, zustand, etc.)
 import { useAuth } from "../../context/AuthContext";
-import { getPlatformJobs } from "../../api/applications";
 
 // ─── Small presentational pieces ────────────────────────────────────────────
 
@@ -57,7 +57,9 @@ function ErrorNote({ error, onRetry }) {
 function StatsPanel() {
   const { data, loading, error, refetch } = useSystemStats();
 
-  const jobsData = getPlatformJobs();
+  const jobsData = usePlatformJobs();
+
+  console.log(jobsData);
 
   if (error) return <ErrorNote error={error} onRetry={refetch} />;
 

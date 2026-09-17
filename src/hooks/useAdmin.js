@@ -66,10 +66,15 @@ export function useAuditLogs({ page = 1, limit = 20 } = {}) {
   );
 }
 
-export function getPlatformJobsStats() {
-    return useFetch(
-        () => adminApi.getPlatformJobsStats
-    );
+// export function getPlatformJobsStats() {
+//     return useFetch(
+//         () => adminApi.getPlatformJobsStats
+//     );
+// }
+
+
+export function usePlatformJobs() {
+  return useFetch(() => adminApi.getPlatformJobsStats(), []);
 }
 
 /**
