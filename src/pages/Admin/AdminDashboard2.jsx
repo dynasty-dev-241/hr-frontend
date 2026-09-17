@@ -11,6 +11,7 @@ import {
 
 // Replace with however you read the signed-in user (context, zustand, etc.)
 import { useAuth } from "../../context/AuthContext";
+import { getPlatformJobs } from "../../api/applications";
 
 // ─── Small presentational pieces ────────────────────────────────────────────
 
@@ -56,11 +57,16 @@ function ErrorNote({ error, onRetry }) {
 function StatsPanel() {
   const { data, loading, error, refetch } = useSystemStats();
 
+  const jobsData = getPlatformJobs();
+
   if (error) return <ErrorNote error={error} onRetry={refetch} />;
 
   const unverified = data
     ? Math.max(0, data.totalUsers - data.verifiedUsers)
     : 0;
+
+    const verifiedJobs = jobsData.length;
+    // const verifiedJobs = 
 
   return (
     <div className="grid gap-4 sm:grid-cols-3">
@@ -71,6 +77,8 @@ function StatsPanel() {
         loading={loading}
       />
       <StatTile label="Awaiting verification" value={unverified} loading={loading} />
+
+      <StatTitle label="Approved Active Jobs" value={verifiedJobs} loading={loading} />
     </div>
   );
 }

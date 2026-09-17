@@ -52,6 +52,9 @@ const patch = (path, payload) =>
 /** GET /admin/stats → { totalUsers, verifiedUsers } */
 export const getSystemStats = () => get("/admin/stats");
 
+// For getting platform jobs
+export const getPlatformJobsStats = () => get("/jobs/platform");
+
 /**
  * GET /admin/audit-logs?page=&limit= → { logs, pagination }
  * super_admin only.
