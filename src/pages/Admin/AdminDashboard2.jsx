@@ -78,7 +78,7 @@ function StatsPanel() {
       />
       <StatTile label="Awaiting verification" value={unverified} loading={loading} />
 
-      <StatTitle label="Approved Active Jobs" value={verifiedJobs} loading={loading} />
+      <StatTile label="Approved Active Jobs" value={verifiedJobs} loading={loading} />
     </div>
   );
 }
