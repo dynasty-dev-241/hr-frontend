@@ -1,4 +1,3 @@
-import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import {
     Briefcase, Users, PenLine, BarChart2, BadgeCheck,

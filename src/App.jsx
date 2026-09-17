@@ -25,6 +25,7 @@ import PublicRoute from './components/PublicRouter';
 import PlatformJobsPage from './pages/PlatformJobsPage';
 import WishlistPage from './pages/Wishlist';
 import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
+import AdminDashboard from './pages/Admin/AdminDashboard';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -117,14 +118,19 @@ export default function App() {
           <Route path="/demo-login" element={<DemoLogin />} />
           <Route path="/templates" element={<PublicTemplateGallery />} />
           {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
-            
+            <Route
+              path="/test-admin"
+              element={
+                  <AdminDashboard />
+              }
+            />
           {/* <Route path="jobs" element={<JobsPage />} /> */}
           {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
           {/* <Route path="/employer" element={<EmployerPortal />} /> */}
           {/* <Route path="/employer" element={<PublicEmployerPortalRoute isAuthenticated={isAuthenticated}> < EmployerPortal /> </PublicEmployerPortalRoute> } />
         <Route path="/employer/create-job" element={< CreateJobPage />} />
         <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
-        <Route path="/employer/analytics" element={<EmployerAnalytics />} />
+          <Route path="/employer/analytics" element={<EmployerAnalytics />} />
 
           {/* PROTECTED EMPLOYER ROUTES */}
           <Route
@@ -160,11 +166,11 @@ export default function App() {
             }
           />
 
-          <Route 
+          <Route
             path="/employer/analytics"
             element={
               <ProtectedRoute isAuthenticated={isAuthenticated}>
-                  <EmployerAnalytics />
+                <EmployerAnalytics />
               </ProtectedRoute>
             }
           />
@@ -180,6 +186,8 @@ export default function App() {
             }
           >
 
+            
+
             <Route index element={<OverviewPage />} />
             <Route path="cv-builder" element={<CVBuilderPage />} />
             <Route path="cv/editor" element={<CVEditor />} />
@@ -189,6 +197,15 @@ export default function App() {
             <Route path="become-employer" element={<BecomeAnEmployer />} />
             <Route path="wishlist" element={<WishlistPage />} />
           </Route>
+
+          <Route
+              path="/admin"
+              element={
+                <ProtectedRoute isAuthenticated={isAuthenticated}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
