@@ -120,12 +120,12 @@ export default function App() {
           <Route path="/demo-login" element={<DemoLogin />} />
           <Route path="/templates" element={<PublicTemplateGallery />} />
           {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
-            <Route
+            {/* <Route
               path="/test-admin"
               element={
                   <AdminDashboard2 />
               }
-            />
+            /> */}
           {/* <Route path="jobs" element={<JobsPage />} /> */}
           {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
           {/* <Route path="/employer" element={<EmployerPortal />} /> */}
@@ -204,9 +204,9 @@ export default function App() {
           <Route
               path="/admin"
               element={
-                <AdminRoute isAuthenticated={isAuthenticated}>
-                  <AdminDashboard />
-                </AdminRoute>
+                // <AdminRoute isAuthenticated={isAuthenticated}>
+                  <AdminDashboard2 />
+                // </AdminRoute>
               }
             />
           <Route path="*" element={<NotFound />} />
