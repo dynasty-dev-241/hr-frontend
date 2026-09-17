@@ -26,6 +26,7 @@ import PlatformJobsPage from './pages/PlatformJobsPage';
 import WishlistPage from './pages/Wishlist';
 import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
 import AdminDashboard from './pages/Admin/AdminDashboard';
+import AdminRoute from './components/Admin/AdminRoute';
 // import Testing from './components/Testing';
 
 export default function App() {
@@ -198,12 +199,13 @@ export default function App() {
             <Route path="wishlist" element={<WishlistPage />} />
           </Route>
 
+{/* PROTECTED ADMIN ROUTES */}
           <Route
               path="/admin"
               element={
-                <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <AdminRoute isAuthenticated={isAuthenticated}>
                   <AdminDashboard />
-                </ProtectedRoute>
+                </AdminRoute>
               }
             />
           <Route path="*" element={<NotFound />} />
