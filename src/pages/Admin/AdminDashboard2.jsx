@@ -19,6 +19,7 @@ import CvsListPanel from "./CvsListPanel";
 
 // Replace with however you read the signed-in user (context, zustand, etc.)
 import { useAuth } from "../../context/AuthContext";
+import AppealsListPanel from "./AppealsListPanel";
 
 // ─── Small presentational pieces ────────────────────────────────────────────
 
@@ -356,6 +357,7 @@ export default function AdminDashboard() {
   const { isAdmin, isSuperAdmin } = useRoles(user);
   const [showJobsList, setShowJobsList] = useState(false);
   const [showCvsList, setShowCvsList] = useState(false);
+  const [showAppealsList, setShowAppealsList] = useState(false);
 
   // Belt and braces — your route guard should already have caught this.
   if (!isAdmin) {
@@ -398,10 +400,19 @@ export default function AdminDashboard() {
         >
           {showCvsList ? "Hide list of CVs" : "See list of CVs"}
         </button>
+        
+        <button
+          onClick={() => setShowAppealsList((v) => !v)}
+          className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
+                     hover:bg-slate-50"
+        >
+          {showCvsList ? "Hide list of Appeals" : "See list of Appeals"}
+        </button>
       </div>
 
       {showJobsList && <JobsListPanel />}
       {showCvsList && <CvsListPanel />}
+      {showAppealsList && <AppealsListPanel />}
 
       {/* audit-logs is requireRole("super_admin") — don't render it for a
           plain admin, or you'll show them a guaranteed 403 that also eats
