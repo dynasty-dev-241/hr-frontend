@@ -23,8 +23,6 @@ async function fetchJSON(path, options) {
   return data;
 }
 
-
-
 // GET /auth/me — current user, used to check isSuspended
 export function useCurrentUser() {
   return useQuery({
