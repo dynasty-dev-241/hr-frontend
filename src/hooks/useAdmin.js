@@ -66,6 +66,12 @@ export function useAuditLogs({ page = 1, limit = 20 } = {}) {
   );
 }
 
+
+/** Server-computed job counts by moderation status — powers the dashboard tile. */
+export function useModerationQueueCounts() {
+  return useFetch(() => adminApi.getModerationQueueCounts(), []);
+}
+
 // export function getPlatformJobsStats() {
 //     return useFetch(
 //         () => adminApi.getPlatformJobsStats

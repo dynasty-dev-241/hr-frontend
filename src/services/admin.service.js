@@ -62,6 +62,10 @@ export const getPlatformJobsStats = () => get("/jobs/platform");
 export const getAuditLogs = ({ page = 1, limit = 20 } = {}) =>
   get(`/admin/audit-logs?page=${page}&limit=${limit}`);
 
+
+export const getModerationQueueCounts = () => 
+  get('/admin/queue?status=all&limit=1');
+
 // ─── Mutations ──────────────────────────────────────────────────────────────
 
 /** PATCH /admin/users/:userId/suspend — pass isSuspended explicitly, don't rely on toggling. */
