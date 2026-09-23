@@ -22,7 +22,7 @@ export default function AdminDashboard() {
 
       // Fetch live platform jobs and audit logs using your exact backend routes
       const [jobsRes, logsRes] = await Promise.all([
-        apiFetch('/jobs/platform?limit=1'),
+        apiFetch('/jobs?limit=1'),
         apiFetch('/audit-logs?limit=5'),
       ]);
 

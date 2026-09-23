@@ -53,7 +53,7 @@ const patch = (path, payload) =>
 export const getSystemStats = () => get("/admin/stats");
 
 // For getting platform jobs
-export const getPlatformJobsStats = () => get("/jobs/platform");
+export const getPlatformJobsStats = () => get("/admin/jobs");
 
 /**
  * GET /admin/audit-logs?page=&limit= → { logs, pagination }
