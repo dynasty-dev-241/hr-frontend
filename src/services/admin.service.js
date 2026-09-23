@@ -60,6 +60,13 @@ export const getSystemStats = () => get("/admin/stats");
 export const getAllPlatformJobs = () => get("/admin/jobs");
 
 /**
+ * GET /admin/cvs → { count, data: cvs[] }
+ * Field names on each CV are a guess — paste cv.model.js to correct getAllCVs
+ * mapping in CvsListPanel if these are wrong.
+ */
+export const getAllCVs = () => get("/admin/cvs");
+
+/**
  * GET /admin/users?role=&isSuspended=&search=&page=&limit=
  * → { users, pagination: { total, page, limit, totalPages } }
  */
@@ -113,6 +120,130 @@ export const MODERATION_STATUSES = ["approved", "rejected", "flagged", "pending"
 /** PATCH /admin/jobs/:jobId/moderate */
 export const moderateJob = ({ jobId, moderationStatus, moderationReason }) =>
   patch(`/admin/jobs/${jobId}/moderate`, { moderationStatus, moderationReason });
+
+/**
+ * GET /admin/cvs → { count, data: cvs[] } (unwrapped to just the array).
+ * No filters or pagination on this route yet — fetches everything.
+ */
+export const getAllCvs = () => get("/admin/cvs"); // TODO: add pagination for cvs and jobs later on
+
+
+
+// // src/services/admin.service.js
+// //
+// // Rewritten against src/lib/apiClient.js's `apiFetch`, which wraps the
+// // native fetch (not axios). apiFetch already attaches the Authorization
+// // header and handles the 401/TOKEN_EXPIRED redirect — this file's only
+// // job is turning its Response objects into data or errors.
+// import { apiFetch } from "../lib/apiClient";
+
+// /**
+//  * apiFetch returns a Response (or undefined, if it already redirected on
+//  * an expired token). Read the JSON body, unwrap `data`, and throw a clean
+//  * Error on any non-2xx status — mirroring what a caller would expect from
+//  * a typical axios-style client.
+//  */
+// async function unwrap(res) {
+//   if (!res) {
+//     // apiFetch already redirected to /login on an expired token.
+//     // Throw so callers' .catch/error state doesn't have to special-case
+//     // "undefined response" separately from a real failure.
+//     throw new Error("Session expired.");
+//   }
+
+//   const body = await res.json().catch(() => ({}));
+
+//   if (!res.ok) {
+//     const fallbacks = {
+//       401: "Your session has expired. Sign in again to continue.",
+//       403: "You don't have permission to do that.",
+//       404: "That record no longer exists.",
+//       409: body.message || "That action has already been taken.",
+//       429: "You've made too many admin requests. Wait a few minutes and retry.",
+//     };
+//     const error = new Error(
+//       body.message || fallbacks[res.status] || "Something went wrong reaching the server."
+//     );
+//     error.status = res.status;
+//     throw error;
+//   }
+
+//   return body.data ?? body;
+// }
+
+// const get = (path) => apiFetch(path).then(unwrap);
+// const patch = (path, payload) =>
+//   apiFetch(path, {
+//     method: "PATCH",
+//     body: JSON.stringify(payload),
+//   }).then(unwrap);
+
+// // ─── Reads ──────────────────────────────────────────────────────────────────
+
+// /** GET /admin/stats → { totalUsers, verifiedUsers } */
+// export const getSystemStats = () => get("/admin/stats");
+
+// /**
+//  * GET /admin/jobs → { count, data: jobs[] } — ALL jobs, every moderation
+//  * status, no filtering. Useful for a future full jobs table; not what you
+//  * want for a single "approved jobs" tile — use getModerationQueueCounts for that.
+//  */
+// export const getAllPlatformJobs = () => get("/admin/jobs");
+
+// /**
+//  * GET /admin/users?role=&isSuspended=&search=&page=&limit=
+//  * → { users, pagination: { total, page, limit, totalPages } }
+//  */
+// export const getUsersList = ({
+//   page = 1,
+//   limit = 20,
+//   search = "",
+//   role = "",
+//   isSuspended = "",
+// } = {}) => {
+//   const params = new URLSearchParams({ page, limit });
+//   if (search) params.set("search", search);
+//   if (role) params.set("role", role);
+//   if (isSuspended !== "") params.set("isSuspended", isSuspended);
+//   return get(`/admin/users?${params.toString()}`);
+// };
+
+// /**
+//  * GET /admin/audit-logs?page=&limit= → { logs, pagination }
+//  * super_admin only.
+//  */
+// export const getAuditLogs = ({ page = 1, limit = 20 } = {}) =>
+//   get(`/admin/audit-logs?page=${page}&limit=${limit}`);
+
+// /**
+//  * GET /admin/queue?status=all → { jobs, counts: { pending, flagged, approved, rejected }, pagination }
+//  * `counts` is server-computed across ALL jobs regardless of `status` filter or
+//  * pagination — it's the right source for a dashboard tile, no client-side
+//  * filtering of a full job list needed. limit=1 keeps the payload small since
+//  * we only want `counts`, not the `jobs` array, for this call.
+//  */
+// export const getModerationQueueCounts = () =>
+//   get("/admin/queue?status=all&limit=1");
+
+// // ─── Mutations ──────────────────────────────────────────────────────────────
+
+// /** PATCH /admin/users/:userId/suspend — pass isSuspended explicitly, don't rely on toggling. */
+// export const setUserSuspension = ({ userId, isSuspended, suspensionReason }) =>
+//   patch(`/admin/users/${userId}/suspend`, { isSuspended, suspensionReason });
+
+// /** PATCH /admin/users/:userId/promote-admin (super_admin only) */
+// export const promoteUser = ({ userId, roleToAdd = "admin" }) =>
+//   patch(`/admin/users/${userId}/promote-admin`, { roleToAdd });
+
+// /** PATCH /admin/users/:userId/demote-admin (super_admin only) — no body needed. */
+// export const demoteUser = ({ userId }) =>
+//   patch(`/admin/users/${userId}/demote-admin`, {});
+
+// export const MODERATION_STATUSES = ["approved", "rejected", "flagged", "pending"];
+
+// /** PATCH /admin/jobs/:jobId/moderate */
+// export const moderateJob = ({ jobId, moderationStatus, moderationReason }) =>
+//   patch(`/admin/jobs/${jobId}/moderate`, { moderationStatus, moderationReason });
 
 
 // Before integrating /users endpoint
