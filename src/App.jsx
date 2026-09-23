@@ -43,7 +43,7 @@ export default function App() {
     const savedName = localStorage.getItem('userName');
     return {
       name: savedName || "User",
-      role: "Employee"
+      role: "Job Seeker"
     };
   });
 
