@@ -93,6 +93,84 @@ export default function UsersListPanel({ isSuperAdmin }) {
     if (ok) refetch();
   };
 
+  // function CopyButton({ text }) {
+  //   const [copied, setCopied] = useState(false);
+
+  //   const handleCopy = async () => {
+  //     try {
+  //       // Uses the browser's clipboard API
+  //       await navigator.clipboard.writeText(text);
+  //       setCopied(true);
+
+  //       // Revert back to the copy icon after 2 seconds
+  //       setTimeout(() => setCopied(false), 2000);
+  //     } catch (err) {
+  //       console.error('Failed to copy text: ', err);
+  //     }
+  //   };
+
+  //   return (
+  //     <button
+  //       onClick={handleCopy}
+  //       type="button"
+  //       className="p-1 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus:outline-none"
+  //       title="Copy ID"
+  //     >
+  //       {copied ? (
+  //         // Checkmark Icon
+  //         <svg className="size-4 text-emerald-500 animate-scale-up" xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+  //           <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+  //         </svg>
+  //       ) : (
+  //         // Copy/Clipboard Icon
+  //         <svg className="size-4" xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+  //           <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125m10.5-1.125H3.375c-.621 0-1.125-.504-1.125-1.125V11.25c0-.621.504-1.125 1.125-1.125H9.75M10.5 7.5V4.125c0-.621.504-1.125 1.125-1.125h9.75c.621 0 1.125.504 1.125 1.125V16.5c0 .621-.504 1.125-1.125 1.125H15.75M9 15h3m-3-3h.008v.008H9V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+  //         </svg>
+  //       )}
+  //     </button>
+  //   );
+  // }
+
+
+  function CopyButton({ text }) {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch (err) {
+        console.error('Failed to copy: ', err);
+      }
+    };
+
+    return (
+      <button
+        onClick={handleCopy}
+        type="button"
+        className="p-1 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus:outline-none flex items-center justify-center"
+        title="Copy to clipboard"
+      >
+        {copied ? (
+          // Premium modern checkmark transition
+          <svg className="size-4 text-emerald-500 scale-100 transition-transform duration-200" xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+          </svg>
+        ) : (
+          // The Gemini/Claude overlapping sheets icon
+          <svg className="size-4 transition-transform duration-200 active:scale-95" xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
+            {/* Back sheet */}
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+            {/* Front sheet offset */}
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 7H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1" />
+          </svg>
+        )}
+      </button>
+    );
+  }
+
+
   return (
     <section className="rounded-lg border border-slate-200 bg-white">
       <div className="border-b border-slate-200 p-5">
@@ -167,9 +245,20 @@ export default function UsersListPanel({ isSuperAdmin }) {
                           <span className="w-4">{u.email}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                           <span>{u._id}</span>
                         </div> */}
-                        <div className="grid grid-cols-2 gap-4 items-center border-b border-slate-100 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50">
+                        {/* <div className="grid grid-cols-2 gap-4 items-center border-b border-slate-100 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50">
                           <span className="truncate font-medium text-slate-800">{u.email}</span>
                           <span className="font-mono text-xs text-slate-400">{u._id}</span>
+                        </div> */}
+
+                        <div className="grid grid-cols-2 gap-4 items-center border-b border-slate-100 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50">
+                          {/* Email Column */}
+                          <span className="truncate font-medium text-slate-800">{u.email}</span>
+
+                          {/* ID Column with Copy Feature */}
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs text-slate-400 select-all">{u._id}</span>
+                            <CopyButton text={u._id} />
+                          </div>
                         </div>
                       </td>
                       <td className="py-3 pr-4">
