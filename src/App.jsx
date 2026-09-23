@@ -25,8 +25,8 @@ import PublicRoute from './components/PublicRouter';
 import PlatformJobsPage from './pages/PlatformJobsPage';
 import WishlistPage from './pages/Wishlist';
 import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
-import AdminDashboard from './pages/Admin/AdminDashboard';
-import AdminRoute from './components/Admin/AdminRoute';
+// import AdminDashboard from './pages/Admin/AdminDashboard';
+// import AdminRoute from './components/Admin/AdminRoute';
 import AdminDashboard2 from './pages/Admin/AdminDashboard2';
 // import Testing from './components/Testing';
 
