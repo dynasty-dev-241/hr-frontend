@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AUTH_CHANGED } from './lib/authEvents';
+// import { AUTH_CHANGED } from './lib/authEvents';
 import { AuthProvider } from './context/AuthContext';
 import AuthedTemplateGallery from './pages/AuthedTemplateGallery';
 import CVBuilderPage from './pages/CVBuilderPage';
@@ -48,15 +48,15 @@ export default function App() {
     };
   });
 
-  useEffect(() => {
-    loadUserFromToken();
-    window.addEventListener('storage', loadUserFromToken);
-    window.addEventListener(AUTH_CHANGED, loadUserFromToken);
-    return () => {
-      window.removeEventListener('storage', loadUserFromToken);
-      window.removeEventListener(AUTH_CHANGED, loadUserFromToken);
-    };
-  }, []);
+  // useEffect(() => {
+  //   loadUserFromToken();
+  //   window.addEventListener('storage', loadUserFromToken);
+  //   window.addEventListener(AUTH_CHANGED, loadUserFromToken);
+  //   return () => {
+  //     window.removeEventListener('storage', loadUserFromToken);
+  //     window.removeEventListener(AUTH_CHANGED, loadUserFromToken);
+  //   };
+  // }, []);
 
   useEffect(() => {
     // PATH 1: Handle Google OAuth Redirect values coming via the URL string
