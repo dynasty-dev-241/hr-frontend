@@ -72,45 +72,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
     const BASE_URL = import.meta.env.VITE_BASE_URL;
     console.log(BASE_URL);
 
-    // Was used for debugging
-    // const fetchAuthenticatedUser = async () => {
-    //     try {
-    //         console.log('1. Starting auth request...');
-
-    //         const response = await fetch(
-    //             'https://hr-backend-0odh.onrender.com/api/v1/auth/me',
-    //             {
-    //                 method: 'GET',
-    //                 credentials: 'include',
-    //             }
-    //         );
-
-    //         console.log('2. Fetch returned:', response);
-    //         console.log('3. Status:', response?.status);
-    //         console.log('4. OK:', response?.ok);
-
-    //         const text = await response.text();
-
-    //         console.log('5. Raw response:', text);
-
-    //         if (!response.ok) {
-    //             throw new Error(`Request failed with status ${response.status}`);
-    //         }
-
-    //         const data = JSON.parse(text);
-
-    //         console.log('6. Parsed data:', data);
-
-    //         setCurrentUser(data.user);
-
-    //     } catch (error) {
-    //         console.error('7. Error fetching authenticated user:', error);
-    //         setError(error.message || 'Unable to load your account information.');
-    //     } finally {
-    //         setUserLoading(false);
-    //     }
-    // };
-
+    
     useEffect(() => {
         const fetchAuthenticatedUser = async () => {
             try {
@@ -131,17 +93,9 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                     throw new Error(data?.message || 'Unable to fetch your account information.');
                 }
 
-                // if (!response.ok) {
-                //     throw new Error(data?.message || 'Failed to upgrade your account.');
-                // }
-
-                // navigate('/employer', { replace: true });
-
                 const isEmployer = data.user.roles?.includes("employer");
 
                 if (isEmployer) {
-                    // navigate('/employer', { replace: true });
-                    // return;
                     setRedirecting(true);
                     setRedirectCountdown(10);
 
@@ -349,42 +303,9 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                 </div>
                             )}
 
-                            {/* <div className="flex flex-wrap gap-3">
-                                <button
-                                    onClick={handleConfirm}
-                                    disabled={loading}
-                                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
-                                    style={dsp}
-                                >
-                                    {loading ? 'Upgrading your account…' : 'Yes, make me an employer'}
-                                    {!loading && <ArrowRight size={15} />}
-                                </button>
-                                <button
-                                    onClick={handleBackToHome}
-                                    //   onClick={onCancel}
-                                    className="px-7 py-3.5 text-sm font-semibold text-gray-500 hover:text-white rounded-xl border border-gray-700 hover:border-gray-500 transition-all cursor-pointer"
-                                >
-                                    Maybe later
-                                </button>
-                            </div> */}
+                           
 
                             <div className="flex flex-wrap gap-3">
-                                {/* <button
-                                    onClick={handleConfirm}
-                                    disabled={loading || userLoading}
-                                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
-                                    style={dsp}
-                                >
-                                    {loading
-                                        ? 'Upgrading your account…'
-                                        : userLoading
-                                            ? 'Loading your account…'
-                                            : 'Yes, make me an employer'
-                                    }
-
-                                    {!loading && !userLoading && <ArrowRight size={15} />}
-                                </button> */}
-
                                 <button
                                     onClick={handleConfirm}
                                     disabled={loading || userLoading}

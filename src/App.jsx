@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-
+import { AUTH_CHANGED } from './lib/authEvents';
 import { AuthProvider } from './context/AuthContext';
 import AuthedTemplateGallery from './pages/AuthedTemplateGallery';
 import CVBuilderPage from './pages/CVBuilderPage';
@@ -30,6 +30,7 @@ import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
 import AdminDashboard2 from './pages/Admin/AdminDashboard2';
 // import Testing from './components/Testing';
 
+
 export default function App() {
   // Check for existing token upon initial component mount
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -46,6 +47,16 @@ export default function App() {
       role: "Job Seeker"
     };
   });
+
+  useEffect(() => {
+    loadUserFromToken();
+    window.addEventListener('storage', loadUserFromToken);
+    window.addEventListener(AUTH_CHANGED, loadUserFromToken);
+    return () => {
+      window.removeEventListener('storage', loadUserFromToken);
+      window.removeEventListener(AUTH_CHANGED, loadUserFromToken);
+    };
+  }, []);
 
   useEffect(() => {
     // PATH 1: Handle Google OAuth Redirect values coming via the URL string
@@ -120,7 +131,7 @@ export default function App() {
           <Route path="/demo-login" element={<DemoLogin />} />
           <Route path="/templates" element={<PublicTemplateGallery />} />
           {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
-            {/* <Route
+          {/* <Route
               path="/test-admin"
               element={
                   <AdminDashboard2 />
@@ -188,7 +199,7 @@ export default function App() {
             }
           >
 
-            
+
 
             <Route index element={<OverviewPage />} />
             <Route path="cv-builder" element={<CVBuilderPage />} />
@@ -200,15 +211,15 @@ export default function App() {
             <Route path="wishlist" element={<WishlistPage />} />
           </Route>
 
-{/* PROTECTED ADMIN ROUTES */}
+          {/* PROTECTED ADMIN ROUTES */}
           <Route
-              path="/admin"
-              element={
-                // <AdminRoute isAuthenticated={isAuthenticated}>
-                  <AdminDashboard2 />
-                // </AdminRoute>
-              }
-            />
+            path="/admin"
+            element={
+              // <AdminRoute isAuthenticated={isAuthenticated}>
+              <AdminDashboard2 />
+              // </AdminRoute>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
