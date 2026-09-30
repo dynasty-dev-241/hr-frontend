@@ -406,7 +406,7 @@ export default function AdminDashboard() {
           className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
                      hover:bg-slate-50"
         >
-          {showCvsList ? "Hide list of Appeals" : "See list of Appeals"}
+          {showAppealsList ? "Hide list of Appeals" : "See list of Appeals"}
         </button>
       </div>
 
