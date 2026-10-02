@@ -35,11 +35,19 @@ export const deleteCV = (id) =>
         method: "DELETE",
     });
 
-// Renders the CV to PDF (util.signup.com.ng). Slow: several seconds.
-export const renderCV = (id) =>
-    request(`/cvs/render-cv/${id}`, {
-        method: "POST",
-    });
+// Fetches the CV as a PDF blob (rendered server-side by Resume Engine). Slow: several seconds.
+export const downloadCV = async (id) => {
+    const res = await apiFetch(`/cvs/download-cv/${id}`);
+
+    if (!res) return; // apiFetch already handled token expiry + redirect
+
+    if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed with status ${res.status}`);
+    }
+
+    return res.blob();
+};
 
 
 // // console.log("Vite environment:", import.meta.env);
