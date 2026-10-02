@@ -35,6 +35,12 @@ export const deleteCV = (id) =>
         method: "DELETE",
     });
 
+// Renders the CV to PDF (util.signup.com.ng). Slow: several seconds.
+export const renderCV = (id) =>
+    request(`/cvs/render-cv/${id}`, {
+        method: "POST",
+    });
+
 
 // // console.log("Vite environment:", import.meta.env);
 // // console.log("VITE_BASE_URL:", import.meta.env.VITE_BASE_URL);
