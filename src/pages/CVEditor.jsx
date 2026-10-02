@@ -78,10 +78,35 @@ export default function CVEditor() {
     }));
   };
 
+  // const updateExperience = (key, field, value) => {
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     experience: prev.experience.map((e) => (e._key === key ? { ...e, [field]: value } : e)),
+  //   }));
+  // };
+
   const updateExperience = (key, field, value) => {
     setFormData((prev) => ({
       ...prev,
-      experience: prev.experience.map((e) => (e._key === key ? { ...e, [field]: value } : e)),
+      experience: prev.experience.map((e) => {
+        if (e._key !== key) return e;
+
+        // When toggling "I currently work here"
+        if (field === 'current') {
+          return {
+            ...e,
+            current: value,
+            // If checked (true), wipe endDate to null so Joi doesn't try to parse ""
+            endDate: value ? null : e.endDate,
+          };
+        }
+
+        // Standard update for company, role, startDate, endDate, description
+        return {
+          ...e,
+          [field]: value === '' ? null : value, // Convert empty strings to null for dates/text
+        };
+      }),
     }));
   };
 
@@ -159,10 +184,10 @@ export default function CVEditor() {
             <div className="flex flex-col items-center gap-1 flex-1">
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${i < step
-                    ? 'bg-emerald-600 border-emerald-600 text-white'
-                    : i === step
-                      ? 'border-emerald-600 text-emerald-600'
-                      : 'border-gray-200 text-gray-300'
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : i === step
+                    ? 'border-emerald-600 text-emerald-600'
+                    : 'border-gray-200 text-gray-300'
                   }`}
               >
                 {i < step ? <Check size={14} /> : i + 1}
@@ -248,7 +273,7 @@ export default function CVEditor() {
                 <Plus size={14} /> Add
               </button>
             </div>
-            {formData.experience.map((exp) => (
+            {/* {formData.experience.map((exp) => (
               <div key={exp._key} className="border border-gray-100 rounded-lg p-4 space-y-3 relative">
                 {formData.experience.length > 1 && (
                   <button
@@ -298,6 +323,66 @@ export default function CVEditor() {
                 <textarea
                   placeholder="Description"
                   value={exp.description}
+                  onChange={(e) => updateExperience(exp._key, 'description', e.target.value)}
+                  rows={3}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            ))} */}
+
+            {/* Further fixing the validation error caused by current: */}
+
+            {formData.experience.map((exp) => (
+              <div key={exp._key} className="border border-gray-100 rounded-lg p-4 space-y-3 relative">
+                {formData.experience.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((p) => ({ ...p, experience: p.experience.filter((e) => e._key !== exp._key) }))
+                    }
+                    className="absolute top-3 right-3 text-gray-400 hover:text-red-500"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+                <input
+                  placeholder="Company"
+                  value={exp.company || ''}
+                  onChange={(e) => updateExperience(exp._key, 'company', e.target.value)}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
+                />
+                <input
+                  placeholder="Role"
+                  value={exp.role || ''}
+                  onChange={(e) => updateExperience(exp._key, 'role', e.target.value)}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="date"
+                    value={exp.startDate ? exp.startDate.slice(0, 10) : ''}
+                    onChange={(e) => updateExperience(exp._key, 'startDate', e.target.value)}
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                  <input
+                    type="date"
+                    disabled={exp.current}
+                    value={exp.current ? '' : (exp.endDate ? exp.endDate.slice(0, 10) : '')}
+                    onChange={(e) => updateExperience(exp._key, 'endDate', e.target.value)}
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 disabled:bg-gray-50"
+                  />
+                </div>
+                <label className="flex items-center gap-2 text-xs text-zinc-600">
+                  <input
+                    type="checkbox"
+                    checked={!!exp.current}
+                    onChange={(e) => updateExperience(exp._key, 'current', e.target.checked)}
+                  />
+                  I currently work here
+                </label>
+                <textarea
+                  placeholder="Description"
+                  value={exp.description || ''}
                   onChange={(e) => updateExperience(exp._key, 'description', e.target.value)}
                   rows={3}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
