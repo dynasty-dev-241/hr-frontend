@@ -35,7 +35,7 @@ export const deleteCV = (id) =>
         method: "DELETE",
     });
 
-// Renders the CV to PDF (Reactive Resume via util.signup.com.ng). Slow: several seconds.
+// Renders the CV to PDF (util.signup.com.ng). Slow: several seconds.
 export const renderCV = (id) =>
     request(`/cvs/render-cv/${id}`, {
         method: "POST",
