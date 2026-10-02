@@ -5,7 +5,7 @@ import {
   Briefcase, GraduationCap, Code, Loader2, Pencil
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { getCVs, updateCV, deleteCV, renderCV } from '../api/cvs';
+import { getCVs, updateCV, deleteCV, downloadCV } from '../api/cvs';
 import { useTemplates, getThumbnailUrl } from '../components/UseTemplates';
 
 
@@ -102,22 +102,18 @@ const confirmDelete = async () => {
   }
 };
 
-  // Opens the rendered PDF, rendering first when none exists or the CV changed since.
   const handleDownload = async (cv) => {
-    if (cv.render?.pdfUrl && !cv.render.stale) {
-      window.open(cv.render.pdfUrl, '_blank', 'noopener');
-      return;
-    }
-    // Open the tab synchronously so the popup blocker allows it, then point it at the PDF.
-    const tab = window.open('', '_blank');
     try {
       setActionLoadingId(cv._id);
-      const { data: render } = await renderCV(cv._id);
-      setCvs((prev) => prev.map((c) => (c._id === cv._id ? { ...c, render } : c)));
-      if (selectedCv?._id === cv._id) setSelectedCv((c) => ({ ...c, render }));
-      if (tab) tab.location.href = render.pdfUrl;
+      const blob = await downloadCV(cv._id);
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${cv.title || 'CV'}.pdf`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); // revoking in the same tick can cancel the download
     } catch (err) {
-      tab?.close();
       setError(err.message || "Failed to generate PDF");
     } finally {
       setActionLoadingId(null);
@@ -253,7 +249,7 @@ const confirmDelete = async () => {
                   onClick={() => handleDownload(cv)}
                   disabled={actionLoadingId === cv._id}
                   className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded-md transition-colors disabled:opacity-50"
-                  title={cv.render?.pdfUrl && !cv.render.stale ? "Download PDF" : "Generate PDF"}
+                  title="Download PDF"
                 >
                   {actionLoadingId === cv._id ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                 </button>
