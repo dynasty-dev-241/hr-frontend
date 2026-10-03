@@ -5,7 +5,7 @@ import {
   Briefcase, GraduationCap, Code, Loader2, Pencil
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { getCVs, updateCV, deleteCV } from '../api/cvs';
+import { getCVs, updateCV, deleteCV, downloadCV } from '../api/cvs';
 import { useTemplates, getThumbnailUrl } from '../components/UseTemplates';
 
 
@@ -101,6 +101,24 @@ const confirmDelete = async () => {
     setDeleting(false);
   }
 };
+
+  const handleDownload = async (cv) => {
+    try {
+      setActionLoadingId(cv._id);
+      const blob = await downloadCV(cv._id);
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${cv.title || 'CV'}.pdf`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); // revoking in the same tick can cancel the download
+    } catch (err) {
+      setError(err.message || "Failed to generate PDF");
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
 
   const filteredCvs = cvs.filter((cv) =>
     cv.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -227,8 +245,13 @@ const confirmDelete = async () => {
                 >
                   <Eye size={16} />
                 </button>
-                <button className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded-md transition-colors">
-                  <Download size={16} />
+                <button
+                  onClick={() => handleDownload(cv)}
+                  disabled={actionLoadingId === cv._id}
+                  className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded-md transition-colors disabled:opacity-50"
+                  title="Download PDF"
+                >
+                  {actionLoadingId === cv._id ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                 </button>
                 <button
                   onClick={() => navigate(`/dashboard/cv/editor?cvId=${cv._id}`)}
@@ -278,8 +301,13 @@ const confirmDelete = async () => {
                   )}
                 </div>
               <div className="flex items-center gap-2">
-                <button className="flex items-center gap-1.5 px-3 py-1.5 bg-black text-white rounded-lg text-xs font-semibold hover:bg-zinc-800 transition-colors">
-                  <Download size={14} /> Download PDF
+                <button
+                  onClick={() => handleDownload(selectedCv)}
+                  disabled={actionLoadingId === selectedCv._id}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-black text-white rounded-lg text-xs font-semibold hover:bg-zinc-800 transition-colors disabled:opacity-50"
+                >
+                  {actionLoadingId === selectedCv._id ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                  {actionLoadingId === selectedCv._id ? 'Generating...' : 'Download PDF'}
                 </button>
                 <button
                   onClick={() => setSelectedCv(null)}

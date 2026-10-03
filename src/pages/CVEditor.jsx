@@ -17,7 +17,7 @@ const emptyEducation = () => ({
 
 const initialFormData = {
   title: '',
-  personalInfo: { fullName: '', email: '', phone: '', location: '', summary: '' },
+  personalInfo: { fullName: '', headline: '', email: '', phone: '', location: '', summary: '' },
   experience: [emptyExperience()],
   education: [emptyEducation()],
   skills: [],
@@ -49,6 +49,7 @@ export default function CVEditor() {
           template: cv.template,
           personalInfo: {
             fullName: cv.personalInfo?.fullName || '',
+            headline: cv.personalInfo?.headline || '',
             email: cv.personalInfo?.email || '',
             phone: cv.personalInfo?.phone || '',
             location: cv.personalInfo?.location || '',
@@ -223,6 +224,12 @@ export default function CVEditor() {
               placeholder="Full name *"
               value={formData.personalInfo.fullName}
               onChange={(e) => updatePersonalInfo('fullName', e.target.value)}
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
+            />
+            <input
+              placeholder="Headline (e.g. Senior Backend Engineer)"
+              value={formData.personalInfo.headline}
+              onChange={(e) => updatePersonalInfo('headline', e.target.value)}
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
             />
             <input

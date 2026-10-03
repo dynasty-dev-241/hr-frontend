@@ -35,6 +35,20 @@ export const deleteCV = (id) =>
         method: "DELETE",
     });
 
+// Fetches the CV as a PDF blob (rendered server-side by Resume Engine). Slow: several seconds.
+export const downloadCV = async (id) => {
+    const res = await apiFetch(`/cvs/download-cv/${id}`);
+
+    if (!res) return; // apiFetch already handled token expiry + redirect
+
+    if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed with status ${res.status}`);
+    }
+
+    return res.blob();
+};
+
 
 // // console.log("Vite environment:", import.meta.env);
 // // console.log("VITE_BASE_URL:", import.meta.env.VITE_BASE_URL);
