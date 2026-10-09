@@ -1,18 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
     Briefcase, Users, PenLine, BarChart2, BadgeCheck,
     Bell, ArrowRight, CheckCircle, Zap, ArrowDown,
-    Building2, Trash2, Eye, CheckCircle2, ShieldCheck
+    Building2, Trash2, Eye, CheckCircle2, ShieldCheck, AlertCircle
 } from 'lucide-react';
 import { handleBackToJobs } from '../utils/AuthenticationUtilities';
 import { useNavigate } from 'react-router-dom';
-
+import useEmployerVerification from '../hooks/UseEmployerVerification';
 
 const STEPS = [
+    // {
+    //     n: '01',
+    //     title: 'Confirm your switch',
+    //     body: "Click the button below. Your account upgrades from Job Seeker to Employer immediately no waiting, no approval queue.",
+    // },
     {
         n: '01',
-        title: 'Confirm your switch',
-        body: "Click the button below. Your account upgrades from Job Seeker to Employer immediately no waiting, no approval queue.",
+        title: 'Verify your identity',
+        body: "Upload a government ID that shows your face and address, plus a quick selfie. This keeps job seekers safe from fake employers.",
     },
     {
         n: '02',
@@ -26,10 +31,17 @@ const STEPS = [
     },
 ];
 
+// const HONEST_NOTES = [
+//     "Your account gains a new mode you'll still be able to browse and apply to jobs as a seeker. We let you switch between both.",
+//     "Posting jobs is completely free during our current beta. You'll get plenty of notice before anything changes.",
+//     "You can post listings straight away. Getting the verified employer badge requires a quick company check we walk you through it.",
+//     "Changed your mind later? You can revert to a seeker-only account anytime from your account settings.",
+// ];
+
 const HONEST_NOTES = [
-    "Your account gains a new mode you'll still be able to browse and apply to jobs as a seeker. We let you switch between both.",
-    "Posting jobs is completely free during our current beta. You'll get plenty of notice before anything changes.",
-    "You can post listings straight away. Getting the verified employer badge requires a quick company check we walk you through it.",
+    "Your account gains a new mode. You'll still be able to browse and apply to jobs as a seeker. We let you switch between both.",
+    "Your documents are stored privately. Only authorized HR Nexus staff can view them, and they are used only to verify you.",
+    "You can start posting as soon as your verification is approved. We'll email you and notify you in the app.",
     "Changed your mind later? You can revert to a seeker-only account anytime from your account settings.",
 ];
 
@@ -67,72 +79,129 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
     const navigate = useNavigate();
     const [redirecting, setRedirecting] = useState(false);
     const [redirectCountdown, setRedirectCountdown] = useState(4);
-
+    const intervalRef = useRef(null);
+    const verification = useEmployerVerification();
 
     const BASE_URL = import.meta.env.VITE_BASE_URL;
     console.log(BASE_URL);
 
-    
+
+    // useEffect(() => {
+    //     const fetchAuthenticatedUser = async () => {
+    //         try {
+    //             setUserLoading(true);
+    //             setError('');
+
+    //             const response = await fetch(
+    //                 `${BASE_URL}/auth/me`,
+    //                 {
+    //                     method: 'GET',
+    //                     credentials: 'include',
+    //                 }
+    //             );
+
+    //             const data = await response.json();
+
+    //             if (!response.ok) {
+    //                 throw new Error(data?.message || 'Unable to fetch your account information.');
+    //             }
+
+    //             const isEmployer = data.user.roles?.includes("employer");
+
+    //             if (isEmployer) {
+    //                 setRedirecting(true);
+    //                 setRedirectCountdown(10);
+
+    //                 let countdown = 10;
+
+    //                 const countdownInterval = setInterval(() => {
+    //                     countdown -= 1;
+    //                     setRedirectCountdown(countdown);
+
+    //                     if (countdown <= 0) {
+    //                         clearInterval(countdownInterval);
+    //                         navigate('/employer', { replace: true });
+    //                     }
+    //                 }, 1000);
+
+    //                 return () => clearInterval(countdownInterval);
+    //             }
+
+
+    //             setCurrentUser(data.user);
+    //         } catch (error) {
+    //             console.error('Error fetching authenticated user:', error);
+
+    //             setError(
+    //                 error.message || 'Unable to load your account information.'
+    //             );
+    //         } finally {
+    //             setUserLoading(false);
+    //         }
+    //     };
+
+    //     fetchAuthenticatedUser();
+    // }, []);
+
+
     useEffect(() => {
         const fetchAuthenticatedUser = async () => {
             try {
                 setUserLoading(true);
                 setError('');
 
-                const response = await fetch(
-                    `${BASE_URL}/auth/me`,
-                    {
-                        method: 'GET',
-                        credentials: 'include',
-                    }
-                );
-
+                const response = await fetch(`${BASE_URL}/auth/me`, {
+                    method: 'GET',
+                    credentials: 'include',
+                });
                 const data = await response.json();
 
                 if (!response.ok) {
                     throw new Error(data?.message || 'Unable to fetch your account information.');
                 }
 
-                const isEmployer = data.user.roles?.includes("employer");
-
-                if (isEmployer) {
+                if (data.user.roles?.includes('employer')) {
                     setRedirecting(true);
-                    setRedirectCountdown(10);
-
                     let countdown = 10;
+                    setRedirectCountdown(countdown);
 
-                    const countdownInterval = setInterval(() => {
+                    intervalRef.current = setInterval(() => {
                         countdown -= 1;
                         setRedirectCountdown(countdown);
-
                         if (countdown <= 0) {
-                            clearInterval(countdownInterval);
-                            navigate('/employer', { replace: true });
+                            clearInterval(intervalRef.current);
+                            navigate('/dashboard/employer', { replace: true });
                         }
                     }, 1000);
-
-                    return () => clearInterval(countdownInterval);
+                    return;
                 }
 
-
                 setCurrentUser(data.user);
-            } catch (error) {
-                console.error('Error fetching authenticated user:', error);
-
-                setError(
-                    error.message || 'Unable to load your account information.'
-                );
+            } catch (err) {
+                console.error('Error fetching authenticated user:', err);
+                setError(err.message || 'Unable to load your account information.');
             } finally {
                 setUserLoading(false);
             }
         };
 
         fetchAuthenticatedUser();
+        return () => clearInterval(intervalRef.current); // the old cleanup never ran
     }, []);
+
+
+    // Documents already submitted and waiting? Go straight to the status page.
+    useEffect(() => {
+        if (verification.verification?.status === 'pending') {
+            navigate('/dashboard/become-employer/status', { replace: true });
+        }
+    }, [verification.verification, navigate]);
 
     const displayName = currentUser?.fullName || 'Your Account';
 
     const initial = displayName.charAt(0).toUpperCase();
+
+    const handleStart = () => navigate('/dashboard/become-employer/verify');
 
     const handleConfirm = async () => {
         try {
@@ -238,9 +307,10 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                             <div className="mt-4 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
                                 <div
                                     className="h-full bg-emerald-500 rounded-full transition-all duration-1000 ease-linear"
-                                    style={{
-                                        width: `${((4 - redirectCountdown) / 4) * 100}%`
-                                    }}
+                                    // style={{
+                                    //     width: `${((4 - redirectCountdown) / 4) * 100}%`
+                                    // }}
+                                    style={{ width: `${((10 - redirectCountdown) / 10) * 100}%` }}
                                 />
                             </div>
                         </div>
@@ -294,7 +364,24 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                             <p className="text-gray-400 text-base sm:text-lg leading-relaxed mb-8 max-w-md">
                                 Switch your TalentHubNG account to Employer mode and get everything you need to find, review, and hire workers across Nigeria skilled and unskilled.
                             </p>
-
+                            {verification.verification?.status === 'rejected' && (
+                                <div className="mb-4 rounded-xl border border-amber-300/30 bg-amber-500/10 px-4 py-3">
+                                    <div className="flex items-start gap-2">
+                                        <AlertCircle size={16} className="mt-0.5 shrink-0 text-amber-400" />
+                                        <div className="text-sm text-amber-100">
+                                            <p className="font-semibold">Your last verification was not approved.</p>
+                                            {verification.verification.rejectionReason && (
+                                                <p className="mt-0.5 text-amber-200/80">Reason: {verification.verification.rejectionReason}</p>
+                                            )}
+                                            <p className="mt-0.5 text-xs text-amber-200/70">
+                                                {verification.attemptsLeft > 0
+                                                    ? `You have ${verification.attemptsLeft} ${verification.attemptsLeft === 1 ? 'attempt' : 'attempts'} left.`
+                                                    : 'You have used all your attempts. Please contact support.'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                             {error && (
                                 <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
                                     <p className="text-sm font-medium text-red-600">
@@ -303,10 +390,10 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                 </div>
                             )}
 
-                           
+
 
                             <div className="flex flex-wrap gap-3">
-                                <button
+                                {/* <button
                                     onClick={handleConfirm}
                                     disabled={loading || userLoading}
                                     className="inline-flex items-center gap-2 px-7 py-3.5 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
@@ -319,6 +406,24 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                             : 'Yes, make me an employer'}
 
                                     {!loading && !userLoading && <ArrowRight size={15} />}
+                                </button> */}
+
+                                {/* <button
+                                    onClick={handleStart}
+                                    disabled={userLoading}
+                                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
+                                    style={dsp}
+                                >
+                                    {userLoading ? 'Loading your account…' : 'Start verification'}
+                                    {!userLoading && <ArrowRight size={15} />}
+                                </button> */}
+                                <button
+                                    onClick={handleStart}
+                                    disabled={userLoading || verification.attemptsLeft === 0}
+                                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
+                                    style={{ ...dsp, boxShadow: '0 8px 32px rgba(22,163,74,0.3)' }}
+                                >
+                                    Start verification <ArrowRight size={15} />
                                 </button>
 
                                 <button
@@ -364,7 +469,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                 className="rounded-2xl p-5"
                                 style={{ background: 'rgba(22,163,74,0.08)', border: '1px solid rgba(22,163,74,0.28)' }}
                             >
-                                <p className="text-green-500 text-xs font-semibold tracking-widest mb-3">AFTER CONFIRMING</p>
+                                <p className="text-green-500 text-xs font-semibold tracking-widest mb-3">AFTER VERIFICATION</p>
                                 <div className="flex items-center gap-3 mb-4">
                                     <div className="w-10 h-10 rounded-full bg-green-600 flex items-center justify-center font-bold text-white shrink-0" style={dsp}>
                                         {initial}
@@ -421,11 +526,11 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                 </div>
                                 <h3 className="text-xl font-bold text-white mb-2" style={dsp}>Post job listings</h3>
                                 <p className="text-gray-400 text-sm leading-relaxed">
-                                    Write a role, set your requirements, and publish it to thousands of active job seekers across Nigeria skilled professionals and trade workers alike. Your listing goes live in under 3 minutes, with no review queue.
+                                    Write a role, set your requirements, and publish it to thousands of active job seekers across Nigeria skilled professionals and trade workers alike. Your listing goes live in under 3 minutes once you are verified.
                                 </p>
                             </div>
                             <div className="mt-6 flex items-center gap-2 text-green-400 text-xs font-semibold">
-                                <Zap size={12} /> Goes live instantly. No review queue.
+                                <Zap size={12} /> Start posting as soon as you are verified.
                             </div>
                         </div>
 
@@ -526,8 +631,10 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                     <Building2 size={14} className="text-green-600" />
                                     <span className="text-sm font-bold text-gray-900" style={dsp}>My Job Listings</span>
                                 </div>
-                                <button className="text-xs font-semibold px-3 py-1.5 bg-green-600 text-white rounded-lg">
-                                    + Post Job
+                                <button
+                                    onClick={handleStart}
+                                    className="text-xs font-semibold px-3 py-1.5 bg-green-600 text-white rounded-lg">
+                                    Verify and start Posting Jobs
                                 </button>
                             </div>
 
@@ -652,12 +759,11 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                 Ready to post your first job?
                             </h2>
                             <p className="text-sm text-gray-500 max-w-md leading-relaxed">
-                                Your account upgrades the moment you confirm. No payment, no approval queue, no waiting. Just your dashboard with employer controls turned on.
-                            </p>
+                                Submit your ID and a selfie. Once our team approves you, your dashboard gets employer controls.                            </p>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
                             <button
-                                onClick={handleConfirm}
+                                onClick={handleStart}
                                 disabled={loading}
                                 className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
                                 style={{ ...dsp, boxShadow: '0 8px 32px rgba(22,163,74,0.3)' }}
@@ -668,7 +774,8 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                         Upgrading…
                                     </>
                                 ) : (
-                                    <>Confirm & become an employer <ArrowRight size={15} /></>
+                                    <>Start Verification today <ArrowRight size={15} /></>
+                                    // <>Confirm & become an employer <ArrowRight size={15} /></>
                                 )}
                             </button>
                             <button
