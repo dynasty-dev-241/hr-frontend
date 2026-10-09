@@ -25,6 +25,8 @@ import PublicRoute from './components/PublicRouter';
 import PlatformJobsPage from './pages/PlatformJobsPage';
 import WishlistPage from './pages/Wishlist';
 import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
+import EmployerVerificationForm from './pages/EMployerVerificationForm';
+import EmployerVerificationStatus from './pages/EmployerVerificationStatus';
 // import AdminDashboard from './pages/Admin/AdminDashboard';
 // import AdminRoute from './components/Admin/AdminRoute';
 import AdminDashboard2 from './pages/Admin/AdminDashboard2';
@@ -208,6 +210,8 @@ export default function App() {
             <Route path="platform-jobs" element={<PlatformJobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
             <Route path="become-employer" element={<BecomeAnEmployer />} />
+            <Route path="become-employer/verify" element={<EmployerVerificationForm />} />
+            <Route path="become-employer/status" element={<EmployerVerificationStatus />} />
             <Route path="wishlist" element={<WishlistPage />} />
           </Route>
 
