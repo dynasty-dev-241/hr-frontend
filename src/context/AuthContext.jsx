@@ -54,6 +54,14 @@ export function AuthProvider({ children }) {
   );
 }
 
+
+export const authHeaders = (extra = {}) => {
+  // const token = getToken();
+  const token = localStorage.getItem('authToken')
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
+};
+ 
+
 export const useAuth = () => useContext(AuthContext);
 
 
