@@ -25,7 +25,7 @@ import PublicRoute from './components/PublicRouter';
 import PlatformJobsPage from './pages/PlatformJobsPage';
 import WishlistPage from './pages/Wishlist';
 import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
-import EmployerVerificationForm from './pages/EMployerVerificationForm';
+import EmployerVerificationForm from './pages/EmployerVerificationForm';
 import EmployerVerificationStatus from './pages/EmployerVerificationStatus';
 // import AdminDashboard from './pages/Admin/AdminDashboard';
 // import AdminRoute from './components/Admin/AdminRoute';
