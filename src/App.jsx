@@ -200,9 +200,6 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-
-
-
             <Route index element={<OverviewPage />} />
             <Route path="cv-builder" element={<CVBuilderPage />} />
             <Route path="cv/editor" element={<CVEditor />} />
