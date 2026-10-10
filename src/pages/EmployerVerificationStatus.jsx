@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Clock, XCircle, Loader2, ArrowRight, FileCheck2 } from 'lucide-react';
-import useEmployerVerification from '../hooks/useEmployerVerification';
+import useEmployerVerification from '../hooks/UseEmployerVerification';
 import { handleBackToJobs } from '../utils/AuthenticationUtilities';
 
 const dsp = { fontFamily: "'Plus Jakarta Sans', sans-serif" };

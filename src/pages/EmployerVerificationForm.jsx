@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Camera, Upload, AlertCircle, Loader2, Lock, ShieldCheck } from 'lucide-react';
-import useEmployerVerification from '../hooks/useEmployerVerification';
-import { prepareImage } from '../utils/imageUtils';
+import useEmployerVerification from '../hooks/UseEmployerVerification';
+import { prepareImage } from '../utils/ImageUtils';
 import { authHeaders } from '../context/AuthContext';
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
