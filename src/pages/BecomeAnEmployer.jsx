@@ -170,7 +170,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                         setRedirectCountdown(countdown);
                         if (countdown <= 0) {
                             clearInterval(intervalRef.current);
-                            navigate('/dashboard/employer', { replace: true });
+                            navigate('/employer', { replace: true });
                         }
                     }, 1000);
                     return;

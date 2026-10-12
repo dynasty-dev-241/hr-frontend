@@ -426,25 +426,40 @@ export default function JobsPage() {
     }
   };
 
-  useEffect(() => { fetchJobs(page); }, [page]);
+//   useEffect(() => { fetchJobs(page); }, [page]);
 
-  // UseEffect for tracking jobs users view when they are not yet authenticated
-  // THis is pretty much a future management requirement.
-  useEffect(() => {
-  if (!jobId) return;
+// The prod error the code below was causing: To be investigated + fixed later
+/**
+ Uncaught ReferenceError: jobId is not defined
+     at fs (index-Ba3RTiQc.js:33:2275)
+     at So (index-Ba3RTiQc.js:8:47532)
+     at hc (index-Ba3RTiQc.js:8:70025)
+     at Mc (index-Ba3RTiQc.js:8:80297)
+     at Mu (index-Ba3RTiQc.js:8:115669)
+     at ku (index-Ba3RTiQc.js:8:114750)
+     at Ou (index-Ba3RTiQc.js:8:114588)
+     at gu (index-Ba3RTiQc.js:8:111453)
+     at cd (index-Ba3RTiQc.js:8:122982)
+     at MessagePort.ee (index-Ba3RTiQc.js:1:10253)
+ * 
+ */
+//   // UseEffect for tracking jobs users view when they are not yet authenticated
+//   // THis is pretty much a future management requirement.
+//   useEffect(() => {
+//   if (!jobId) return;
 
-  // Retrieve or generate a lightweight session ID for anonymous viewers
-  let sessionId = localStorage.getItem("hr_session_id");
-  if (!sessionId) {
-    sessionId = `anon_${Math.random().toString(36).substring(2, 11)}_${Date.now()}`;
-    localStorage.setItem("hr_session_id", sessionId);
-  }
+//   // Retrieve or generate a lightweight session ID for anonymous viewers
+//   let sessionId = localStorage.getItem("hr_session_id");
+//   if (!sessionId) {
+//     sessionId = `anon_${Math.random().toString(36).substring(2, 11)}_${Date.now()}`;
+//     localStorage.setItem("hr_session_id", sessionId);
+//   }
 
-  // Fire and forget view tracking call
-  trackJobView(jobId, sessionId).catch(() => {
-    // Non-blocking catch to ensure viewing is unaffected by tracking errors
-  });
-}, [jobId]);
+//   // Fire and forget view tracking call
+//   trackJobView(jobId, sessionId).catch(() => {
+//     // Non-blocking catch to ensure viewing is unaffected by tracking errors
+//   });
+// }, [jobId]);
 
   const handlePageChange = (p) => {
     setPage(p);

@@ -20,6 +20,7 @@ import CvsListPanel from "./CvsListPanel";
 // Replace with however you read the signed-in user (context, zustand, etc.)
 import { useAuth } from "../../context/AuthContext";
 import AppealsListPanel from "./AppealsListPanel";
+import EmployerVerificationsPanel from "../Employer/EmployerVerification/EmployerVerificationsPanel";
 
 // ─── Small presentational pieces ────────────────────────────────────────────
 
@@ -130,123 +131,122 @@ function UserActionsPanel({ isSuperAdmin }) {
 
   return (
     <>
-    <section className="rounded-lg border border-slate-200 bg-white p-5">
-      <h2 className="text-base font-semibold text-slate-900">User actions</h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Paste a user ID to suspend an account or change its roles.
-      </p>
-
-      <div className="mt-4 space-y-3">
-        <label className="block">
-          <span className="text-sm text-slate-700">User ID</span>
-          <input
-            value={userId}
-            onChange={(e) => setUserId(e.target.value)}
-            placeholder="6a701acf543e086fe5f6c82a"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-sm
-                       focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-          />
-          {userId && !idLooksValid && (
-            <span className="mt-1 block text-xs text-amber-700">
-              That isn't a 24-character ObjectId — the server will reject it.
-            </span>
-          )}
-        </label>
-
-        <label className="block">
-          <span className="text-sm text-slate-700">Reason</span>
-          <input
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Violating the code of conduct"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm
-                       focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-          />
-          <span className="mt-1 block text-xs text-slate-500">
-            Stored on the account and written to the audit log.
-          </span>
-        </label>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          disabled={!idLooksValid || busy}
-          onClick={() =>
-            handle("Account suspended", suspend, {
-              userId: userId.trim(),
-              isSuspended: true,
-              suspensionReason: reason,
-            })
-          }
-          className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white
-                     hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {suspend.pending ? "Suspending…" : "Suspend account"}
-        </button>
-
-        <button
-          disabled={!idLooksValid || busy}
-          onClick={() =>
-            handle("Account reactivated", suspend, {
-              userId: userId.trim(),
-              isSuspended: false,
-              suspensionReason: reason,
-            })
-          }
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
-                     hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Reactivate account
-        </button>
-
-        {isSuperAdmin && (
-          <>
-            <button
-              disabled={!idLooksValid || busy}
-              onClick={() =>
-                handle("Admin role granted", promote, {
-                  userId: userId.trim(),
-                  roleToAdd: "admin",
-                })
-              }
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
-                         hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Make admin
-            </button>
-            <button
-              disabled={!idLooksValid || busy}
-              onClick={() =>
-                handle("Admin role removed", demote, { userId: userId.trim() })
-              }
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
-                         hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Remove admin
-            </button>
-          </>
-        )}
-
-        <button
-          onClick={() => setShowUsersList((v) => !v)}
-          className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
-                     hover:bg-slate-50"
-        >
-          {showUsersList ? "Hide list of users" : "See list of users"}
-        </button>
-      </div>
-
-      {notice && (
-        <p
-          className={`mt-3 text-sm ${
-            notice.tone === "ok" ? "text-emerald-700" : "text-red-700"
-          }`}
-        >
-          {notice.text}
+      <section className="rounded-lg border border-slate-200 bg-white p-5">
+        <h2 className="text-base font-semibold text-slate-900">User actions</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Paste a user ID to suspend an account or change its roles.
         </p>
-      )}
-    </section>
-    {showUsersList && <UsersListPanel isSuperAdmin={isSuperAdmin} />}
+
+        <div className="mt-4 space-y-3">
+          <label className="block">
+            <span className="text-sm text-slate-700">User ID</span>
+            <input
+              value={userId}
+              onChange={(e) => setUserId(e.target.value)}
+              placeholder="6a701acf543e086fe5f6c82a"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-sm
+                       focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+            />
+            {userId && !idLooksValid && (
+              <span className="mt-1 block text-xs text-amber-700">
+                That isn't a 24-character ObjectId — the server will reject it.
+              </span>
+            )}
+          </label>
+
+          <label className="block">
+            <span className="text-sm text-slate-700">Reason</span>
+            <input
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Violating the code of conduct"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm
+                       focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+            />
+            <span className="mt-1 block text-xs text-slate-500">
+              Stored on the account and written to the audit log.
+            </span>
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            disabled={!idLooksValid || busy}
+            onClick={() =>
+              handle("Account suspended", suspend, {
+                userId: userId.trim(),
+                isSuspended: true,
+                suspensionReason: reason,
+              })
+            }
+            className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white
+                     hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {suspend.pending ? "Suspending…" : "Suspend account"}
+          </button>
+
+          <button
+            disabled={!idLooksValid || busy}
+            onClick={() =>
+              handle("Account reactivated", suspend, {
+                userId: userId.trim(),
+                isSuspended: false,
+                suspensionReason: reason,
+              })
+            }
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
+                     hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Reactivate account
+          </button>
+
+          {isSuperAdmin && (
+            <>
+              <button
+                disabled={!idLooksValid || busy}
+                onClick={() =>
+                  handle("Admin role granted", promote, {
+                    userId: userId.trim(),
+                    roleToAdd: "admin",
+                  })
+                }
+                className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
+                         hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Make admin
+              </button>
+              <button
+                disabled={!idLooksValid || busy}
+                onClick={() =>
+                  handle("Admin role removed", demote, { userId: userId.trim() })
+                }
+                className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
+                         hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Remove admin
+              </button>
+            </>
+          )}
+
+          <button
+            onClick={() => setShowUsersList((v) => !v)}
+            className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
+                     hover:bg-slate-50"
+          >
+            {showUsersList ? "Hide list of users" : "See list of users"}
+          </button>
+        </div>
+
+        {notice && (
+          <p
+            className={`mt-3 text-sm ${notice.tone === "ok" ? "text-emerald-700" : "text-red-700"
+              }`}
+          >
+            {notice.text}
+          </p>
+        )}
+      </section>
+      {showUsersList && <UsersListPanel isSuperAdmin={isSuperAdmin} />}
     </>
   );
 }
@@ -358,6 +358,7 @@ export default function AdminDashboard() {
   const [showJobsList, setShowJobsList] = useState(false);
   const [showCvsList, setShowCvsList] = useState(false);
   const [showAppealsList, setShowAppealsList] = useState(false);
+  const [showVerifications, setShowVerifications] = useState(false);
 
   // Belt and braces — your route guard should already have caught this.
   if (!isAdmin) {
@@ -400,7 +401,7 @@ export default function AdminDashboard() {
         >
           {showCvsList ? "Hide list of CVs" : "See list of CVs"}
         </button>
-        
+
         <button
           onClick={() => setShowAppealsList((v) => !v)}
           className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
@@ -408,11 +409,19 @@ export default function AdminDashboard() {
         >
           {showAppealsList ? "Hide list of Appeals" : "See list of Appeals"}
         </button>
+        <button
+          onClick={() => setShowVerifications((v) => !v)}
+          className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900
+             hover:bg-slate-50"
+        >
+          {showVerifications ? "Hide employer verifications" : "See employer verifications"}
+        </button>
       </div>
 
       {showJobsList && <JobsListPanel />}
       {showCvsList && <CvsListPanel />}
       {showAppealsList && <AppealsListPanel />}
+      {showVerifications && <EmployerVerificationsPanel />}
 
       {/* audit-logs is requireRole("super_admin") — don't render it for a
           plain admin, or you'll show them a guaranteed 403 that also eats
@@ -1258,7 +1267,7 @@ export default function AdminDashboard() {
 //     // const verifiedJobs = jobsData?.data?.length?? 0;
 //     const verifiedJobs = jobs?.length ?? 0;
 //     console.log(verifiedJobs);
-//     // const verifiedJobs = 
+//     // const verifiedJobs =
 
 //   return (
 //     <div className="grid gap-4 sm:grid-cols-3">
@@ -1271,10 +1280,10 @@ export default function AdminDashboard() {
 //       <StatTile label="Awaiting verification" value={unverified} loading={loading} />
 
 //       {/* <StatTile label="Approved Active Jobs" value={verifiedJobs} loading={loading} /> */}
-//         <StatTile 
-//         label="Approved Active Jobs" 
-//         value={verifiedJobs} 
-//         loading={jobsLoading} 
+//         <StatTile
+//         label="Approved Active Jobs"
+//         value={verifiedJobs}
+//         loading={jobsLoading}
 //       />
 //     </div>
 //   );
