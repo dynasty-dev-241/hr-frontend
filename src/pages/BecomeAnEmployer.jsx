@@ -14,6 +14,12 @@ const STEPS = [
     //     title: 'Confirm your switch',
     //     body: "Click the button below. Your account upgrades from Job Seeker to Employer immediately no waiting, no approval queue.",
     // },
+    // {
+    //     n: '01',
+    //     title: 'Verify your identity',
+    //     body: "Upload a government ID that shows your face and address, plus a quick selfie. This keeps job seekers safe from fake employers.",
+    // },
+    // STEPS[0]
     {
         n: '01',
         title: 'Verify your identity',
@@ -35,6 +41,13 @@ const STEPS = [
 //     "Your account gains a new mode you'll still be able to browse and apply to jobs as a seeker. We let you switch between both.",
 //     "Posting jobs is completely free during our current beta. You'll get plenty of notice before anything changes.",
 //     "You can post listings straight away. Getting the verified employer badge requires a quick company check we walk you through it.",
+//     "Changed your mind later? You can revert to a seeker-only account anytime from your account settings.",
+// ];
+
+// const HONEST_NOTES = [
+//     "Your account gains a new mode. You'll still be able to browse and apply to jobs as a seeker. We let you switch between both.",
+//     "Your documents are stored privately. Only authorized HR Nexus staff can view them, and they are used only to verify you.",
+//     "You can start posting as soon as your verification is approved. We'll email you and notify you in the app.",
 //     "Changed your mind later? You can revert to a seeker-only account anytime from your account settings.",
 // ];
 
@@ -71,78 +84,150 @@ const UNLOCK_SECONDARY = [
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export default function BecomeAnEmployer({ onConfirm, onCancel }) {
-    const [loading, setLoading] = useState(false);
+// export default function BecomeAnEmployer({ onConfirm, onCancel }) {
+//     const [loading, setLoading] = useState(false);
+//     const [userLoading, setUserLoading] = useState(true);
+//     const [currentUser, setCurrentUser] = useState(null);
+//     const [error, setError] = useState('');
+//     const navigate = useNavigate();
+//     const [redirecting, setRedirecting] = useState(false);
+//     const [redirectCountdown, setRedirectCountdown] = useState(4);
+//     const intervalRef = useRef(null);
+//     const verification = useEmployerVerification();
+
+//     const BASE_URL = import.meta.env.VITE_BASE_URL;
+//     console.log(BASE_URL);
+
+
+//     // useEffect(() => {
+//     //     const fetchAuthenticatedUser = async () => {
+//     //         try {
+//     //             setUserLoading(true);
+//     //             setError('');
+
+//     //             const response = await fetch(
+//     //                 `${BASE_URL}/auth/me`,
+//     //                 {
+//     //                     method: 'GET',
+//     //                     credentials: 'include',
+//     //                 }
+//     //             );
+
+//     //             const data = await response.json();
+
+//     //             if (!response.ok) {
+//     //                 throw new Error(data?.message || 'Unable to fetch your account information.');
+//     //             }
+
+//     //             const isEmployer = data.user.roles?.includes("employer");
+
+//     //             if (isEmployer) {
+//     //                 setRedirecting(true);
+//     //                 setRedirectCountdown(10);
+
+//     //                 let countdown = 10;
+
+//     //                 const countdownInterval = setInterval(() => {
+//     //                     countdown -= 1;
+//     //                     setRedirectCountdown(countdown);
+
+//     //                     if (countdown <= 0) {
+//     //                         clearInterval(countdownInterval);
+//     //                         navigate('/employer', { replace: true });
+//     //                     }
+//     //                 }, 1000);
+
+//     //                 return () => clearInterval(countdownInterval);
+//     //             }
+
+
+//     //             setCurrentUser(data.user);
+//     //         } catch (error) {
+//     //             console.error('Error fetching authenticated user:', error);
+
+//     //             setError(
+//     //                 error.message || 'Unable to load your account information.'
+//     //             );
+//     //         } finally {
+//     //             setUserLoading(false);
+//     //         }
+//     //     };
+
+//     //     fetchAuthenticatedUser();
+//     // }, []);
+
+
+//     useEffect(() => {
+//         const fetchAuthenticatedUser = async () => {
+//             try {
+//                 setUserLoading(true);
+//                 setError('');
+
+//                 const response = await fetch(`${BASE_URL}/auth/me`, {
+//                     method: 'GET',
+//                     credentials: 'include',
+//                 });
+//                 const data = await response.json();
+
+//                 if (!response.ok) {
+//                     throw new Error(data?.message || 'Unable to fetch your account information.');
+//                 }
+
+//                 if (data.user.roles?.includes('employer')) {
+//                     setRedirecting(true);
+//                     let countdown = 10;
+//                     setRedirectCountdown(countdown);
+
+//                     intervalRef.current = setInterval(() => {
+//                         countdown -= 1;
+//                         setRedirectCountdown(countdown);
+//                         if (countdown <= 0) {
+//                             clearInterval(intervalRef.current);
+//                             navigate('/employer', { replace: true });
+//                         }
+//                     }, 1000);
+//                     return;
+//                 }
+
+//                 setCurrentUser(data.user);
+//             } catch (err) {
+//                 console.error('Error fetching authenticated user:', err);
+//                 setError(err.message || 'Unable to load your account information.');
+//             } finally {
+//                 setUserLoading(false);
+//             }
+//         };
+
+//         fetchAuthenticatedUser();
+//         return () => clearInterval(intervalRef.current); // the old cleanup never ran
+//     }, []);
+
+
+//     // Documents already submitted and waiting? Go straight to the status page.
+//     useEffect(() => {
+//         if (verification.verification?.status === 'pending') {
+//             navigate('/dashboard/become-employer/status', { replace: true });
+//         }
+//     }, [verification.verification, navigate]);
+
+//     const displayName = currentUser?.fullName || 'Your Account';
+
+//     const initial = displayName.charAt(0).toUpperCase();
+
+//     const handleStart = () => navigate('/dashboard/become-employer/verify');
+
+
+export default function BecomeAnEmployer() {
     const [userLoading, setUserLoading] = useState(true);
     const [currentUser, setCurrentUser] = useState(null);
     const [error, setError] = useState('');
     const navigate = useNavigate();
     const [redirecting, setRedirecting] = useState(false);
-    const [redirectCountdown, setRedirectCountdown] = useState(4);
+    const [redirectCountdown, setRedirectCountdown] = useState(10);
     const intervalRef = useRef(null);
     const verification = useEmployerVerification();
 
     const BASE_URL = import.meta.env.VITE_BASE_URL;
-    console.log(BASE_URL);
-
-
-    // useEffect(() => {
-    //     const fetchAuthenticatedUser = async () => {
-    //         try {
-    //             setUserLoading(true);
-    //             setError('');
-
-    //             const response = await fetch(
-    //                 `${BASE_URL}/auth/me`,
-    //                 {
-    //                     method: 'GET',
-    //                     credentials: 'include',
-    //                 }
-    //             );
-
-    //             const data = await response.json();
-
-    //             if (!response.ok) {
-    //                 throw new Error(data?.message || 'Unable to fetch your account information.');
-    //             }
-
-    //             const isEmployer = data.user.roles?.includes("employer");
-
-    //             if (isEmployer) {
-    //                 setRedirecting(true);
-    //                 setRedirectCountdown(10);
-
-    //                 let countdown = 10;
-
-    //                 const countdownInterval = setInterval(() => {
-    //                     countdown -= 1;
-    //                     setRedirectCountdown(countdown);
-
-    //                     if (countdown <= 0) {
-    //                         clearInterval(countdownInterval);
-    //                         navigate('/employer', { replace: true });
-    //                     }
-    //                 }, 1000);
-
-    //                 return () => clearInterval(countdownInterval);
-    //             }
-
-
-    //             setCurrentUser(data.user);
-    //         } catch (error) {
-    //             console.error('Error fetching authenticated user:', error);
-
-    //             setError(
-    //                 error.message || 'Unable to load your account information.'
-    //             );
-    //         } finally {
-    //             setUserLoading(false);
-    //         }
-    //     };
-
-    //     fetchAuthenticatedUser();
-    // }, []);
-
 
     useEffect(() => {
         const fetchAuthenticatedUser = async () => {
@@ -189,19 +274,17 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
         return () => clearInterval(intervalRef.current); // the old cleanup never ran
     }, []);
 
-
     // Documents already submitted and waiting? Go straight to the status page.
     useEffect(() => {
         if (verification.verification?.status === 'pending') {
-            navigate('/dashboard/become-employer/status', { replace: true });
+            navigate('/become-employer/status', { replace: true });
         }
     }, [verification.verification, navigate]);
 
     const displayName = currentUser?.fullName || 'Your Account';
-
     const initial = displayName.charAt(0).toUpperCase();
 
-    const handleStart = () => navigate('/dashboard/become-employer/verify');
+    const handleStart = () => navigate('/become-employer/pay');
 
     const handleConfirm = async () => {
         try {
@@ -762,7 +845,7 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                 Submit your ID and a selfie. Once our team approves you, your dashboard gets employer controls.                            </p>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-                            <button
+                            {/* <button
                                 onClick={handleStart}
                                 disabled={loading}
                                 className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
@@ -777,7 +860,16 @@ export default function BecomeAnEmployer({ onConfirm, onCancel }) {
                                     <>Start Verification today <ArrowRight size={15} /></>
                                     // <>Confirm & become an employer <ArrowRight size={15} /></>
                                 )}
-                            </button>
+                            </button> */}
+
+                            <button
+                                    onClick={handleStart}
+                                    disabled={userLoading || verification.attemptsLeft === 0}
+                                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-xl transition-all disabled:opacity-60 cursor-pointer"
+                                    style={{ ...dsp, boxShadow: '0 8px 32px rgba(22,163,74,0.3)' }}
+                                >
+                                    Start verification <ArrowRight size={15} />
+                                </button>
                             <button
                                 onClick={handleBackToJobs}
                                 // onClick={onCancel}

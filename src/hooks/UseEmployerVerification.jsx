@@ -5,12 +5,24 @@ const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Loads GET /employer-verification/me
 // -> { isEmployer, attemptsLeft, verification: { status, rejectionReason, ... } | null }
+// export default function useEmployerVerification() {
+//   const [state, setState] = useState({
+//     loading: true,
+//     error: '',
+//     isEmployer: false,
+//     attemptsLeft: 0,
+//     verification: null,
+//   });
+
+
 export default function useEmployerVerification() {
   const [state, setState] = useState({
     loading: true,
     error: '',
     isEmployer: false,
     attemptsLeft: 0,
+    feePaid: false,
+    feeNgn: 1000,
     verification: null,
   });
 
@@ -24,11 +36,21 @@ export default function useEmployerVerification() {
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) throw new Error('Your session has expired. Please sign in again.');
       if (!res.ok) throw new Error(data?.message || 'Unable to load your verification status.');
+      // setState({
+      //   loading: false,
+      //   error: '',
+      //   isEmployer: Boolean(data.isEmployer),
+      //   attemptsLeft: data.attemptsLeft ?? 0,
+      //   verification: data.verification || null,
+      // });
+
       setState({
         loading: false,
         error: '',
         isEmployer: Boolean(data.isEmployer),
         attemptsLeft: data.attemptsLeft ?? 0,
+        feePaid: Boolean(data.feePaid),
+        feeNgn: data.feeNgn ?? 1000,
         verification: data.verification || null,
       });
     } catch (err) {
