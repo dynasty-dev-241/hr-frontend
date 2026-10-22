@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Checkout } from 'payvessel-checkout'; // npm i payvessel-checkout
 import { ArrowLeft, CheckCircle2, Loader2, Lock, AlertCircle, ShieldCheck } from 'lucide-react';
-import useEmployerVerification from '../hooks/useEmployerVerification';
-import { authHeaders } from '../utils/authHeaders';
+import useEmployerVerification from '../../../hooks/UseEmployerVerification';
+import { authHeaders } from '../../../context/AuthContext';
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 const PUBLIC_KEY = import.meta.env.VITE_PAYVESSEL_API_KEY; // the PUBLIC key only
@@ -35,14 +35,14 @@ export default function EmployerVerificationPayment() {
   useEffect(() => {
     if (status.loading || status.error) return;
     if (status.isEmployer) navigate('/employer', { replace: true });
-    else if (status.verification?.status === 'pending') navigate('/become-employer/status', { replace: true });
-    else if (status.feePaid) navigate('/become-employer/verify', { replace: true });
+    else if (status.verification?.status === 'pending') navigate('/dashboard/become-employer/status', { replace: true });
+    else if (status.feePaid) navigate('/dashboard/become-employer/verify', { replace: true });
   }, [status, navigate]);
 
   // After payment: short success screen, then on to the documents form.
   useEffect(() => {
     if (phase !== 'paid') return;
-    const t = setTimeout(() => navigate('/become-employer/verify', { replace: true }), 1500);
+    const t = setTimeout(() => navigate('dashboard/become-employer/verify', { replace: true }), 1500);
     return () => clearTimeout(t);
   }, [phase, navigate]);
 
@@ -164,7 +164,7 @@ export default function EmployerVerificationPayment() {
         <div className="mx-auto max-w-2xl">
           <button
             type="button"
-            onClick={() => navigate('/become-employer')}
+            onClick={() => navigate('/dashboard/become-employer')}
             className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-white"
           >
             <ArrowLeft size={14} /> Back
