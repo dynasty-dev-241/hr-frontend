@@ -30,6 +30,8 @@ import EmployerVerificationStatus from './pages/Employer/EmployerVerification/Em
 // import AdminDashboard from './pages/Admin/AdminDashboard';
 // import AdminRoute from './components/Admin/AdminRoute';
 import AdminDashboard2 from './pages/Admin/AdminDashboard2';
+import EmployerRoute from './pages/Employer/EmployerRoute';
+import EmployerVerificationPayment from './pages/Employer/EmployerVerification/EmployerVerificationPayment';
 // import Testing from './components/Testing';
 
 
@@ -145,8 +147,17 @@ export default function App() {
           {/* <Route path="/employer" element={<PublicEmployerPortalRoute isAuthenticated={isAuthenticated}> < EmployerPortal /> </PublicEmployerPortalRoute> } />
         <Route path="/employer/create-job" element={< CreateJobPage />} />
         <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
-          <Route path="/employer/analytics" element={<EmployerAnalytics />} />
-
+          {/* <Route path="/employer/analytics" element={<EmployerAnalytics />} /> */}
+          <Route
+            path="/employer/analytics"
+            element={
+              <ProtectedRoute>
+                <EmployerRoute>
+                  <EmployerAnalytics />
+                </EmployerRoute>
+              </ProtectedRoute>
+            }
+          />
           {/* PROTECTED EMPLOYER ROUTES */}
           <Route
             path="/employer"
@@ -159,36 +170,43 @@ export default function App() {
           <Route
             path="/employer/create-job"
             element={
-              <ProtectedRoute isAuthenticated={isAuthenticated}>
-                <CreateJobPage />
+              <ProtectedRoute>
+                <EmployerRoute>
+                  <CreateJobPage />
+                </EmployerRoute>
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/employer/edit-job/:jobId"
             element={
-              <ProtectedRoute isAuthenticated={isAuthenticated}>
-                <EditJobPage />
+              <ProtectedRoute>
+                <EmployerRoute>
+                  <EditJobPage />
+                </EmployerRoute>
               </ProtectedRoute>
             }
           />
           <Route
             path="/employer/applicants/:jobId"
             element={
-              <ProtectedRoute isAuthenticated={isAuthenticated}>
-                <EmployerApplicantsPage />
+              <ProtectedRoute>
+                <EmployerRoute>
+                  <EmployerApplicantsPage />
+                </EmployerRoute>
               </ProtectedRoute>
             }
           />
 
-          <Route
+          {/* <Route
             path="/employer/analytics"
             element={
               <ProtectedRoute isAuthenticated={isAuthenticated}>
                 <EmployerAnalytics />
               </ProtectedRoute>
             }
-          />
+          /> */}
 
           {/* PROTECTED USER DASHBOARD ROUTES */}
           <Route
@@ -207,6 +225,7 @@ export default function App() {
             <Route path="platform-jobs" element={<PlatformJobsPage />} />
             <Route path="available-templates" element={<AuthedTemplateGallery />} />
             <Route path="become-employer" element={<BecomeAnEmployer />} />
+            <Route path="become-employer/pay" element={<EmployerVerificationPayment />} />
             <Route path="become-employer/verify" element={<EmployerVerificationForm />} />
             <Route path="become-employer/status" element={<EmployerVerificationStatus />} />
             <Route path="wishlist" element={<WishlistPage />} />
