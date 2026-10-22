@@ -9,17 +9,6 @@ import { useNavigate } from 'react-router-dom';
 import useEmployerVerification from '../hooks/UseEmployerVerification';
 
 const STEPS = [
-    // {
-    //     n: '01',
-    //     title: 'Confirm your switch',
-    //     body: "Click the button below. Your account upgrades from Job Seeker to Employer immediately no waiting, no approval queue.",
-    // },
-    // {
-    //     n: '01',
-    //     title: 'Verify your identity',
-    //     body: "Upload a government ID that shows your face and address, plus a quick selfie. This keeps job seekers safe from fake employers.",
-    // },
-    // STEPS[0]
     {
         n: '01',
         title: 'Verify your identity',
@@ -36,20 +25,6 @@ const STEPS = [
         body: "Write the job title, describe what you need, set your requirements. Your listing goes live in under three minutes.",
     },
 ];
-
-// const HONEST_NOTES = [
-//     "Your account gains a new mode you'll still be able to browse and apply to jobs as a seeker. We let you switch between both.",
-//     "Posting jobs is completely free during our current beta. You'll get plenty of notice before anything changes.",
-//     "You can post listings straight away. Getting the verified employer badge requires a quick company check we walk you through it.",
-//     "Changed your mind later? You can revert to a seeker-only account anytime from your account settings.",
-// ];
-
-// const HONEST_NOTES = [
-//     "Your account gains a new mode. You'll still be able to browse and apply to jobs as a seeker. We let you switch between both.",
-//     "Your documents are stored privately. Only authorized HR Nexus staff can view them, and they are used only to verify you.",
-//     "You can start posting as soon as your verification is approved. We'll email you and notify you in the app.",
-//     "Changed your mind later? You can revert to a seeker-only account anytime from your account settings.",
-// ];
 
 const HONEST_NOTES = [
     "Your account gains a new mode. You'll still be able to browse and apply to jobs as a seeker. We let you switch between both.",
@@ -277,14 +252,14 @@ export default function BecomeAnEmployer() {
     // Documents already submitted and waiting? Go straight to the status page.
     useEffect(() => {
         if (verification.verification?.status === 'pending') {
-            navigate('/become-employer/status', { replace: true });
+            navigate('dashboard/become-employer/status', { replace: true });
         }
     }, [verification.verification, navigate]);
 
     const displayName = currentUser?.fullName || 'Your Account';
     const initial = displayName.charAt(0).toUpperCase();
 
-    const handleStart = () => navigate('/become-employer/pay');
+    const handleStart = () => navigate('/dashboard/become-employer/pay');
 
     const handleConfirm = async () => {
         try {
