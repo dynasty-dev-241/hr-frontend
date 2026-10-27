@@ -4,7 +4,7 @@ import {
   Briefcase, SlidersHorizontal, RefreshCcw, AlertCircle, Heart,
   CheckCircle2, Loader2, ChevronLeft, ChevronRight, Wifi
 } from 'lucide-react';
-import { getPlatformJobs, applyToJob } from '../api/applications';
+import { getPlatformJobs, applyToJob, getRecommendedJobs, applyToJobsBatch, } from '../api/applications';
 import { saveJob, unsaveJob } from '../api/wishlist';
 import { getCVs } from '../api/cvs';
 import AuthenticatedFooter from '../components/AuthenticatedFooter';
@@ -122,6 +122,249 @@ function CvPickerModal({ cvs, onSelect, onClose, submitting }) {
         >
           Cancel
         </button>
+      </div>
+    </div>
+  );
+}
+
+function JobRecommendationsModal({
+  jobs,
+  selectedIds,
+  onToggle,
+  onSelectAll,
+  onSubmit,
+  onSkip,
+  submitting,
+  results,
+  completed,
+}) {
+  const selectedCount = selectedIds.length;
+
+  const resultStyles = {
+    submitted: 'bg-emerald-50 text-emerald-700',
+    already_applied: 'bg-amber-50 text-amber-700',
+    failed: 'bg-red-50 text-red-700',
+  };
+
+  const resultLabels = {
+    submitted: 'Application submitted',
+    already_applied: 'Already applied',
+    failed: 'Could not apply',
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-3 py-5 backdrop-blur-sm">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="border-b border-gray-100 p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                <Briefcase size={13} />
+                PERSONALIZED FOR YOU
+              </span>
+
+              <h2 className="mt-3 text-xl font-extrabold text-zinc-950">
+                {completed ? 'Application results' : 'More jobs worth exploring'}
+              </h2>
+
+              <p className="mt-1.5 text-sm leading-relaxed text-gray-500">
+                {completed
+                  ? 'Here is the outcome for each selected job.'
+                  : 'Based on your CV, these jobs may be a good fit. Select the ones you want to apply for.'}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onSkip}
+              disabled={submitting}
+              aria-label="Close recommendations"
+              className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50"
+            >
+              <X size={19} />
+            </button>
+          </div>
+
+          {!completed && (
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <p className="text-xs font-medium text-gray-500">
+                {selectedCount} of {jobs.length} selected
+              </p>
+
+              <button
+                type="button"
+                onClick={onSelectAll}
+                disabled={submitting || jobs.length === 0}
+                className="text-xs font-bold text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
+              >
+                {selectedCount === jobs.length ? 'Clear selection' : 'Select all'}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-6">
+          {completed && results ? (
+            <>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  {
+                    label: 'Submitted',
+                    count: results.summary?.submitted ?? 0,
+                    style: 'bg-emerald-50 text-emerald-700',
+                  },
+                  {
+                    label: 'Already applied',
+                    count: results.summary?.alreadyApplied ?? 0,
+                    style: 'bg-amber-50 text-amber-700',
+                  },
+                  {
+                    label: 'Failed',
+                    count: results.summary?.failed ?? 0,
+                    style: 'bg-red-50 text-red-700',
+                  },
+                ].map((item) => (
+                  <div key={item.label} className={`rounded-xl p-3 ${item.style}`}>
+                    <p className="text-xl font-extrabold">{item.count}</p>
+                    <p className="mt-0.5 text-[11px] font-semibold">{item.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              {results.data?.map((result) => {
+                const job = jobs.find((item) => item._id === result.jobId);
+
+                return (
+                  <div
+                    key={result.jobId}
+                    className="flex items-start justify-between gap-3 rounded-xl border border-gray-100 p-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-bold text-zinc-900">
+                        {job?.title || 'Job application'}
+                      </p>
+                      {job?.company_name && (
+                        <p className="mt-1 text-xs text-gray-500">
+                          {job.company_name}
+                        </p>
+                      )}
+                      <p className="mt-2 text-xs leading-relaxed text-gray-500">
+                        {result.message}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${resultStyles[result.status] || 'bg-gray-100 text-gray-600'
+                        }`}
+                    >
+                      {resultLabels[result.status] || result.status}
+                    </span>
+                  </div>
+                );
+              })}
+            </>
+          ) : (
+            jobs.map((job) => {
+              const selected = selectedIds.includes(job._id);
+              const salary = formatSalary(job.minSalary, job.maxSalary);
+
+              return (
+                <label
+                  key={job._id}
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${selected
+                    ? 'border-emerald-500 bg-emerald-50/50'
+                    : 'border-gray-200 hover:border-emerald-300'
+                    }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selected}
+                    onChange={() => onToggle(job._id)}
+                    disabled={submitting}
+                    className="mt-1 h-4 w-4 accent-emerald-600"
+                  />
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <p className="text-sm font-bold leading-snug text-zinc-900">
+                        {job.title}
+                      </p>
+
+                      {Number.isFinite(job.matchScore) && (
+                        <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">
+                          {job.matchScore} match points
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-1 text-xs text-gray-500">
+                      {job.company_name}
+                      {job.location ? ` · ${job.location}` : ''}
+                    </p>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                      {job.workplaceType && (
+                        <span className="rounded-md bg-gray-100 px-2 py-1 capitalize text-gray-600">
+                          {job.workplaceType}
+                        </span>
+                      )}
+
+                      {job.employmentType && (
+                        <span className="rounded-md bg-gray-100 px-2 py-1 capitalize text-gray-600">
+                          {job.employmentType.replaceAll('-', ' ')}
+                        </span>
+                      )}
+
+                      {salary && (
+                        <span className="font-semibold text-gray-700">
+                          {salary}/mo
+                        </span>
+                      )}
+                    </div>
+
+                    {job.matchedSkills?.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {job.matchedSkills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-emerald-800 ring-1 ring-emerald-100"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </label>
+              );
+            })
+          )}
+        </div>
+
+        <div className="flex flex-col-reverse gap-2 border-t border-gray-100 p-4 sm:flex-row sm:justify-end sm:p-5">
+          <button
+            type="button"
+            onClick={onSkip}
+            disabled={submitting}
+            className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
+          >
+            {completed ? 'Close' : 'No thanks'}
+          </button>
+
+          {!completed && (
+            <button
+              type="button"
+              onClick={onSubmit}
+              disabled={submitting || selectedCount === 0}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {submitting && <Loader2 size={15} className="animate-spin" />}
+              {submitting
+                ? 'Submitting applications…'
+                : `Apply to ${selectedCount} selected`}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -277,6 +520,15 @@ export default function PlatformJobsPage() {
 
   const isLoggedIn = !!localStorage.getItem('authToken');
 
+  // For Batch Application: Auto-Apply
+  const [recommendations, setRecommendations] = useState([]);
+  const [selectedRecommendationIds, setSelectedRecommendationIds] = useState([]);
+  const [recommendationsOpen, setRecommendationsOpen] = useState(false);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
+  const [batchSubmitting, setBatchSubmitting] = useState(false);
+  const [batchResults, setBatchResults] = useState(null);
+  const [recommendationCvId, setRecommendationCvId] = useState(null);
+
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
@@ -298,37 +550,148 @@ export default function PlatformJobsPage() {
 
   useEffect(() => { fetchJobs(page); }, [page]);
 
-  const runApply = async (jobId, cvId) => {
-    setApplyingId(jobId);
+  // const runApply = async (jobId, cvId) => {
+  //   setApplyingId(jobId);
+  //   try {
+  //     await applyToJob(jobId, cvId);
+  //     setJobs((prev) => prev.map((j) => (j._id === jobId ? { ...j, applicationStatus: 'applied' } : j)));
+  //     showToast('Application submitted!');
+  //   } catch (err) {
+  //     if (err.message?.toLowerCase().includes('default cv')) {
+  //       // handled by caller opening the CV picker
+  //       throw err;
+  //     }
+  //     showToast(err.message || 'Unable to apply. Please try again.', 'error');
+  //   } finally {
+  //     setApplyingId(null);
+  //   }
+  // };
+
+  // const handleApply = async (job) => {
+  //   if (!isLoggedIn) {
+  //     showToast('Please sign in to apply.', 'error');
+  //     return;
+  //   }
+  //   try {
+  //     await runApply(job._id);
+  //   } catch (err) {
+  //     // no default CV — open picker
+  //     setCvPickerLoading(true);
+  //     setCvPickerJob(job);
+  //     try {
+  //       const res = await getCVs();
+  //       setCvs(res.data ?? []);
+  //     } catch {
+  //       showToast('Unable to load your CVs.', 'error');
+  //       setCvPickerJob(null);
+  //     } finally {
+  //       setCvPickerLoading(false);
+  //     }
+  //   }
+  // };
+
+  // const handleCvSelected = async (cvId) => {
+  //   const job = cvPickerJob;
+  //   setApplyingId(job._id);
+  //   try {
+  //     await applyToJob(job._id, cvId);
+  //     setJobs((prev) => prev.map((j) => (j._id === job._id ? { ...j, applicationStatus: 'applied' } : j)));
+  //     showToast('Application submitted!');
+  //   } catch (err) {
+  //     showToast(err.message || 'Unable to apply. Please try again.', 'error');
+  //   } finally {
+  //     setApplyingId(null);
+  //     setCvPickerJob(null);
+  //   }
+  // };
+
+  // Updating the above 3 functionalities with the new batch feature
+
+  const openRecommendations = async (appliedJobId, cvId) => {
+    setRecommendationsLoading(true);
+
     try {
-      await applyToJob(jobId, cvId);
-      setJobs((prev) => prev.map((j) => (j._id === jobId ? { ...j, applicationStatus: 'applied' } : j)));
-      showToast('Application submitted!');
+      const response = await getRecommendedJobs(appliedJobId, cvId);
+      const jobs = response.data ?? [];
+
+      if (jobs.length === 0) {
+        showToast('Application submitted! No additional matching jobs found.');
+        return;
+      }
+
+      setRecommendations(jobs);
+      setSelectedRecommendationIds([]);
+      setRecommendationCvId(cvId || null);
+      setBatchResults(null);
+      setRecommendationsOpen(true);
+    } catch (err) {
+      // Recommendations are optional. Never undo a successful application.
+      console.error('Could not load job recommendations:', err);
+      showToast('Application submitted successfully!');
+    } finally {
+      setRecommendationsLoading(false);
+    }
+  };
+
+  const handleApplicationSuccess = async (job, cvId) => {
+    setJobs((prev) =>
+      prev.map((item) =>
+        item._id === job._id
+          ? { ...item, applicationStatus: 'applied' }
+          : item
+      )
+    );
+
+    await openRecommendations(job._id, cvId);
+  };
+
+  const runApply = async (job, cvId) => {
+    setApplyingId(job._id);
+
+    try {
+      await applyToJob(job._id, cvId);
+      await handleApplicationSuccess(job, cvId);
     } catch (err) {
       if (err.message?.toLowerCase().includes('default cv')) {
-        // handled by caller opening the CV picker
         throw err;
       }
+
       showToast(err.message || 'Unable to apply. Please try again.', 'error');
     } finally {
       setApplyingId(null);
     }
   };
 
+  // const handleApply = async (job) => {
+  //   if (!isLoggedIn) {
+  //     showToast('Please sign in to apply.', 'error');
+  //     return;
+  //   }
+
+  //   await runApply(job);
+  // };
+
+  // Making handleApply to be able to handle scenarios where no cv exists, it opens the cv window for users
   const handleApply = async (job) => {
     if (!isLoggedIn) {
       showToast('Please sign in to apply.', 'error');
       return;
     }
+
     try {
-      await runApply(job._id);
+      await runApply(job);
     } catch (err) {
-      // no default CV — open picker
+      if (!err.message?.toLowerCase().includes('default cv')) {
+        showToast(err.message || 'Unable to apply. Please try again.', 'error');
+        return;
+      }
+
       setCvPickerLoading(true);
       setCvPickerJob(job);
+
       try {
-        const res = await getCVs();
-        setCvs(res.data ?? []);
+        const response = await getCVs();
+        setCvs(response.data ?? []);
       } catch {
         showToast('Unable to load your CVs.', 'error');
         setCvPickerJob(null);
@@ -340,16 +703,18 @@ export default function PlatformJobsPage() {
 
   const handleCvSelected = async (cvId) => {
     const job = cvPickerJob;
+    if (!job) return;
+
     setApplyingId(job._id);
+
     try {
       await applyToJob(job._id, cvId);
-      setJobs((prev) => prev.map((j) => (j._id === job._id ? { ...j, applicationStatus: 'applied' } : j)));
-      showToast('Application submitted!');
+      setCvPickerJob(null);
+      await handleApplicationSuccess(job, cvId);
     } catch (err) {
       showToast(err.message || 'Unable to apply. Please try again.', 'error');
     } finally {
       setApplyingId(null);
-      setCvPickerJob(null);
     }
   };
 
@@ -372,6 +737,95 @@ export default function PlatformJobsPage() {
       setJobs((prev) => prev.map((j) => (j._id === job._id ? { ...j, isSaved: wasSaved } : j)));
       showToast(err.message || 'Unable to update wishlist.', 'error');
     }
+  };
+
+  // After handlers, we now need to add in functions to further help with the batch feature
+  const toggleRecommendation = (jobId) => {
+    setSelectedRecommendationIds((prev) =>
+      prev.includes(jobId)
+        ? prev.filter((id) => id !== jobId)
+        : prev.length >= 10
+          ? prev
+          : [...prev, jobId]
+    );
+
+    if (
+      !selectedRecommendationIds.includes(jobId) &&
+      selectedRecommendationIds.length >= 10
+    ) {
+      showToast('You can select up to 10 jobs at a time.', 'error');
+    }
+  };
+
+  const toggleAllRecommendations = () => {
+    setSelectedRecommendationIds((prev) =>
+      prev.length === recommendations.length
+        ? []
+        : recommendations.slice(0, 10).map((job) => job._id)
+    );
+  };
+
+  const submitBatchApplications = async () => {
+    if (
+      selectedRecommendationIds.length === 0 ||
+      selectedRecommendationIds.length > 10 ||
+      batchSubmitting
+    ) {
+      return;
+    }
+
+    setBatchSubmitting(true);
+
+    try {
+      // const response = await applyToJobsBatch(
+      //   selectedRecommendationIds,
+      //   recommendationCvId
+      // );
+
+      // const result = response.data ?? response;
+
+      // setBatchResults(result);
+
+      const result = await applyToJobsBatch(
+        selectedRecommendationIds,
+        recommendationCvId
+      );
+
+      setBatchResults(result);
+
+      const successfulIds = new Set(
+        (result.data ?? [])
+          .filter((item) =>
+            ['submitted', 'already_applied'].includes(item.status)
+          )
+          .map((item) => item.jobId)
+      );
+
+      setJobs((prev) =>
+        prev.map((job) =>
+          successfulIds.has(job._id)
+            ? { ...job, applicationStatus: 'applied' }
+            : job
+        )
+      );
+    } catch (err) {
+      showToast(
+        err.message || 'Unable to process the selected applications.',
+        'error'
+      );
+    } finally {
+      setBatchSubmitting(false);
+    }
+  };
+
+  const closeRecommendations = () => {
+    if (batchSubmitting) return;
+
+    setRecommendationsOpen(false);
+    setRecommendations([]);
+    setSelectedRecommendationIds([]);
+    setBatchResults(null);
+    setRecommendationCvId(null);
   };
 
   const filtered = useMemo(() => jobs.filter((j) => {
@@ -449,9 +903,8 @@ export default function PlatformJobsPage() {
 
             <button
               onClick={() => setShowFilters((f) => !f)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
-                showFilters ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all ${showFilters ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                }`}
             >
               <SlidersHorizontal size={14} />
               Filters
@@ -480,9 +933,8 @@ export default function PlatformJobsPage() {
                 <button
                   key={v}
                   onClick={() => setWorkplaceFilter(v)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
-                    workplaceFilter === v ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-200 hover:border-emerald-400'
-                  }`}
+                  className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${workplaceFilter === v ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-200 hover:border-emerald-400'
+                    }`}
                 >
                   {l}
                 </button>
@@ -495,9 +947,8 @@ export default function PlatformJobsPage() {
                 <button
                   key={v}
                   onClick={() => setEmploymentFilter(v)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
-                    employmentFilter === v ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-200 hover:border-emerald-400'
-                  }`}
+                  className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${employmentFilter === v ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-200 hover:border-emerald-400'
+                    }`}
                 >
                   {l}
                 </button>
@@ -586,9 +1037,8 @@ export default function PlatformJobsPage() {
       {/* Toast */}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white ${
-            toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
-          }`}
+          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white ${toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
+            }`}
         >
           {toast.message}
         </div>
@@ -601,6 +1051,20 @@ export default function PlatformJobsPage() {
           submitting={cvPickerLoading || applyingId === cvPickerJob._id}
           onSelect={handleCvSelected}
           onClose={() => setCvPickerJob(null)}
+        />
+      )}
+
+      {recommendationsOpen && (
+        <JobRecommendationsModal
+          jobs={recommendations}
+          selectedIds={selectedRecommendationIds}
+          onToggle={toggleRecommendation}
+          onSelectAll={toggleAllRecommendations}
+          onSubmit={submitBatchApplications}
+          onSkip={closeRecommendations}
+          submitting={batchSubmitting}
+          results={batchResults}
+          completed={!!batchResults}
         />
       )}
 
