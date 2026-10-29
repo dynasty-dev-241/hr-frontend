@@ -16,6 +16,7 @@ import { MODERATION_STATUSES } from "../../services/admin.service";
 import UsersListPanel from "./UsersListPanel";
 import JobsListPanel from "./JobsListPanel";
 import CvsListPanel from "./CvsListPanel";
+import TestimonialsAdminPanel from "./TestimonialsPanel";
 
 // Replace with however you read the signed-in user (context, zustand, etc.)
 import { useAuth } from "../../context/AuthContext";
@@ -359,6 +360,8 @@ export default function AdminDashboard() {
   const [showCvsList, setShowCvsList] = useState(false);
   const [showAppealsList, setShowAppealsList] = useState(false);
   const [showVerifications, setShowVerifications] = useState(false);
+  const [showTestimonials, setShowTestimonials] = useState(false);
+
 
   // Belt and braces — your route guard should already have caught this.
   if (!isAdmin) {
@@ -416,12 +419,25 @@ export default function AdminDashboard() {
         >
           {showVerifications ? "Hide employer verifications" : "See employer verifications"}
         </button>
+        <button
+          type="button"
+          onClick={() => setShowTestimonials((current) => !current)}
+          aria-expanded={showTestimonials}
+          className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50"
+        >
+          {showTestimonials
+            ? "Hide testimonials"
+            : "Manage testimonials"}
+        </button>
+
       </div>
 
       {showJobsList && <JobsListPanel />}
       {showCvsList && <CvsListPanel />}
       {showAppealsList && <AppealsListPanel />}
       {showVerifications && <EmployerVerificationsPanel />}
+      {showTestimonials && <TestimonialsAdminPanel />}
+
 
       {/* audit-logs is requireRole("super_admin") — don't render it for a
           plain admin, or you'll show them a guaranteed 403 that also eats
