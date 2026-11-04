@@ -18,10 +18,9 @@ export default function EmployerRoute({ children }) {
         const response = await fetch(`${BASE_URL}/auth/me`, {
           credentials: 'include',
           headers: {
-            // Keep this consistent with your existing /auth/me request.
-            ...(localStorage.getItem('token')
+            ...(localStorage.getItem('authToken')
               ? {
-                  Authorization: `Bearer ${localStorage.getItem('token')}`,
+                  Authorization: `Bearer ${localStorage.getItem('authToken')}`,
                 }
               : {}),
           },
