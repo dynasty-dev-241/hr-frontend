@@ -571,6 +571,10 @@ export default function EmployerPortal() {
     );
   }
 
+  if (accessStatus === 'allowed') {
+    navigate("/employer")
+  }
+
 
 
 
