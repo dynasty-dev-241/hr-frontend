@@ -163,7 +163,9 @@ export default function App() {
             path="/employer"
             element={
               <ProtectedRoute isAuthenticated={isAuthenticated}>
-                <EmployerPortal />
+                <EmployerRoute>
+                  <EmployerPortal />
+                </EmployerRoute>
               </ProtectedRoute>
             }
           />
