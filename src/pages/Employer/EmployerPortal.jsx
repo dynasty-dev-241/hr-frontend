@@ -285,6 +285,8 @@ export default function EmployerPortal() {
         // field for the user's role.
         const roles = user.roles
 
+        console.log(roles)
+
         roles.forEach(role => {
           if (role === 'employer') {
             console.log(role)
