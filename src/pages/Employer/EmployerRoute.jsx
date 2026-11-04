@@ -31,7 +31,9 @@ export default function EmployerRoute({ children }) {
         }
 
         const data = await response.json();
-        const role = data.user?.role?.toLowerCase();
+        const role = data.user?.roles?.toLowerCase();
+
+        console.log(role);
 
         if (!cancelled) {
           setStatus(role === 'employer' ? 'allowed' : 'denied');
