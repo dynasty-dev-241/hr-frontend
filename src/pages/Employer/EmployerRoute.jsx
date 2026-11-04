@@ -88,5 +88,9 @@ export default function EmployerRoute({ children }) {
     );
   }
 
+  if (status === 'allowed') {
+    return <Navigate to="/employer" replace />;
+  }
+
   return children;
 }

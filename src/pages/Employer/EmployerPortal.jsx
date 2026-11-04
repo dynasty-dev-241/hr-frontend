@@ -290,14 +290,14 @@ export default function EmployerPortal() {
         roles.forEach(role => {
           if (role === 'employer') {
             console.log(role)
-          setAccessStatus('allowed');
-        } else {
-          setAccessStatus('denied');
-        }
+            setAccessStatus('allowed');
+          } else {
+            setAccessStatus('denied');
+          }
         });
 
 
-        
+
       } catch (err) {
         if (cancelled) return;
 
@@ -448,128 +448,128 @@ export default function EmployerPortal() {
     fetchNotifications();
   }, [accessStatus]);
 
-  
-useEffect(() => {
-  if (accessStatus !== 'denied') return;
 
-  const redirectTimer = setTimeout(() => {
-    navigate('/dashboard/become-employer', {
-      replace: true,
-    });
-  }, 2000);
+  useEffect(() => {
+    if (accessStatus !== 'denied') return;
 
-  return () => clearTimeout(redirectTimer);
-}, [accessStatus, navigate]);
+    const redirectTimer = setTimeout(() => {
+      navigate('/dashboard/become-employer', {
+        replace: true,
+      });
+    }, 2000);
+
+    return () => clearTimeout(redirectTimer);
+  }, [accessStatus, navigate]);
 
 
-if (accessStatus === 'checking') {
-  return (
-    <div className="min-h-screen bg-[#f7f8f7] flex items-center justify-center px-6">
-      <div className="text-center">
-        <div className="mx-auto h-12 w-12 rounded-2xl bg-green-50
+  if (accessStatus === 'checking') {
+    return (
+      <div className="min-h-screen bg-[#f7f8f7] flex items-center justify-center px-6">
+        <div className="text-center">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-green-50
           flex items-center justify-center">
-          <BriefcaseBusiness className="text-green-700" size={24} />
-        </div>
+            <BriefcaseBusiness className="text-green-700" size={24} />
+          </div>
 
-        <div className="mx-auto mt-5 h-6 w-6 rounded-full border-2
+          <div className="mx-auto mt-5 h-6 w-6 rounded-full border-2
           border-green-600 border-t-transparent animate-spin" />
 
-        <h2 className="mt-4 text-lg font-bold text-gray-950">
-          Preparing your workspace
-        </h2>
+          <h2 className="mt-4 text-lg font-bold text-gray-950">
+            Preparing your workspace
+          </h2>
 
-        <p className="mt-2 text-sm text-gray-500">
-          Verifying your employer access...
-        </p>
+          <p className="mt-2 text-sm text-gray-500">
+            Verifying your employer access...
+          </p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-if (accessStatus === 'denied') {
-  return (
-    <div className="min-h-screen bg-[#f7f8f7] flex items-center
+  if (accessStatus === 'denied') {
+    return (
+      <div className="min-h-screen bg-[#f7f8f7] flex items-center
       justify-center px-6 py-12">
-      <div className="w-full max-w-lg rounded-3xl border
+        <div className="w-full max-w-lg rounded-3xl border
         border-gray-200 bg-white p-8 sm:p-10 text-center shadow-sm">
 
-        <div className="mx-auto flex h-16 w-16 items-center
+          <div className="mx-auto flex h-16 w-16 items-center
           justify-center rounded-2xl bg-green-50">
-          <BriefcaseBusiness size={30} className="text-green-700" />
-        </div>
+            <BriefcaseBusiness size={30} className="text-green-700" />
+          </div>
 
-        <p className="mt-6 text-xs font-bold uppercase
+          <p className="mt-6 text-xs font-bold uppercase
           tracking-[0.18em] text-green-700">
-          Your next opportunity
-        </p>
+            Your next opportunity
+          </p>
 
-        <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold
+          <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold
           tracking-tight text-gray-950">
-          You're not an employer yet.
-        </h1>
+            You're not an employer yet.
+          </h1>
 
-        <p className="mt-4 text-sm leading-7 text-gray-500">
-          Don't worry, we've got you covered! You're just one
-          step away from unlocking your employer workspace.
-          Let's get you started on becoming an employer.
-        </p>
+          <p className="mt-4 text-sm leading-7 text-gray-500">
+            Don't worry, we've got you covered! You're just one
+            step away from unlocking your employer workspace.
+            Let's get you started on becoming an employer.
+          </p>
 
-        <div className="mt-7 flex items-center justify-center gap-2
+          <div className="mt-7 flex items-center justify-center gap-2
           text-sm font-semibold text-green-700">
-          <span className="h-2 w-2 rounded-full bg-green-600
+            <span className="h-2 w-2 rounded-full bg-green-600
             animate-pulse" />
-          Taking you to the employer registration page...
-        </div>
+            Taking you to the employer registration page...
+          </div>
 
-        <div className="mt-6 h-1.5 overflow-hidden rounded-full
+          <div className="mt-6 h-1.5 overflow-hidden rounded-full
           bg-green-50">
-          <div className="h-full w-full origin-left rounded-full
+            <div className="h-full w-full origin-left rounded-full
             bg-green-600 animate-pulse" />
-        </div>
+          </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            navigate('/dashboard/become-employer', {
-              replace: true,
-            })
-          }
-          className="mt-7 w-full rounded-xl bg-green-700 px-5
+          <button
+            type="button"
+            onClick={() =>
+              navigate('/dashboard/become-employer', {
+                replace: true,
+              })
+            }
+            className="mt-7 w-full rounded-xl bg-green-700 px-5
             py-3.5 text-sm font-bold text-white transition
             hover:bg-green-800"
-        >
-          Become an employer
-        </button>
+          >
+            Become an employer
+          </button>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-if (accessStatus === 'error') {
-  return (
-    <div className="min-h-screen bg-[#f7f8f7] flex items-center
+  if (accessStatus === 'error') {
+    return (
+      <div className="min-h-screen bg-[#f7f8f7] flex items-center
       justify-center px-6">
-      <div className="max-w-md text-center">
-        <h2 className="text-xl font-bold text-gray-950">
-          We couldn't verify your access
-        </h2>
+        <div className="max-w-md text-center">
+          <h2 className="text-xl font-bold text-gray-950">
+            We couldn't verify your access
+          </h2>
 
-        <p className="mt-3 text-sm leading-6 text-gray-500">
-          {error || 'Please try again in a moment.'}
-        </p>
+          <p className="mt-3 text-sm leading-6 text-gray-500">
+            {error || 'Please try again in a moment.'}
+          </p>
 
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="mt-6 rounded-xl bg-green-700 px-5 py-3
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-6 rounded-xl bg-green-700 px-5 py-3
             text-sm font-bold text-white hover:bg-green-800"
-        >
-          Try again
-        </button>
+          >
+            Try again
+          </button>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
 
 
