@@ -13,9 +13,9 @@ export const handleGoogleLogin = () => {
 }
 
 export const handleBackToHome = () => {
-    window.location.href = "https://hr-platform-ui-jade.vercel.app/";
+    window.location.href = "https://job.signup.com.ng/";
 }
 
 export const handleBackToJobs = () => {
-        window.location.href = "https://hr-platform-ui-jade.vercel.app/dashboard/jobs";
+        window.location.href = "https://job.signup.com.ng/dashboard/jobs";
 }
