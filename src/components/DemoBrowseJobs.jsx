@@ -9,7 +9,9 @@ import {
 
 import { useNavigate } from 'react-router-dom';
 import { handleGoogleLogin } from '../utils/AuthenticationUtilities';
+import Navbar from './Navbar';
 import Footer from './Footer';
+
 import { trackJobView } from "../api/analytics";
 
 // ─── API ──────────────────────────────────────────────────────────────────────
@@ -77,7 +79,6 @@ function stripHtml(html = '') {
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
-
 function SkeletonCard() {
   return (
     <div
@@ -167,7 +168,15 @@ function JobCard({ job, view }) {
   const posted = formatPosted(job.createdAt);
   const isGrid = view === 'grid';
 
-
+  const handleApply = () => {
+    let sessionId = localStorage.getItem("hr_session_id");
+    if (!sessionId) {
+      sessionId = `anon_${Math.random().toString(36).slice(2, 11)}_${Date.now()}`;
+      localStorage.setItem("hr_session_id", sessionId);
+    }
+    trackJobView(job.id, sessionId).catch(() => { });
+    navigate("/demo-login");
+  };
 
   return (
     <div
@@ -260,7 +269,7 @@ function JobCard({ job, view }) {
           </span>
         </div>
         <button className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer"
-          onClick={() => navigate("/demo-login")}> Apply Now </button>
+          onClick={handleApply}> Apply Now </button>
       </div>
     </div>
   );
@@ -376,90 +385,124 @@ export default function JobsPage() {
   //   }
   // };
 
+  // const fetchJobs = async (p = 1) => {
+  //   setLoading(true);
+  //   setError(null);
+
+  //   try {
+  //     console.log(API_ENDPOINTS.jobs)
+  //     const response = await fetch(
+  //       `${API_ENDPOINTS.jobs}/all/?page=${p}`,
+  //       {
+  //         headers: {
+  //           Accept: "application/json",
+  //         },
+  //       }
+  //     );
+
+
+  //     if (!response.ok) {
+  //       throw new Error("Failed to fetch jobs.");
+  //     }
+
+  //     const data = await response.json();
+  //     console.log(response);
+  //     console.log(data);
+
+  //     setJobs(data.jobs ?? []);
+
+  //     setAccess(data.access ?? null);
+
+  //     // setMeta({
+  //     //   current_page: p,
+  //     //   total: data.jobs?.length ?? 0,
+  //     //   last_page: 1, // until backend returns pagination metadata
+  //     // });
+
+  //     setMeta(data.pagination ?? null);
+
+
+  //   } catch (err) {
+
+  //     console.error(err);
+
+  //     setError("Could not load jobs. Please try again.");
+
+  //   } finally {
+
+  //     setLoading(false);
+
+  //   }
+  // };
+
   const fetchJobs = async (p = 1) => {
     setLoading(true);
     setError(null);
 
     try {
+      const response = await fetch(`${API_ENDPOINTS.jobs}/all?page=${p}`, {
+        headers: { Accept: "application/json" },
+      });
 
-      const response = await fetch(
-        `${API_ENDPOINTS.jobs}?page=${p}`,
-        {
-          headers: {
-            Accept: "application/json",
-          },
-        }
-      );
-
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch jobs.");
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const data = await response.json();
-      console.log(response);
-      console.log(data);
 
-      setJobs(data.jobs ?? []);
+      setJobs(data.results ?? []);
 
-      setAccess(data.access ?? null);
-
-      // setMeta({
-      //   current_page: p,
-      //   total: data.jobs?.length ?? 0,
-      //   last_page: 1, // until backend returns pagination metadata
-      // });
-
-      setMeta(data.pagination ?? null);
-
-
+      // Map backend pagination names to what the UI expects
+      const pg = data.pagination;
+      setMeta(
+        pg
+          ? { current_page: pg.page, total: pg.totalResults, last_page: pg.totalPages }
+          : null
+      );
     } catch (err) {
-
       console.error(err);
-
       setError("Could not load jobs. Please try again.");
-
     } finally {
-
       setLoading(false);
-
     }
   };
 
-//   useEffect(() => { fetchJobs(page); }, [page]);
+  //   useEffect(() => { fetchJobs(page); }, [page]);
 
-// The prod error the code below was causing: To be investigated + fixed later
-/**
- Uncaught ReferenceError: jobId is not defined
-     at fs (index-Ba3RTiQc.js:33:2275)
-     at So (index-Ba3RTiQc.js:8:47532)
-     at hc (index-Ba3RTiQc.js:8:70025)
-     at Mc (index-Ba3RTiQc.js:8:80297)
-     at Mu (index-Ba3RTiQc.js:8:115669)
-     at ku (index-Ba3RTiQc.js:8:114750)
-     at Ou (index-Ba3RTiQc.js:8:114588)
-     at gu (index-Ba3RTiQc.js:8:111453)
-     at cd (index-Ba3RTiQc.js:8:122982)
-     at MessagePort.ee (index-Ba3RTiQc.js:1:10253)
- * 
- */
-//   // UseEffect for tracking jobs users view when they are not yet authenticated
-//   // THis is pretty much a future management requirement.
-//   useEffect(() => {
-//   if (!jobId) return;
+  useEffect(() => {
+    fetchJobs(page);
+  }, [page]);
 
-//   // Retrieve or generate a lightweight session ID for anonymous viewers
-//   let sessionId = localStorage.getItem("hr_session_id");
-//   if (!sessionId) {
-//     sessionId = `anon_${Math.random().toString(36).substring(2, 11)}_${Date.now()}`;
-//     localStorage.setItem("hr_session_id", sessionId);
-//   }
+  // The prod error the code below was causing: To be investigated + fixed later
+  /**
+   Uncaught ReferenceError: jobId is not defined
+       at fs (index-Ba3RTiQc.js:33:2275)
+       at So (index-Ba3RTiQc.js:8:47532)
+       at hc (index-Ba3RTiQc.js:8:70025)
+       at Mc (index-Ba3RTiQc.js:8:80297)
+       at Mu (index-Ba3RTiQc.js:8:115669)
+       at ku (index-Ba3RTiQc.js:8:114750)
+       at Ou (index-Ba3RTiQc.js:8:114588)
+       at gu (index-Ba3RTiQc.js:8:111453)
+       at cd (index-Ba3RTiQc.js:8:122982)
+       at MessagePort.ee (index-Ba3RTiQc.js:1:10253)
+   * 
+   */
+  //   // UseEffect for tracking jobs users view when they are not yet authenticated
+  //   // THis is pretty much a future management requirement.
+  //   useEffect(() => {
+  //   if (!jobId) return;
 
-//   // Fire and forget view tracking call
-//   trackJobView(jobId, sessionId).catch(() => {
-//     // Non-blocking catch to ensure viewing is unaffected by tracking errors
-//   });
-// }, [jobId]);
+  //   // Retrieve or generate a lightweight session ID for anonymous viewers
+  //   let sessionId = localStorage.getItem("hr_session_id");
+  //   if (!sessionId) {
+  //     sessionId = `anon_${Math.random().toString(36).substring(2, 11)}_${Date.now()}`;
+  //     localStorage.setItem("hr_session_id", sessionId);
+  //   }
+
+  //   // Fire and forget view tracking call
+  //   trackJobView(jobId, sessionId).catch(() => {
+  //     // Non-blocking catch to ensure viewing is unaffected by tracking errors
+  //   });
+  // }, [jobId]);
 
   const handlePageChange = (p) => {
     setPage(p);
@@ -507,6 +550,7 @@ export default function JobsPage() {
   return (
 
     <React.Fragment>
+      <Navbar />
       <div className="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 space-y-5">
         {/* ── Stats / header banner ─────────────────────────────────────────── */}
         <div
@@ -708,7 +752,7 @@ export default function JobsPage() {
             ) : (
               <>
                 <span className="font-bold text-gray-900">{filtered.length}</span>
-                {' '}{filtered.length === 1 ? 'position' : 'positions'}
+                {'+'}{filtered.length === 1 ? 'position' : 'positions'}
                 {hasActive && <span className="text-gray-400"> of {jobs.length} on this page</span>}
               </>
             )}
