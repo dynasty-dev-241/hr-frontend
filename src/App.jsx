@@ -33,6 +33,36 @@ import AdminDashboard2 from './pages/Admin/AdminDashboard2';
 import EmployerRoute from './pages/Employer/EmployerRoute';
 import EmployerVerificationPayment from './pages/Employer/EmployerVerification/EmployerVerificationPayment';
 // import Testing from './components/Testing';
+import PricingPage from './components/Pricing/PricingPage';
+
+import {
+  savePostLoginRedirect,
+  clearPostLoginRedirect,
+  getPostLoginRedirect,
+} from './lib/postLoginRedirect';
+
+
+function LoginRoute({ isAuthenticated, handleLogin }) {
+  const [params] = useSearchParams();
+  const redirectParam = params.get('redirect');
+
+  // Remember the destination (survives the Google OAuth round trip).
+  // No param means a normal login, so clear any stale value.
+  useEffect(() => {
+    if (redirectParam) savePostLoginRedirect(redirectParam);
+    else clearPostLoginRedirect();
+  }, [redirectParam]);
+
+  // Clear it once login has succeeded
+  useEffect(() => {
+    if (isAuthenticated) clearPostLoginRedirect();
+  }, [isAuthenticated]);
+
+  if (isAuthenticated) {
+    return <Navigate to={getPostLoginRedirect(redirectParam)} replace />;
+  }
+  return <LoginPage handleLogin={handleLogin} />;
+}
 
 
 export default function App() {
@@ -81,7 +111,11 @@ export default function App() {
       setIsAuthenticated(true);
 
       // Clear address bar completely for security
-      window.history.replaceState({}, document.title, "/dashboard");
+      // was window.history.replaceState({}, document.title, "/dashboard");
+
+      const target = getPostLoginRedirect(null);
+      clearPostLoginRedirect();
+      window.history.replaceState({}, document.title, target);
     }
 
     setLoading(false);
@@ -115,7 +149,7 @@ export default function App() {
         <Routes>
           {/* PUBLIC ROUTES */}
           <Route path="/" element={<PublicRoute isAuthenticated={isAuthenticated}> <LandingPage /> </PublicRoute>} />
-          <Route
+          {/* <Route
             path="/login"
             element={
               !isAuthenticated ? (
@@ -124,6 +158,10 @@ export default function App() {
                 <Navigate to="/dashboard" replace />
               )
             }
+          /> */}
+          <Route
+            path="/login"
+            element={<LoginRoute isAuthenticated={isAuthenticated} handleLogin={handleSuccessLogin} />}
           />
           {/* <Route path="test" element={<Testing />} /> */}
 
@@ -134,6 +172,7 @@ export default function App() {
           <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
           <Route path="/demo-login" element={<DemoLogin />} />
           <Route path="/templates" element={<PublicTemplateGallery />} />
+          <Route path="/pricing" element={<PricingPage />}/>
           {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
           {/* <Route
               path="/test-admin"
