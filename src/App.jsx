@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 // import { AUTH_CHANGED } from './lib/authEvents';
 import { AuthProvider } from './context/AuthContext';
 import AuthedTemplateGallery from './pages/AuthedTemplateGallery';
