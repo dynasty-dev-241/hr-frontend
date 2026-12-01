@@ -4,39 +4,9 @@ import { Check, X, Sparkles, Tag, ShieldCheck, Zap, ChevronDown } from 'lucide-r
 
 import Navbar from '../Navbar';
 import Footer from '../Footer';
-import { handleGoogleLogin } from '../../utils/AuthenticationUtilities';
+import { PLANS, PROMO, HIGHLIGHT_SLUG, naira, savingPercent } from '../../data/plans';
 
-/* ------------------------------------------------------------------ */
-/* 1. DATA: mirrors your backend seed. Prices are in kobo.             */
-/* ------------------------------------------------------------------ */
-const PLANS = [
-    {
-        slug: 'free', name: 'Free', tagline: 'Free CV creation and limited job notifications.',
-        month: 0, year: 0,
-        features: ['Free CV creation', '14 job notifications a week', 'Partial job information'],
-    },
-    {
-        slug: 'basic', name: 'Basic', tagline: 'Full job information and access to apply for jobs.',
-        month: 350000, year: 3696000,
-        features: ['Everything in Free', 'Full job information', 'Verified job access', 'Apply to all jobs', 'Job requests', 'Advanced filters'],
-    },
-    {
-        slug: 'intermediate', name: 'Intermediate', tagline: 'Full job access with an increased notification allowance.',
-        month: 650000, year: 6864000,
-        features: ['Everything in Basic', 'Increased job notifications'],
-    },
-    {
-        slug: 'advance', name: 'Advance', tagline: 'Premium access with user-controlled bulk applications.',
-        month: 999999, year: 10559989,
-        features: ['Everything in Intermediate', 'Bulk applications you control'],
-    },
-];
-
-// Which card gets the "Most popular" ribbon. Change or set to null.
-const HIGHLIGHT_SLUG = 'intermediate';
-
-// Promo shown in the banner. Flip `active` off when the campaign ends.
-const PROMO = { active: true, title: 'Black Friday', percentOff: 20, code: 'BF20' };
+/* Plans, prices and the promo live in ../data/plans.js, shared with the landing page. */
 
 // Rows of the comparison table: [label, free, basic, intermediate, advance]
 const COMPARE = [
@@ -60,13 +30,8 @@ const FAQS = [
 /* ------------------------------------------------------------------ */
 /* 2. HELPERS                                                          */
 /* ------------------------------------------------------------------ */
-const naira = (kobo) =>
-    '₦' + (kobo / 100).toLocaleString('en-NG', { minimumFractionDigits: kobo % 100 ? 2 : 0, maximumFractionDigits: 2 });
-
-const savingPercent = (p) => (p.month ? Math.round((1 - p.year / (p.month * 12)) * 100) : 0);
-
 const Cell = ({ value }) =>
-    value === true ? <Check size={16} className="mx-auto text-emerald-600" />
+    value === true ? <Check size={16} className="mx-auto text-[#00A86B]" />
         : value === false ? <X size={16} className="mx-auto text-zinc-300" />
             : <span className="text-xs font-medium text-zinc-600">{value}</span>;
 
@@ -85,20 +50,20 @@ export default function PricingPage() {
     const choose = (plan) => {
         const q = new URLSearchParams({ plan: plan.slug, interval });
         if (promoCode && plan.month > 0) q.set('promo', promoCode);
-        navigate(plan.slug === 'free' ? '/login' : `/login?${q.toString()}`);
+        navigate(plan.slug === 'free' ? '/signup' : `/signup?${q.toString()}`);
     };
 
     return (
         <React.Fragment>
             <Navbar />
-            <main className="font-sans text-black bg-zinc-50">
+            <main className="font-sans text-black bg-[#F8FAFC]">
 
                 {/* HERO */}
                 <section className="px-6 pt-16 pb-10 text-center max-w-3xl mx-auto">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest bg-[#00A86B]/10 text-[#064E3B] px-3 py-1 rounded-full">
                         <Sparkles size={12} /> Pricing
                     </span>
-                    <h1 className="mt-4 text-4xl md:text-5xl font-extrabold tracking-tight text-zinc-950">
+                    <h1 className="mt-4 text-4xl md:text-5xl font-extrabold tracking-tight text-[#0B0F19]">
                         Find the plan that gets you hired faster
                     </h1>
                     <p className="mt-4 text-gray-500 text-base md:text-lg">
@@ -107,13 +72,16 @@ export default function PricingPage() {
 
                     {/* PROMO BANNER */}
                     {PROMO.active && (
-                        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 bg-zinc-950 text-white rounded-xl px-5 py-3 text-sm">
+                        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 bg-[#0B0F19] text-white rounded-xl px-5 py-3 text-sm">
                             <span className="flex items-center gap-2 font-bold">
-                                <Tag size={16} className="text-emerald-400" />
+                                <Tag size={16} className="text-[#00A86B]" />
                                 {PROMO.title}: up to {PROMO.percentOff}% off all plans
                             </span>
+                            {PROMO.urgency && (
+                                <span className="text-xs font-semibold text-amber-300">{PROMO.urgency}</span>
+                            )}
                             {promoCode && (
-                                <span className="font-mono text-xs bg-emerald-600 px-2.5 py-1 rounded-md">
+                                <span className="font-mono text-xs bg-[#00A86B] px-2.5 py-1 rounded-md">
                                     Code {promoCode} applied
                                 </span>
                             )}
@@ -126,12 +94,12 @@ export default function PricingPage() {
                             <button
                                 key={key}
                                 onClick={() => setInterval(key)}
-                                className={`px-5 py-2 rounded-full text-sm font-semibold transition-colors ${interval === key ? 'bg-emerald-600 text-white' : 'text-zinc-500 hover:text-black'
+                                className={`px-5 py-2 rounded-full text-sm font-semibold transition-colors ${interval === key ? 'bg-[#00A86B] text-white' : 'text-zinc-500 hover:text-black'
                                     }`}
                             >
                                 {label}
                                 {key === 'year' && (
-                                    <span className={`ml-2 text-[10px] font-bold ${interval === 'year' ? 'text-emerald-100' : 'text-emerald-600'}`}>
+                                    <span className={`ml-2 text-[10px] font-bold ${interval === 'year' ? 'text-white/80' : 'text-[#00A86B]'}`}>
                                         Save 12%
                                     </span>
                                 )}
@@ -148,24 +116,24 @@ export default function PricingPage() {
                         return (
                             <div
                                 key={plan.slug}
-                                className={`relative bg-white rounded-2xl p-6 flex flex-col shadow-sm transition-all hover:shadow-md ${featured ? 'border-2 border-emerald-500 ring-4 ring-emerald-500/10 lg:-translate-y-2' : 'border border-gray-200'
+                                className={`relative bg-white rounded-2xl p-6 flex flex-col shadow-sm transition-all hover:shadow-md ${featured ? 'border-2 border-[#00A86B] ring-4 ring-[#00A86B]/10 lg:-translate-y-2' : 'border border-gray-200'
                                     }`}
                             >
                                 {featured && (
-                                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
+                                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#00A86B] text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
                                         Most popular
                                     </span>
                                 )}
 
-                                <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-600">{plan.name}</h3>
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-[#00A86B]">{plan.name}</h3>
                                 <p className="mt-2 text-xs text-gray-500 min-h-[32px]">{plan.tagline}</p>
 
                                 <div className="mt-5">
                                     {plan.month === 0 ? (
-                                        <span className="text-4xl font-extrabold text-zinc-950">Free</span>
+                                        <span className="text-4xl font-extrabold text-[#0B0F19]">Free</span>
                                     ) : (
                                         <>
-                                            <span className="text-4xl font-extrabold text-zinc-950 tracking-tight">{naira(price)}</span>
+                                            <span className="text-4xl font-extrabold text-[#0B0F19] tracking-tight">{naira(price)}</span>
                                             <span className="text-sm text-gray-400"> / {interval}</span>
                                             <p className="mt-1 text-[11px] text-gray-400 min-h-[16px]">
                                                 {interval === 'year' ? `${savingPercent(plan)}% cheaper than paying monthly` : 'Billed monthly'}
@@ -177,8 +145,8 @@ export default function PricingPage() {
                                 <button
                                     onClick={() => choose(plan)}
                                     className={`mt-6 w-full py-2.5 rounded-lg text-sm font-semibold transition-colors ${featured || plan.slug === 'advance'
-                                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                            : 'bg-zinc-950 text-white hover:bg-zinc-800'
+                                            ? 'bg-[#00A86B] text-white hover:opacity-90'
+                                            : 'bg-[#0B0F19] text-white hover:bg-zinc-800'
                                         }`}
                                 >
                                     {plan.month === 0 ? 'Get started free' : 'Choose ' + plan.name}
@@ -187,7 +155,7 @@ export default function PricingPage() {
                                 <ul className="mt-6 pt-6 border-t border-gray-100 space-y-3 text-sm text-zinc-700">
                                     {plan.features.map((f) => (
                                         <li key={f} className="flex items-start gap-2.5">
-                                            <Check size={16} className="mt-0.5 shrink-0 text-emerald-600" />
+                                            <Check size={16} className="mt-0.5 shrink-0 text-[#00A86B]" />
                                             <span>{f}</span>
                                         </li>
                                     ))}
@@ -205,9 +173,9 @@ export default function PricingPage() {
                         [Sparkles, 'Stay in the loop', 'Job alerts that match your profile.'],
                     ].map(([Icon, title, text]) => (
                         <div key={title} className="flex items-start gap-3 bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-                            <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg"><Icon size={18} /></div>
+                            <div className="p-2.5 bg-[#00A86B]/10 text-[#00A86B] rounded-lg"><Icon size={18} /></div>
                             <div>
-                                <h4 className="font-bold text-sm text-zinc-950">{title}</h4>
+                                <h4 className="font-bold text-sm text-[#0B0F19]">{title}</h4>
                                 <p className="text-xs text-gray-500 mt-0.5">{text}</p>
                             </div>
                         </div>
@@ -216,14 +184,14 @@ export default function PricingPage() {
 
                 {/* COMPARISON TABLE */}
                 <section className="px-6 pb-16 max-w-5xl mx-auto">
-                    <h2 className="text-2xl font-bold text-zinc-950 text-center mb-6">Compare plans</h2>
+                    <h2 className="text-2xl font-bold text-[#0B0F19] text-center mb-6">Compare plans</h2>
                     <div className="overflow-x-auto bg-white border border-gray-200 rounded-2xl shadow-sm">
                         <table className="w-full text-sm min-w-[560px]">
                             <thead>
-                                <tr className="border-b border-gray-100 bg-zinc-50">
+                                <tr className="border-b border-gray-100 bg-[#F8FAFC]">
                                     <th className="text-left p-4 font-semibold text-zinc-500">Feature</th>
                                     {PLANS.map((p) => (
-                                        <th key={p.slug} className={`p-4 font-bold ${p.slug === HIGHLIGHT_SLUG ? 'text-emerald-600' : 'text-zinc-950'}`}>
+                                        <th key={p.slug} className={`p-4 font-bold ${p.slug === HIGHLIGHT_SLUG ? 'text-[#00A86B]' : 'text-[#0B0F19]'}`}>
                                             {p.name}
                                         </th>
                                     ))}
@@ -245,13 +213,13 @@ export default function PricingPage() {
 
                 {/* FAQ */}
                 <section className="px-6 pb-16 max-w-3xl mx-auto">
-                    <h2 className="text-2xl font-bold text-zinc-950 text-center mb-6">Frequently asked questions</h2>
+                    <h2 className="text-2xl font-bold text-[#0B0F19] text-center mb-6">Frequently asked questions</h2>
                     <div className="space-y-3">
                         {FAQS.map(([q, a], i) => (
                             <div key={q} className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
                                 <button
                                     onClick={() => setOpenFaq(openFaq === i ? -1 : i)}
-                                    className="w-full flex items-center justify-between gap-4 p-5 text-left font-semibold text-sm text-zinc-950"
+                                    className="w-full flex items-center justify-between gap-4 p-5 text-left font-semibold text-sm text-[#0B0F19]"
                                 >
                                     {q}
                                     <ChevronDown size={18} className={`shrink-0 text-gray-400 transition-transform ${openFaq === i ? 'rotate-180' : ''}`} />
@@ -264,12 +232,12 @@ export default function PricingPage() {
 
                 {/* FINAL CTA */}
                 <section className="px-6 pb-20">
-                    <div className="max-w-5xl mx-auto bg-zinc-950 rounded-3xl px-8 py-12 text-center">
+                    <div className="max-w-5xl mx-auto bg-[#0B0F19] rounded-3xl px-8 py-12 text-center">
                         <h2 className="text-2xl md:text-3xl font-extrabold text-white">Ready to land your next role?</h2>
                         <p className="mt-2 text-zinc-400 text-sm">Create your free account in minutes. Upgrade whenever you like.</p>
                         <button
-                            onClick={handleGoogleLogin}
-                            className="mt-6 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm px-8 py-3 rounded-lg transition-colors"
+                            onClick={() => navigate('/signup')}
+                            className="mt-6 bg-[#00A86B] hover:opacity-90 text-white font-semibold text-sm px-8 py-3 rounded-lg transition-colors"
                         >
                             Create free account
                         </button>

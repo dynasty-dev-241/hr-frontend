@@ -25,7 +25,7 @@ export default function CTA() {
 
       <p className="mt-4 text-sm text-white/60">
         It takes less than 30 seconds to get started
-        {PROMO.active && ` · ${PROMO.title}: up to ${PROMO.percentOff}% off plans`}
+        {PROMO.active && ` · ${PROMO.title}: up to ${PROMO.percentOff}% off plans${PROMO.urgency ? `. ${PROMO.urgency}` : ""}`}
       </p>
     </section>
   );

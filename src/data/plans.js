@@ -27,8 +27,43 @@ export const PLANS = [
 
 export const HIGHLIGHT_SLUG = "intermediate"; // "Most popular" ribbon; set to null to hide
 
-// Flip `active` to false when the campaign ends and every banner disappears.
-export const PROMO = { active: true, title: "Black Friday", percentOff: 20, code: "BF20" };
+// ---- Promo -----------------------------------------------------------------
+// Keep these values identical to the `promo` object in the POST /broadcast/plans-promo request,
+// so the email and the site always say the same thing.
+// A date-only `endsAt` means the END of that day in Lagos (UTC+1), same as the email template.
+const PROMO_CONFIG = {
+  title: "Cyber Monday Week",
+  percentOff: 25,
+  code: "CB20",
+  endsAt: "2026-12-02",
+};
+
+const promoEndDate = () => {
+  const s = PROMO_CONFIG.endsAt;
+  if (!s) return null;
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T23:59:59+01:00`) : new Date(s);
+  return isNaN(d) ? null : d;
+};
+
+const lagosDay = (d) => d.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+
+export const PROMO = {
+  ...PROMO_CONFIG,
+  // Banners switch themselves off the moment the deadline passes. No redeploy needed.
+  get active() {
+    const end = promoEndDate();
+    return !end || end > new Date();
+  },
+  // "Ends tonight", "Ends tomorrow", "Ends Wednesday, 2 December" (empty when there is no deadline)
+  get urgency() {
+    const end = promoEndDate();
+    if (!end || end <= new Date()) return "";
+    const diff = Math.round((Date.parse(lagosDay(end)) - Date.parse(lagosDay(new Date()))) / 86400000);
+    if (diff <= 0) return "Ends tonight";
+    if (diff === 1) return "Ends tomorrow";
+    return "Ends " + end.toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long" });
+  },
+};
 
 export const naira = (kobo) =>
   "₦" + (kobo / 100).toLocaleString("en-NG", { minimumFractionDigits: kobo % 100 ? 2 : 0, maximumFractionDigits: 2 });

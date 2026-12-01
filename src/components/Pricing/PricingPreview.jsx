@@ -26,7 +26,7 @@ export default function PricingPreview() {
           {PROMO.active && (
             <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#064E3B] px-4 py-2 text-sm font-medium text-white">
               <Tag size={14} className="text-[#00A86B]" />
-              {PROMO.title}: up to {PROMO.percentOff}% off all plans
+              {PROMO.title}: up to {PROMO.percentOff}% off all plans{PROMO.urgency && <span className="font-bold text-amber-300"> · {PROMO.urgency}</span>}
             </div>
           )}
 
