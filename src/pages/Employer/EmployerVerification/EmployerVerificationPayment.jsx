@@ -77,14 +77,29 @@ export default function EmployerVerificationPayment() {
     if (ref && !status.loading && !status.feePaid) poll(ref);
   }, [status.loading]); // eslint-disable-line
 
+  // const startPayment = async () => {
+  // setError('');
+  // try {
+  //   setPhase('starting');
+  //   const res = await fetch(`${BASE_URL}/payments/employer-verification`, {
+  //     method: 'POST',
+  //     headers: authHeaders(),
+  //   });
   const startPayment = async () => {
     setError('');
+    const cleanPhone = phone.replace(/\s/g, '');
+    if (!MOCK && !PHONE_RE.test(cleanPhone)) {
+      setError('Enter a valid Nigerian phone number, e.g. 08012345678.');
+      return;
+    }
     try {
       setPhase('starting');
       const res = await fetch(`${BASE_URL}/payments/employer-verification`, {
         method: 'POST',
-        headers: authHeaders(),
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: cleanPhone }),
       });
+
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) throw new Error('Your session has expired. Please sign in again.');
       if (!res.ok) throw new Error(data?.message || 'Could not start the payment.');
