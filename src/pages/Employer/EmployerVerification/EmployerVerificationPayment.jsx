@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Checkout } from 'payvessel-checkout'; // npm i payvessel-checkout
 import { ArrowLeft, CheckCircle2, Loader2, Lock, AlertCircle, ShieldCheck } from 'lucide-react';
 import useEmployerVerification from '../../../hooks/UseEmployerVerification';
@@ -39,14 +39,15 @@ export default function EmployerVerificationPayment() {
     else if (status.feePaid) navigate('/dashboard/become-employer/verify', { replace: true });
   }, [status, navigate]);
 
+  const [params] = useSearchParams();
+
   // After payment: short success screen, then on to the documents form.
   useEffect(() => {
     if (phase !== 'paid') return;
-    const t = setTimeout(() => navigate('dashboard/become-employer/verify', { replace: true }), 1500);
+    const t = setTimeout(() => navigate('/dashboard/become-employer/verify', { replace: true }), 1500);
     return () => clearTimeout(t);
   }, [phase, navigate]);
 
-  // The backend asks Payvessel what really happened. We just keep asking the backend.
   const poll = useCallback((reference) => {
     stopPolling();
     lastReference.current = reference;
@@ -60,34 +61,26 @@ export default function EmployerVerificationPayment() {
         return;
       }
       try {
-        const res = await fetch(`${BASE_URL}/payments/${reference}/verify`, { method: 'POST', headers: authHeaders() });
+        const res = await fetch(`${BASE_URL}/payments/${reference}/status`, { headers: authHeaders() });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) return; // transient problem, try again on the next tick
+        if (!res.ok) return;
         const s = data.payment?.status;
-        if (s === 'paid') {
-          stopPolling();
-          setPhase('paid');
-        } else if (s === 'failed' || s === 'expired') {
-          stopPolling();
-          setPhase('failed');
-        }
-      } catch {
-        /* network blip: keep polling */
-      }
+        if (s === 'paid') { stopPolling(); setPhase('paid'); }
+        else if (s === 'failed' || s === 'expired') { stopPolling(); setPhase('failed'); }
+      } catch { /* keep polling */ }
     }, POLL_EVERY_MS);
   }, []);
 
+  // Coming back from Payvessel: the redirect_url carries ?reference=...
+  useEffect(() => {
+    const ref = params.get('reference');
+    if (ref && !status.loading && !status.feePaid) poll(ref);
+  }, [status.loading]); // eslint-disable-line
+
   const startPayment = async () => {
     setError('');
-    if (!MOCK && !PHONE_RE.test(phone.replace(/\s/g, ''))) {
-      setError('Enter a valid Nigerian phone number, e.g. 08012345678.');
-      return;
-    }
-
     try {
       setPhase('starting');
-
-      // 1) Ask OUR backend for a payment. Calling it twice returns the same one.
       const res = await fetch(`${BASE_URL}/payments/employer-verification`, {
         method: 'POST',
         headers: authHeaders(),
@@ -97,36 +90,104 @@ export default function EmployerVerificationPayment() {
       if (!res.ok) throw new Error(data?.message || 'Could not start the payment.');
 
       if (data.alreadyPaid) return setPhase('paid');
+      if (MOCK) return poll(data.payment.reference);
+      if (!data.checkoutUrl) throw new Error('Payment link was not returned. Please try again.');
 
-      const { payment, customer } = data;
-
-      if (MOCK) return poll(payment.reference); // dev: backend mock confirms by itself
-
-      // 2) Open Payvessel's checkout on top of our page, using OUR reference.
-      const checkout = Checkout({ api_key: PUBLIC_KEY });
-      await checkout.initializeCheckout({
-        customer_name: customer.name,
-        customer_email: customer.email,
-        customer_phone_number: phone.replace(/\s/g, ''),
-        amount: String(payment.amount),
-        currency: payment.currency,
-        reference: payment.reference,
-        channels: ['BANK_TRANSFER', 'CARD'],
-        metadata: { purpose: 'employer_verification', reference: payment.reference },
-        // None of these callbacks is proof of payment. They only tell us to start asking the backend.
-        onSuccessfulOrder: () => poll(payment.reference),
-        onClose: () => poll(payment.reference),
-        onError: (e) => {
-          console.error('checkout error', e);
-          setError('The payment window reported a problem. If you were charged, we will detect it automatically.');
-          poll(payment.reference);
-        },
-      });
+      window.location.href = data.checkoutUrl; // leaves the app; the redirect_url brings the user back
     } catch (err) {
       setPhase('idle');
       setError(err.message || 'Something went wrong. Please try again.');
     }
   };
+
+  // // After payment: short success screen, then on to the documents form.
+  // useEffect(() => {
+  //   if (phase !== 'paid') return;
+  //   const t = setTimeout(() => navigate('dashboard/become-employer/verify', { replace: true }), 1500);
+  //   return () => clearTimeout(t);
+  // }, [phase, navigate]);
+
+  // // The backend asks Payvessel what really happened. We just keep asking the backend.
+  // const poll = useCallback((reference) => {
+  //   stopPolling();
+  //   lastReference.current = reference;
+  //   setPhase('awaiting');
+  //   const startedAt = Date.now();
+
+  //   timer.current = setInterval(async () => {
+  //     if (Date.now() - startedAt > POLL_FOR_MS) {
+  //       stopPolling();
+  //       setPhase('timeout');
+  //       return;
+  //     }
+  //     try {
+  //       const res = await fetch(`${BASE_URL}/payments/${reference}/verify`, { method: 'POST', headers: authHeaders() });
+  //       const data = await res.json().catch(() => ({}));
+  //       if (!res.ok) return; // transient problem, try again on the next tick
+  //       const s = data.payment?.status;
+  //       if (s === 'paid') {
+  //         stopPolling();
+  //         setPhase('paid');
+  //       } else if (s === 'failed' || s === 'expired') {
+  //         stopPolling();
+  //         setPhase('failed');
+  //       }
+  //     } catch {
+  //       /* network blip: keep polling */
+  //     }
+  //   }, POLL_EVERY_MS);
+  // }, []);
+
+  // const startPayment = async () => {
+  //   setError('');
+  //   if (!MOCK && !PHONE_RE.test(phone.replace(/\s/g, ''))) {
+  //     setError('Enter a valid Nigerian phone number, e.g. 08012345678.');
+  //     return;
+  //   }
+
+  //   try {
+  //     setPhase('starting');
+
+  //     // 1) Ask OUR backend for a payment. Calling it twice returns the same one.
+  //     const res = await fetch(`${BASE_URL}/payments/employer-verification`, {
+  //       method: 'POST',
+  //       headers: authHeaders(),
+  //     });
+  //     const data = await res.json().catch(() => ({}));
+  //     if (res.status === 401) throw new Error('Your session has expired. Please sign in again.');
+  //     if (!res.ok) throw new Error(data?.message || 'Could not start the payment.');
+
+  //     if (data.alreadyPaid) return setPhase('paid');
+
+  //     const { payment, customer } = data;
+
+  //     if (MOCK) return poll(payment.reference); // dev: backend mock confirms by itself
+
+  //     // 2) Open Payvessel's checkout on top of our page, using OUR reference.
+  //     const checkout = Checkout({ api_key: PUBLIC_KEY });
+  //     await checkout.initializeCheckout({
+  //       customer_name: customer.name,
+  //       customer_email: customer.email,
+  //       customer_phone_number: phone.replace(/\s/g, ''),
+  //       amount: String(payment.amount),
+  //       currency: payment.currency,
+  //       reference: payment.reference,
+  //       channels: ['BANK_TRANSFER', 'CARD'],
+  //       metadata: { purpose: 'employer_verification', reference: payment.reference },
+  //       // None of these callbacks is proof of payment. They only tell us to start asking the backend.
+  //       onSuccessfulOrder: () => poll(payment.reference),
+  //       onClose: () => poll(payment.reference),
+  //       onError: (e) => {
+  //         console.error('checkout error', e);
+  //         setError('The payment window reported a problem. If you were charged, we will detect it automatically.');
+  //         poll(payment.reference);
+  //       },
+  //     });
+  //   } catch (err) {
+  //     setPhase('idle');
+  //     setError(err.message || 'Something went wrong. Please try again.');
+  //   }
+  // };
 
   /* ---------------- render ---------------- */
 

@@ -192,10 +192,122 @@ const UNLOCK_SECONDARY = [
 //     const handleStart = () => navigate('/dashboard/become-employer/verify');
 
 
+// export default function BecomeAnEmployer() {
+//     const [userLoading, setUserLoading] = useState(true);
+//     const [currentUser, setCurrentUser] = useState(null);
+//     const [error, setError] = useState('');
+//     const navigate = useNavigate();
+//     const [redirecting, setRedirecting] = useState(false);
+//     const [redirectCountdown, setRedirectCountdown] = useState(10);
+//     const intervalRef = useRef(null);
+//     const verification = useEmployerVerification();
+
+//     const BASE_URL = import.meta.env.VITE_BASE_URL;
+
+//     useEffect(() => {
+//         const fetchAuthenticatedUser = async () => {
+//             try {
+//                 setUserLoading(true);
+//                 setError('');
+
+//                 const response = await fetch(`${BASE_URL}/auth/me`, {
+//                     method: 'GET',
+//                     credentials: 'include',
+//                 });
+//                 const data = await response.json();
+
+//                 if (!response.ok) {
+//                     throw new Error(data?.message || 'Unable to fetch your account information.');
+//                 }
+
+//                 if (data.user.roles?.includes('employer')) {
+//                     setRedirecting(true);
+//                     let countdown = 10;
+//                     setRedirectCountdown(countdown);
+
+//                     intervalRef.current = setInterval(() => {
+//                         countdown -= 1;
+//                         setRedirectCountdown(countdown);
+//                         if (countdown <= 0) {
+//                             clearInterval(intervalRef.current);
+//                             navigate('/employer', { replace: true });
+//                         }
+//                     }, 1000);
+//                     return;
+//                 }
+
+//                 setCurrentUser(data.user);
+//             } catch (err) {
+//                 console.error('Error fetching authenticated user:', err);
+//                 setError(err.message || 'Unable to load your account information.');
+//             } finally {
+//                 setUserLoading(false);
+//             }
+//         };
+
+//         fetchAuthenticatedUser();
+//         return () => clearInterval(intervalRef.current); // the old cleanup never ran
+//     }, []);
+
+//     // Documents already submitted and waiting? Go straight to the status page.
+//     useEffect(() => {
+//         if (verification.verification?.status === 'pending') {
+//             navigate('dashboard/become-employer/status', { replace: true });
+//         }
+//     }, [verification.verification, navigate]);
+
+//     const displayName = currentUser?.fullName || 'Your Account';
+//     const initial = displayName.charAt(0).toUpperCase();
+
+//     const handleStart = () => navigate('/dashboard/become-employer/pay');
+
+//     const handleConfirm = async () => {
+//         try {
+//             setLoading(true);
+//             setError('');
+
+//             const response = await fetch(
+//                 `${BASE_URL}/users/me/upgrade-to-employer`,
+//                 {
+//                     method: 'PATCH',
+//                     credentials: 'include',
+//                     headers: {
+//                         'Content-Type': 'application/json',
+//                     },
+//                     body: JSON.stringify({
+//                         role: 'employer',
+//                     }),
+//                 }
+//             );
+
+//             const data = await response.json();
+
+//             console.log('Upgrade response:', data);
+
+//             if (!response.ok) {
+//                 throw new Error(
+//                     data?.message || 'Failed to upgrade your account.'
+//                 );
+//             }
+
+//             await onConfirm?.(data);
+
+//         } catch (error) {
+//             console.error('Employer upgrade error:', error);
+
+//             setError(
+//                 error.message || 'Something went wrong while upgrading your account.'
+//             );
+//         } finally {
+//             setLoading(false);
+//         }
+//     };
+
 export default function BecomeAnEmployer() {
     const [userLoading, setUserLoading] = useState(true);
     const [currentUser, setCurrentUser] = useState(null);
     const [error, setError] = useState('');
+    const [starting, setStarting] = useState(false); // NEW: true while we call the backend
     const navigate = useNavigate();
     const [redirecting, setRedirecting] = useState(false);
     const [redirectCountdown, setRedirectCountdown] = useState(10);
@@ -246,62 +358,62 @@ export default function BecomeAnEmployer() {
         };
 
         fetchAuthenticatedUser();
-        return () => clearInterval(intervalRef.current); // the old cleanup never ran
+        return () => clearInterval(intervalRef.current);
     }, []);
 
     // Documents already submitted and waiting? Go straight to the status page.
     useEffect(() => {
         if (verification.verification?.status === 'pending') {
-            navigate('dashboard/become-employer/status', { replace: true });
+            navigate('/dashboard/become-employer/status', { replace: true }); // leading slash fixed
         }
     }, [verification.verification, navigate]);
 
     const displayName = currentUser?.fullName || 'Your Account';
     const initial = displayName.charAt(0).toUpperCase();
 
+    // Ask OUR backend to start (or reuse) the payment, then send the user to Payvessel.
+    // const handleStart = async () => {
+    //     if (starting) return; // ignore double clicks
+    //     try {
+    //         setStarting(true);
+    //         setError('');
+
+    //         const response = await fetch(`${BASE_URL}/payments/employer-verification`, {
+    //             method: 'POST',
+    //             credentials: 'include',
+    //             headers: { 'Content-Type': 'application/json' },
+    //         });
+    //         const data = await response.json();
+
+    //         if (!response.ok) {
+    //             throw new Error(data?.message || 'Could not start your payment. Please try again.');
+    //         }
+
+    //         // Already paid earlier: skip payment, go straight to uploading documents.
+    //         if (data.alreadyPaid) {
+    //             navigate('/dashboard/become-employer/verify');
+    //             return;
+    //         }
+
+    //         if (!data.checkoutUrl) {
+    //             throw new Error('Payment link was not returned. Please try again.');
+    //         }
+
+    //         // Remember the reference so the return page can poll /:reference/status.
+    //         sessionStorage.setItem('employerPaymentRef', data.payment.reference);
+    //         window.location.href = data.checkoutUrl;
+    //     } catch (err) {
+    //         console.error('Payment start error:', err);
+    //         setError(err.message || 'Something went wrong. Please try again.');
+    //         setStarting(false); // only reset on failure; on success the page is leaving
+    //     }
+    // };
+
     const handleStart = () => navigate('/dashboard/become-employer/pay');
 
-    const handleConfirm = async () => {
-        try {
-            setLoading(true);
-            setError('');
 
-            const response = await fetch(
-                `${BASE_URL}/users/me/upgrade-to-employer`,
-                {
-                    method: 'PATCH',
-                    credentials: 'include',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        role: 'employer',
-                    }),
-                }
-            );
-
-            const data = await response.json();
-
-            console.log('Upgrade response:', data);
-
-            if (!response.ok) {
-                throw new Error(
-                    data?.message || 'Failed to upgrade your account.'
-                );
-            }
-
-            await onConfirm?.(data);
-
-        } catch (error) {
-            console.error('Employer upgrade error:', error);
-
-            setError(
-                error.message || 'Something went wrong while upgrading your account.'
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
+    const startDisabled = userLoading || starting || verification.attemptsLeft === 0;
+    const startLabel = starting ? 'Starting payment…' : 'Start verification';
 
     const dsp = {
         fontFamily: "'Plus Jakarta Sans', sans-serif"
