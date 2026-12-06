@@ -8,6 +8,7 @@ import { getPlatformJobs, applyToJob, getRecommendedJobs, applyToJobsBatch, } fr
 import { saveJob, unsaveJob } from '../api/wishlist';
 import { getCVs } from '../api/cvs';
 import AuthenticatedFooter from '../components/AuthenticatedFooter';
+import { getMySubscription } from '../api/subscritpions';
 
 // ─── Category config — mirrors JobsPage.jsx ──────────────────────────────────
 const CAT = {
@@ -372,7 +373,17 @@ function JobRecommendationsModal({
 
 // ─── Job card ─────────────────────────────────────────────────────────────────
 
-function PlatformJobCard({ job, view, onApply, onToggleSave, applyingId }) {
+// function PlatformJobCard({ job, view, onApply, onToggleSave, applyingId }) {
+function PlatformJobCard({
+  job,
+  view,
+  onApply,
+  onToggleSave,
+  applyingId,
+  canApply,
+  canViewFullJobInfo,
+  subscriptionLoading,
+}) {
   const category = deriveCategory(job.title, job.tags);
   const cfg = CAT[category] ?? CAT.Other;
   const salary = formatSalary(job.minSalary, job.maxSalary);
@@ -429,7 +440,7 @@ function PlatformJobCard({ job, view, onApply, onToggleSave, applyingId }) {
         </h3>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 font-medium mb-3">
-          <span className="flex items-center gap-1 min-w-0">
+          {/* <span className="flex items-center gap-1 min-w-0">
             <Building2 size={12} className="shrink-0" />
             <span className="truncate">{job.company_name}</span>
           </span>
@@ -438,7 +449,23 @@ function PlatformJobCard({ job, view, onApply, onToggleSave, applyingId }) {
               <MapPin size={12} className="shrink-0" />
               {job.location}
             </span>
-          )}
+          )} */}
+          {/* For Subscribed Users */}
+          <span className="flex items-center gap-1 min-w-0">
+            <Building2 size={12} className="shrink-0" />
+            <span className="truncate">
+              {canViewFullJobInfo
+                ? job.company_name
+                : 'Verified employer'}
+            </span>
+          </span>
+
+          <span className="flex items-center gap-1 shrink-0">
+            <MapPin size={12} className="shrink-0" />
+            {canViewFullJobInfo
+              ? job.location
+              : 'Location available to subscribers'}
+          </span>
           {posted && (
             <span className="flex items-center gap-1 shrink-0">
               <Clock size={12} className="shrink-0" />
@@ -482,14 +509,31 @@ function PlatformJobCard({ job, view, onApply, onToggleSave, applyingId }) {
             {statusCfg.label}
           </span>
         ) : (
+          // <button
+          //   onClick={() => onApply(job)}
+          //   disabled={isApplying}
+          //   className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700
+          //              text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap disabled:opacity-60"
+          // >
+          //   {isApplying ? <Loader2 size={13} className="animate-spin" /> : null}
+          //   {isApplying ? 'Applying…' : '1-Click Apply'}
+          // </button>
+
           <button
             onClick={() => onApply(job)}
-            disabled={isApplying}
+            disabled={isApplying || subscriptionLoading}
             className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700
-                       text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap disabled:opacity-60"
+             text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap disabled:opacity-60"
           >
-            {isApplying ? <Loader2 size={13} className="animate-spin" /> : null}
-            {isApplying ? 'Applying…' : '1-Click Apply'}
+            {isApplying && <Loader2 size={13} className="animate-spin" />}
+
+            {isApplying
+              ? 'Applying…'
+              : subscriptionLoading
+                ? 'Checking access…'
+                : canApply
+                  ? '1-Click Apply'
+                  : 'Upgrade to Apply'}
           </button>
         )}
       </div>
@@ -519,6 +563,55 @@ export default function PlatformJobsPage() {
   const [cvPickerLoading, setCvPickerLoading] = useState(false);
 
   const isLoggedIn = !!localStorage.getItem('authToken');
+
+  // Adding subscription functionality:
+  const [entitlements, setEntitlements] = useState({});
+  const [subscriptionLoading, setSubscriptionLoading] = useState(true);
+
+  const canApply = entitlements.applyToAllJobs === true;
+  const canBulkApply = entitlements.bulkApplications === true;
+  const canViewFullJobInfo = entitlements.fullJobInformation === true;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadSubscription = async () => {
+      if (!isLoggedIn) {
+        setEntitlements({});
+        setSubscriptionLoading(false);
+        return;
+      }
+
+      try {
+        const response = await getMySubscription();
+
+        if (!cancelled) {
+          setEntitlements(
+            response.entitlements ??
+            response.plan?.entitlements ??
+            response.subscription?.planSnapshot?.entitlements ??
+            {}
+          );
+        }
+      } catch (err) {
+        console.error('Unable to load subscription:', err);
+
+        if (!cancelled) {
+          setEntitlements({});
+        }
+      } finally {
+        if (!cancelled) {
+          setSubscriptionLoading(false);
+        }
+      }
+    };
+
+    loadSubscription();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoggedIn]);
 
   // For Batch Application: Auto-Apply
   const [recommendations, setRecommendations] = useState([]);
@@ -633,6 +726,19 @@ export default function PlatformJobsPage() {
     }
   };
 
+  // const handleApplicationSuccess = async (job, cvId) => {
+  //   setJobs((prev) =>
+  //     prev.map((item) =>
+  //       item._id === job._id
+  //         ? { ...item, applicationStatus: 'applied' }
+  //         : item
+  //     )
+  //   );
+
+  //   await openRecommendations(job._id, cvId);
+  // };
+
+  // Updating bulk applications for only advance subscription
   const handleApplicationSuccess = async (job, cvId) => {
     setJobs((prev) =>
       prev.map((item) =>
@@ -642,7 +748,11 @@ export default function PlatformJobsPage() {
       )
     );
 
-    await openRecommendations(job._id, cvId);
+    if (canBulkApply) {
+      await openRecommendations(job._id, cvId);
+    } else {
+      showToast('Application submitted successfully!');
+    }
   };
 
   const runApply = async (job, cvId) => {
@@ -678,6 +788,20 @@ export default function PlatformJobsPage() {
       return;
     }
 
+    // For Subscription Functionality
+    if (subscriptionLoading) {
+      showToast('Checking your subscription. Please wait.', 'error');
+      return;
+    }
+
+    if (!canApply) {
+      showToast(
+        'Upgrade your subscription to apply for jobs.',
+        'error'
+      );
+      return;
+    }
+
     try {
       await runApply(job);
     } catch (err) {
@@ -702,6 +826,13 @@ export default function PlatformJobsPage() {
   };
 
   const handleCvSelected = async (cvId) => {
+
+    if (!canApply || subscriptionLoading) {
+      setCvPickerJob(null);
+      showToast('Your subscription does not allow job applications.', 'error');
+      return;
+    }
+
     const job = cvPickerJob;
     if (!job) return;
 
@@ -766,11 +897,28 @@ export default function PlatformJobsPage() {
   };
 
   const submitBatchApplications = async () => {
+    // if (
+    //   selectedRecommendationIds.length === 0 ||
+    //   selectedRecommendationIds.length > 10 ||
+    //   batchSubmitting
+    // ) {
+    //   return;
+    // }
+
+    // Updating batch applications with advance subscription plans
     if (
+      !canBulkApply ||
       selectedRecommendationIds.length === 0 ||
       selectedRecommendationIds.length > 10 ||
       batchSubmitting
     ) {
+      if (!canBulkApply) {
+        showToast(
+          'Bulk applications are available on the Advance plan.',
+          'error'
+        );
+      }
+
       return;
     }
 
@@ -1000,6 +1148,16 @@ export default function PlatformJobsPage() {
         ) : (
           <div className={view === 'grid' ? 'grid sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3'}>
             {filtered.map((job) => (
+              // <PlatformJobCard
+              //   key={job._id}
+              //   job={job}
+              //   view={view}
+              //   onApply={handleApply}
+              //   onToggleSave={handleToggleSave}
+              //   applyingId={applyingId}
+              // />
+
+              // Updating with subscription functionality
               <PlatformJobCard
                 key={job._id}
                 job={job}
@@ -1007,6 +1165,9 @@ export default function PlatformJobsPage() {
                 onApply={handleApply}
                 onToggleSave={handleToggleSave}
                 applyingId={applyingId}
+                canApply={canApply}
+                canViewFullJobInfo={canViewFullJobInfo}
+                subscriptionLoading={subscriptionLoading}
               />
             ))}
           </div>
