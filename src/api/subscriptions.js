@@ -22,6 +22,7 @@ async function request(path, options = {}) {
     );
     error.code = data.code;
     error.status = response.status;
+    error.data = data;   // new: the page reads pendingCheckout from here
     throw error;
   }
 

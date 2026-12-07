@@ -116,6 +116,64 @@ const Cell = ({ value, dark }) =>
     <span className="text-xs font-semibold text-zinc-700">{value}</span>
   );
 
+/* Shown when an unpaid checkout already exists and the user picked a different plan. */
+function ActiveCheckoutModal({ wantedPlan, pending, submitting, error, onContinue, onSwitch, onClose }) {
+  const expires = pending.checkoutExpiresAt
+    ? new Date(pending.checkoutExpiresAt).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" })
+    : null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm"
+      onClick={submitting ? undefined : onClose}
+    >
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <h2 className="text-lg font-bold text-[#0B0F19]">You have an unfinished payment</h2>
+        <p className="mt-2 text-sm leading-relaxed text-gray-500">
+          You started checkout for{" "}
+          <span className="font-semibold text-zinc-800">
+            {pending.planName || "another plan"}
+            {pending.intervalUnit ? ` (${pending.intervalUnit}ly)` : ""}
+          </span>
+          {expires ? `, which stays open until ${expires}` : ""}. What would you like to do?
+        </p>
+
+        {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+
+        <div className="mt-6 space-y-2">
+          <button
+            onClick={onContinue}
+            disabled={submitting}
+            className="w-full rounded-xl bg-[#00A86B] px-5 py-3 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60"
+          >
+            Continue with {pending.planName || "that payment"}
+          </button>
+          <button
+            onClick={onSwitch}
+            disabled={submitting}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-zinc-700 hover:bg-gray-50 disabled:opacity-60"
+          >
+            {submitting && <Loader2 size={15} className="animate-spin" />}
+            Switch to {wantedPlan.name} instead
+          </button>
+          <button
+            onClick={onClose}
+            disabled={submitting}
+            className="w-full rounded-xl px-5 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-60"
+          >
+            Cancel
+          </button>
+        </div>
+
+        <p className="mt-4 text-[11px] leading-relaxed text-gray-400">
+          Already sent a transfer for the earlier plan? Choose "Continue" so we can confirm it. Switching won't
+          charge you twice.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /* Asks for a phone number only when the backend says it needs one. */
 function PhoneModal({ plan, error, submitting, onSubmit, onClose }) {
   const [phone, setPhone] = useState("");
@@ -222,6 +280,8 @@ export default function PricingPage() {
   const [checkingOutSlug, setCheckingOutSlug] = useState(null); // plan currently being sent to payment
   const [phoneModalPlan, setPhoneModalPlan] = useState(null);
   const [phoneError, setPhoneError] = useState("");
+  // Set when the backend says "you already have an unpaid checkout"
+  const [conflict, setConflict] = useState(null); // { plan: wantedPlan, pending: existingCheckout }
 
   // 1) Public plans from GET /subscriptions/plans
   useEffect(() => {
@@ -318,7 +378,7 @@ export default function PricingPage() {
     return startCheckout(plan);
   };
 
-  const startCheckout = async (plan, phoneNumber) => {
+  const startCheckout = async (plan, phoneNumber, options = {}) => {
     setNotice("");
     setPhoneError("");
     setCheckingOutSlug(plan.slug);
@@ -329,6 +389,8 @@ export default function PricingPage() {
         intervalUnit: billingInterval,
         intervalCount: 1,
         ...(phoneNumber ? { phoneNumber } : {}),
+        // Only sent after the user explicitly chose "switch plan" in the conflict dialog.
+        ...(options.replacePending ? { replacePendingCheckout: true } : {}),
       });
 
       const checkoutUrl = res.transaction?.checkoutUrl;
@@ -352,7 +414,26 @@ export default function PricingPage() {
       // Leave the app for PayVessel's hosted checkout. Button stays disabled meanwhile.
       window.location.assign(checkoutUrl);
     } catch (err) {
-      if (err.code === "PHONE_NUMBER_REQUIRED" || err.code === "INVALID_PHONE_NUMBER") {
+      if (err.code === "ACTIVE_CHECKOUT_EXISTS" && err.data?.pendingCheckout) {
+        // Unpaid checkout already open: let the user choose, don't just fail.
+        setPhoneModalPlan(null);
+        setConflict({ plan, pending: err.data.pendingCheckout });
+      } else if (err.code === "PAYMENT_ALREADY_COMPLETED") {
+        // The "abandoned" checkout was actually paid. Refresh their plan instead of charging twice.
+        setConflict(null);
+        setNotice("Checking your earlier payment…");
+        // Never trust the error code alone: only celebrate if the account really is paid.
+        getMySubscription()
+          .then((r) => {
+            setCurrentSlug(r.plan?.slug ?? null);
+            setNotice(
+              r.isPaid
+                ? "Good news: your earlier payment was received and your plan is active."
+                : "We couldn't confirm that payment yet. If you already paid, it can take a few minutes to show up. Otherwise, please choose your plan again."
+            );
+          })
+          .catch(() => setNotice("We couldn't confirm your earlier payment. Please refresh in a moment."));
+      } else if (err.code === "PHONE_NUMBER_REQUIRED" || err.code === "INVALID_PHONE_NUMBER") {
         setPhoneModalPlan(plan);
         // Only show the error text if they already tried a number.
         setPhoneError(phoneNumber ? err.message : "");
@@ -658,6 +739,24 @@ export default function PricingPage() {
           </section>
         )}
       </main>
+
+      {conflict && (
+        <ActiveCheckoutModal
+          wantedPlan={conflict.plan}
+          pending={conflict.pending}
+          submitting={checkingOutSlug === conflict.plan.slug}
+          error={notice}
+          onClose={() => {
+            setConflict(null);
+            setNotice("");
+          }}
+          onContinue={() => {
+            const url = conflict.pending.checkoutUrl;
+            if (url && url.startsWith("https://")) window.location.assign(url);
+          }}
+          onSwitch={() => startCheckout(conflict.plan, undefined, { replacePending: true })}
+        />
+      )}
 
       {phoneModalPlan && (
         <PhoneModal
