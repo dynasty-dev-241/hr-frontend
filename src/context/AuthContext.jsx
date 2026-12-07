@@ -10,7 +10,7 @@ import React, {
 } from "react";
 
 import { decodeToken, isTokenExpired } from "../lib/jwt";
-import { getMySubscription } from "../api/subscritpions";
+import { getMySubscription } from "../api/subscriptions";
 
 const AuthContext = createContext(null);
 
