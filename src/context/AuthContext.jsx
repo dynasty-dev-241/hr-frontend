@@ -12,6 +12,7 @@ import React, {
 import { decodeToken, isTokenExpired } from "../lib/jwt";
 import { getMySubscription } from "../api/subscriptions";
 
+const AUTH_CHANGED = "hrnexus:auth-changed";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {

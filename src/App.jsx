@@ -41,6 +41,12 @@ import {
   getPostLoginRedirect,
 } from './lib/postLoginRedirect';
 
+const AUTH_CHANGED = "hrnexus:auth-changed";
+
+const notifyAuthChanged = () => {
+  window.dispatchEvent(new Event(AUTH_CHANGED));
+};
+
 
 function LoginRoute({ isAuthenticated, handleLogin }) {
   const [params] = useSearchParams();
@@ -93,6 +99,22 @@ export default function App() {
   // }, []);
 
   useEffect(() => {
+    const handleAuthChange = () => {
+      loadUserFromToken();
+    };
+
+    loadUserFromToken();
+
+    window.addEventListener("storage", handleAuthChange);
+    window.addEventListener(AUTH_CHANGED, handleAuthChange);
+
+    return () => {
+      window.removeEventListener("storage", handleAuthChange);
+      window.removeEventListener(AUTH_CHANGED, handleAuthChange);
+    };
+  }, [loadUserFromToken]);
+
+  useEffect(() => {
     // PATH 1: Handle Google OAuth Redirect values coming via the URL string
     const params = new URLSearchParams(window.location.search);
     const tokenFromUrl = params.get('token');
@@ -107,8 +129,9 @@ export default function App() {
         localStorage.setItem('userName', decodedName);
         setUser({ name: decodedName, role: "Employee" });
       }
-
+      
       setIsAuthenticated(true);
+      notifyAuthChanged();
 
       // Clear address bar completely for security
       // was window.history.replaceState({}, document.title, "/dashboard");
@@ -128,12 +151,15 @@ export default function App() {
 
     setUser({ name: name, role: "Employee" });
     setIsAuthenticated(true);
+
+    notifyAuthChanged();
   };
 
   // PATH 3: Global Logout Cleaner
   const handleLogout = () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('userName');
+    notifyAuthChanged();
 
     setUser({ name: "User", role: "Employee" });
     setIsAuthenticated(false);
@@ -172,7 +198,7 @@ export default function App() {
           <Route path="/demo-browse-jobs" element={<DemoBrowseJobs />} />
           <Route path="/demo-login" element={<DemoLogin />} />
           <Route path="/templates" element={<PublicTemplateGallery />} />
-          <Route path="/pricing" element={<PricingPage />}/>
+          <Route path="/pricing" element={<PricingPage />} />
           {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
           {/* <Route
               path="/test-admin"
