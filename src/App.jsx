@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 // import { AUTH_CHANGED } from './lib/authEvents';
 import { AuthProvider } from './context/AuthContext';
+import { AUTH_CHANGED, notifyAuthChanged } from './lib/authEvents';
 import AuthedTemplateGallery from './pages/AuthedTemplateGallery';
 import CVBuilderPage from './pages/CVBuilderPage';
 import MainLayout from './components/MainLayout';
@@ -41,11 +42,11 @@ import {
   getPostLoginRedirect,
 } from './lib/postLoginRedirect';
 
-const AUTH_CHANGED = "hrnexus:auth-changed";
+// const AUTH_CHANGED = "hrnexus:auth-changed";
 
-const notifyAuthChanged = () => {
-  window.dispatchEvent(new Event(AUTH_CHANGED));
-};
+// const notifyAuthChanged = () => {
+//   window.dispatchEvent(new Event(AUTH_CHANGED));
+// };
 
 
 function LoginRoute({ isAuthenticated, handleLogin }) {
@@ -98,21 +99,39 @@ export default function App() {
   //   };
   // }, []);
 
+  // useEffect(() => {
+  //   const handleAuthChange = () => {
+  //     loadUserFromToken();
+  //   };
+
+  //   loadUserFromToken();
+
+  //   window.addEventListener("storage", handleAuthChange);
+  //   window.addEventListener(AUTH_CHANGED, handleAuthChange);
+
+  //   return () => {
+  //     window.removeEventListener("storage", handleAuthChange);
+  //     window.removeEventListener(AUTH_CHANGED, handleAuthChange);
+  //   };
+  // }, [loadUserFromToken]);
+
   useEffect(() => {
-    const handleAuthChange = () => {
-      loadUserFromToken();
+    const syncFromStorage = () => {
+      const token = localStorage.getItem('authToken');
+      const name = localStorage.getItem('userName');
+
+      setIsAuthenticated(!!token);
+      setUser((prev) => ({ ...prev, name: name || "User" }));
     };
 
-    loadUserFromToken();
-
-    window.addEventListener("storage", handleAuthChange);
-    window.addEventListener(AUTH_CHANGED, handleAuthChange);
+    window.addEventListener("storage", syncFromStorage);
+    window.addEventListener(AUTH_CHANGED, syncFromStorage);
 
     return () => {
-      window.removeEventListener("storage", handleAuthChange);
-      window.removeEventListener(AUTH_CHANGED, handleAuthChange);
+      window.removeEventListener("storage", syncFromStorage);
+      window.removeEventListener(AUTH_CHANGED, syncFromStorage);
     };
-  }, [loadUserFromToken]);
+  }, []);
 
   useEffect(() => {
     // PATH 1: Handle Google OAuth Redirect values coming via the URL string
@@ -129,7 +148,7 @@ export default function App() {
         localStorage.setItem('userName', decodedName);
         setUser({ name: decodedName, role: "Employee" });
       }
-      
+
       setIsAuthenticated(true);
       notifyAuthChanged();
 

@@ -11,8 +11,8 @@ import React, {
 
 import { decodeToken, isTokenExpired } from "../lib/jwt";
 import { getMySubscription } from "../api/subscriptions";
+import { AUTH_CHANGED } from "../lib/authEvents";
 
-const AUTH_CHANGED = "hrnexus:auth-changed";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -74,15 +74,27 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  // useEffect(() => {
+  //   loadUserFromToken();
+
+  //   window.addEventListener("storage", loadUserFromToken);
+
+  //   return () => {
+  //     window.removeEventListener("storage", loadUserFromToken);
+  //   };
+  // }, [loadUserFromToken]);
+
   useEffect(() => {
-    loadUserFromToken();
+  loadUserFromToken();
 
-    window.addEventListener("storage", loadUserFromToken);
+  window.addEventListener("storage", loadUserFromToken);
+  window.addEventListener(AUTH_CHANGED, loadUserFromToken);
 
-    return () => {
-      window.removeEventListener("storage", loadUserFromToken);
-    };
-  }, [loadUserFromToken]);
+  return () => {
+    window.removeEventListener("storage", loadUserFromToken);
+    window.removeEventListener(AUTH_CHANGED, loadUserFromToken);
+  };
+}, [loadUserFromToken]);
 
   const refreshSubscription = useCallback(async () => {
     setSubscriptionLoading(true);
