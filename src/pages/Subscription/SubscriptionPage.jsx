@@ -36,36 +36,67 @@ const formatMoney = (amount, currency = "NGN") =>
     maximumFractionDigits: 2,
   }).format(Number(amount || 0));
 
+// const getBillingInterval = (subscription, transactions) => {
+//   const direct =
+//     subscription?.intervalUnit ||
+//     subscription?.billingInterval ||
+//     subscription?.interval;
+
+//   if (typeof direct === "string") {
+//     return direct.charAt(0).toUpperCase() + direct.slice(1);
+//   }
+
+//   const matchingTransaction = transactions.find(
+//     (transaction) =>
+//       transaction.status === "paid" &&
+//       transaction.billingPeriodStart &&
+//       transaction.billingPeriodEnd &&
+//       new Date(transaction.billingPeriodStart).getTime() ===
+//         new Date(subscription?.currentPeriodStart).getTime()
+//   );
+
+//   if (matchingTransaction) {
+//     const days =
+//       (new Date(matchingTransaction.billingPeriodEnd) -
+//         new Date(matchingTransaction.billingPeriodStart)) /
+//       (1000 * 60 * 60 * 24);
+
+//     if (days > 300) return "Yearly";
+//     if (days > 0) return "Monthly";
+//   }
+
+//   return "See billing period";
+// };
+
 const getBillingInterval = (subscription, transactions) => {
-  const direct =
-    subscription?.intervalUnit ||
-    subscription?.billingInterval ||
-    subscription?.interval;
-
-  if (typeof direct === "string") {
-    return direct.charAt(0).toUpperCase() + direct.slice(1);
-  }
-
   const matchingTransaction = transactions.find(
     (transaction) =>
       transaction.status === "paid" &&
       transaction.billingPeriodStart &&
-      transaction.billingPeriodEnd &&
+      subscription?.currentPeriodStart &&
       new Date(transaction.billingPeriodStart).getTime() ===
-        new Date(subscription?.currentPeriodStart).getTime()
+        new Date(subscription.currentPeriodStart).getTime()
   );
 
-  if (matchingTransaction) {
-    const days =
-      (new Date(matchingTransaction.billingPeriodEnd) -
-        new Date(matchingTransaction.billingPeriodStart)) /
-      (1000 * 60 * 60 * 24);
+  const snapshot =
+    matchingTransaction?.planSnapshot ||
+    subscription?.planSnapshot;
 
-    if (days > 300) return "Yearly";
-    if (days > 0) return "Monthly";
+  if (!snapshot?.intervalUnit) {
+    return "See billing period";
   }
 
-  return "See billing period";
+  const count = Number(snapshot.intervalCount || 1);
+  const unit = snapshot.intervalUnit;
+
+  const labels = {
+    day: count === 1 ? "Daily" : `${count} days`,
+    week: count === 1 ? "Weekly" : `${count} weeks`,
+    month: count === 1 ? "Monthly" : `${count} months`,
+    year: count === 1 ? "Yearly" : `${count} years`,
+  };
+
+  return labels[unit] || "See billing period";
 };
 
 export default function SubscriptionPage() {
