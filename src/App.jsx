@@ -35,6 +35,7 @@ import EmployerRoute from './pages/Employer/EmployerRoute';
 import EmployerVerificationPayment from './pages/Employer/EmployerVerification/EmployerVerificationPayment';
 // import Testing from './components/Testing';
 import PricingPage from './components/Pricing/PricingPage';
+import SubscriptionPaymentCallback from './pages/SubscriptionPayment/SubscriptionPaymentCallback';
 
 import {
   savePostLoginRedirect,
@@ -218,6 +219,14 @@ export default function App() {
           <Route path="/demo-login" element={<DemoLogin />} />
           <Route path="/templates" element={<PublicTemplateGallery />} />
           <Route path="/pricing" element={<PricingPage />} />
+          <Route
+            path="/subscription/payment/callback"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <SubscriptionPaymentCallback />
+              </ProtectedRoute>
+            }
+          />
           {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
           {/* <Route
               path="/test-admin"
