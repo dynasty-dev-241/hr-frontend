@@ -36,6 +36,8 @@ import EmployerVerificationPayment from './pages/Employer/EmployerVerification/E
 // import Testing from './components/Testing';
 import PricingPage from './components/Pricing/PricingPage';
 import SubscriptionPaymentCallback from './pages/SubscriptionPayment/SubscriptionPaymentCallback';
+import SubscriptionPage from './pages/Subscription/SubscriptionPage';
+import PaymentsPage from './pages/Payments/PaymentsPage';
 
 import {
   savePostLoginRedirect,
@@ -324,6 +326,8 @@ export default function App() {
             <Route path="become-employer/verify" element={<EmployerVerificationForm />} />
             <Route path="become-employer/status" element={<EmployerVerificationStatus />} />
             <Route path="wishlist" element={<WishlistPage />} />
+            <Route path="subscription" element={<SubscriptionPage />} />
+            <Route path="payments" element={<PaymentsPage />} />
           </Route>
 
           {/* PROTECTED ADMIN ROUTES */}

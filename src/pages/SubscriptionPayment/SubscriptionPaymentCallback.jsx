@@ -39,7 +39,8 @@ export default function SubscriptionPaymentCallback() {
       );
     };
 
-    const reference = getReference();
+    let reference = getReference();
+    reference = "HRN-SUB-A96AFE-F1D6E56BB005484C"
 
     if (!reference) {
       setPhase("error");
@@ -124,6 +125,10 @@ export default function SubscriptionPaymentCallback() {
   const isSuccess = phase === "success";
   const isFailed = phase === "failed" || phase === "error";
   const isPending = phase === "pending";
+
+  // isSuccess = true
+  // isPending = false
+  // isFailed = false
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">

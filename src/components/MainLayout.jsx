@@ -11,6 +11,8 @@ import {
   Bell,
   Heart,
   CheckCircle2,
+  CreditCard,
+  Receipt
 } from 'lucide-react';
 import { getNotifications, markNotificationRead, markAllNotificationsRead } from '../api/notifications';
 import { getWishlist } from '../api/wishlist';
@@ -111,6 +113,8 @@ export default function MainLayout({ user, handleLogout }) {
     },
     { to: "/dashboard/available-templates", label: "See All Templates", icon: <FileUser size={18} /> },
     { to: "/dashboard/become-employer", label: "Become an Employer", icon: <Briefcase size={18} /> },
+    { to: "/dashboard/subscription", label: "My Subscription", icon: <CreditCard size={18} /> },
+    { to: "/dashboard/payments", label: "Payments", icon: <Receipt size={18} /> },
   ];
 
   const renderNavLink = (item, onClickExtra) => (
@@ -286,9 +290,8 @@ export default function MainLayout({ user, handleLogout }) {
                         key={n._id}
                         onClick={() => !n.read && handleMarkAsRead(n._id)}
                         title={n.read ? undefined : 'Click to mark as read'}
-                        className={`w-full flex items-start gap-3 text-left px-4 py-3 border-b border-zinc-50 hover:bg-zinc-50 transition ${
-                          n.read ? '' : 'bg-emerald-50/40 cursor-pointer'
-                        }`}
+                        className={`w-full flex items-start gap-3 text-left px-4 py-3 border-b border-zinc-50 hover:bg-zinc-50 transition ${n.read ? '' : 'bg-emerald-50/40 cursor-pointer'
+                          }`}
                       >
                         <span className="mt-1.5 shrink-0">
                           {n.read ? (

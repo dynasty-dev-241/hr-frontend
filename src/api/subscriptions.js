@@ -38,8 +38,19 @@ export const getMySubscription = () =>
   request("/subscriptions/me");
 
 // Authenticated: retrieve transaction history.
-export const getSubscriptionTransactions = () =>
-  request("/subscriptions/transactions");
+// export const getSubscriptionTransactions = () =>
+//   request("/subscriptions/transactions");
+
+export const getSubscriptionTransactions = (params = {}) => {
+  const query = new URLSearchParams();
+
+  if (params.page) query.set("page", params.page);
+  if (params.limit) query.set("limit", params.limit);
+
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+
+  return request(`/subscriptions/transactions${suffix}`);
+};
 
 // Initialize subscription checkout.
 export const createSubscriptionCheckout = (payload) =>
