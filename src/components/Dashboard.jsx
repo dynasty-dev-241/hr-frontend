@@ -14,6 +14,101 @@ import {
 } from 'lucide-react';
 
 import JobsPage from './JobsPage';
+import {
+  getMySubscription,
+  getSubscriptionTransactions,
+} from '../api/subscriptions';
+
+import { getEmployerVerificationPaymentHistory } from '../api/payments';
+
+
+// Helper functions for Dashboard() component:
+const HISTORY_LIMIT = 50;
+
+// async function fetchAllHistoryPages(fetchPage, key) {
+//   const firstPage = await fetchPage(1);
+//   const records = firstPage?.[key] || [];
+
+//   const totalPages = Math.max(
+//     1,
+//     Number(firstPage?.pagination?.totalPages) || 1
+//   );
+
+//   if (totalPages === 1) return records;
+
+//   const remainingPages = await Promise.all(
+//     Array.from({ length: totalPages - 1 }, (_, index) =>
+//       fetchPage(index + 2)
+//     )
+//   );
+
+//   return [
+//     ...records,
+//     ...remainingPages.flatMap(page => page?.[key] || []),
+//   ];
+// }
+
+// Paginating things up, into multiples of 5 pages:
+
+async function fetchAllHistoryPages(fetchPage, key) {
+  const firstPage = await fetchPage(1);
+  const records = [...(firstPage?.[key] || [])];
+
+  const totalPages = Math.max(
+    1,
+    Number(firstPage?.pagination?.totalPages) || 1
+  );
+
+  for (let start = 2; start <= totalPages; start += 5) {
+    const end = Math.min(start + 4, totalPages);
+
+    const pages = await Promise.all(
+      Array.from(
+        { length: end - start + 1 },
+        (_, index) => fetchPage(start + index)
+      )
+    );
+
+    records.push(
+      ...pages.flatMap(page => page?.[key] || [])
+    );
+  }
+
+  return records;
+}
+
+
+function getPaidSpending(records = []) {
+  return records
+    .filter(transaction => transaction.status === 'paid')
+    .reduce((totals, transaction) => {
+      const currency = transaction.currency || 'NGN';
+      const amount = Number(transaction.amount) || 0;
+
+      totals[currency] = (totals[currency] || 0) + amount;
+
+      return totals;
+    }, {});
+}
+
+function formatSpending(totals = {}) {
+  const entries = Object.entries(totals);
+
+  if (!entries.length) return 'No paid transactions';
+
+  return entries
+    .map(([currency, amount]) => {
+      try {
+        return new Intl.NumberFormat('en-NG', {
+          style: 'currency',
+          currency,
+        }).format(amount);
+      } catch {
+        return `${currency} ${amount.toLocaleString()}`;
+      }
+    })
+    .join(' / ');
+}
 
 export default function Dashboard() {
   const [user, setUser] = useState({ name: localStorage.fullName, role: 'Employee' });
@@ -26,6 +121,17 @@ export default function Dashboard() {
   const [greeting, setGreeting] = useState('Hello');
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const [billing, setBilling] = useState({
+    loading: true,
+    subscription: null,
+    plan: null,
+    isPaid: false,
+    subscriptionSpending: {},
+    employerVerificationSpending: {},
+    totalSpending: {},
+    error: null,
+  });
 
   useEffect(() => {
     const hr = new Date().getHours();
@@ -72,6 +178,95 @@ export default function Dashboard() {
     };
 
     fetchDashboardData();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchBillingData = async () => {
+      const results = await Promise.allSettled([
+        getMySubscription(),
+
+        fetchAllHistoryPages(
+          page =>
+            getSubscriptionTransactions({
+              page,
+              limit: HISTORY_LIMIT,
+            }),
+          'transactions'
+        ),
+
+        fetchAllHistoryPages(
+          page =>
+            getEmployerVerificationPaymentHistory({
+              page,
+              limit: HISTORY_LIMIT,
+            }),
+          'payments'
+        ),
+      ]);
+
+      if (cancelled) return;
+
+      const subscriptionResult = results[0];
+      const subscriptionTransactionsResult = results[1];
+      const employerPaymentsResult = results[2];
+
+      const subscriptionData =
+        subscriptionResult.status === 'fulfilled'
+          ? subscriptionResult.value
+          : null;
+
+      const subscriptionTransactions =
+        subscriptionTransactionsResult.status === 'fulfilled'
+          ? subscriptionTransactionsResult.value
+          : [];
+
+      const employerPayments =
+        employerPaymentsResult.status === 'fulfilled'
+          ? employerPaymentsResult.value
+          : [];
+
+      const subscriptionSpending =
+        getPaidSpending(subscriptionTransactions);
+
+      const employerVerificationSpending =
+        getPaidSpending(employerPayments);
+
+      const totalSpending = {
+        ...subscriptionSpending,
+      };
+
+      Object.entries(employerVerificationSpending).forEach(
+        ([currency, amount]) => {
+          totalSpending[currency] =
+            (totalSpending[currency] || 0) + amount;
+        }
+      );
+
+      const failedRequests = results.filter(
+        result => result.status === 'rejected'
+      );
+
+      setBilling({
+        loading: false,
+        subscription: subscriptionData?.subscription || null,
+        plan: subscriptionData?.plan || null,
+        isPaid: subscriptionData?.isPaid === true,
+        subscriptionSpending,
+        employerVerificationSpending,
+        totalSpending,
+        error: failedRequests.length
+          ? 'Some subscription or payment information could not be loaded.'
+          : null,
+      });
+    };
+
+    fetchBillingData();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleJobApply = async (jobId) => {
@@ -344,6 +539,194 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
+
+
+              {/* Subscription and Payments Overview */}
+              <section className="space-y-4">
+
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-bold text-zinc-900">
+                      Subscription & Payments
+                    </h2>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Manage your plan and monitor your payment history.
+                    </p>
+                  </div>
+                </div>
+
+                {billing.loading ? (
+                  <div className="bg-white border border-gray-200 rounded-xl p-5">
+                    <p className="text-sm text-gray-500">
+                      Loading subscription and payment information...
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Current Subscription */}
+                    <div className="bg-white p-5 md:p-6 rounded-xl border border-gray-200 shadow-sm">
+                      {(() => {
+                        const subscription = billing.subscription;
+                        const planName =
+                          subscription?.planSnapshot?.name ||
+                          billing.plan?.name ||
+                          'Free Plan';
+
+                        const periodEnd = subscription?.currentPeriodEnd;
+                        const validPeriodEnd =
+                          periodEnd && !Number.isNaN(new Date(periodEnd).getTime());
+
+                        const status = subscription?.status || 'free';
+                        const isCancelling = subscription?.cancelAtPeriodEnd === true;
+
+                        const formattedEndDate = validPeriodEnd
+                          ? new Intl.DateTimeFormat('en-NG', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          }).format(new Date(periodEnd))
+                          : null;
+
+                        return (
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+                            <div>
+                              <p className="text-xs font-medium text-gray-500">
+                                CURRENT SUBSCRIPTION
+                              </p>
+
+                              <h3 className="text-xl font-bold text-zinc-900 mt-2">
+                                {planName}
+                              </h3>
+
+                              <div className="flex flex-wrap items-center gap-2 mt-2">
+                                <span
+                                  className={`text-xs font-semibold px-2.5 py-1 rounded-full ${billing.isPaid
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : 'bg-zinc-100 text-zinc-700'
+                                    }`}
+                                >
+                                  {billing.isPaid ? 'Paid Access' : 'Free Access'}
+                                </span>
+
+                                <span className="text-xs text-gray-500 capitalize">
+                                  {status.replaceAll('_', ' ')}
+                                </span>
+                              </div>
+
+                              {billing.isPaid && formattedEndDate && (
+                                <p className="text-sm text-gray-600 mt-3">
+                                  {isCancelling ? 'Access ends on' : 'Current period ends on'}{' '}
+                                  <strong>{formattedEndDate}</strong>
+                                </p>
+                              )}
+
+                              {billing.isPaid && !isCancelling && (
+                                <p className="text-xs text-gray-500 mt-1">
+                                  Automatic renewal: {subscription?.autoRenew ? 'Enabled' : 'Disabled'}
+                                </p>
+                              )}
+
+                              {isCancelling && (
+                                <p className="text-xs text-amber-700 mt-2">
+                                  Cancellation is scheduled. Your paid access remains available
+                                  until the current period ends.
+                                </p>
+                              )}
+
+                            </div>
+
+                            <a
+                              href="/dashboard/subscription"
+                              className="inline-flex items-center justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition-colors"
+                            >
+                              {billing.isPaid ? 'Manage Subscription' : 'View Plans'}
+                            </a>
+
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+
+                    {/* Spending Summary */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                      <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                        <p className="text-xs font-medium text-gray-500">
+                          Total Successful Spending
+                        </p>
+
+                        <h3 className="text-xl md:text-2xl font-bold mt-2 text-zinc-900 break-words">
+                          {formatSpending(billing.totalSpending)}
+                        </h3>
+
+                        <p className="text-xs text-gray-400 mt-2">
+                          Combined subscription and employer verification payments.
+                        </p>
+                      </div>
+
+                      <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                        <p className="text-xs font-medium text-gray-500">
+                          Subscription Spending
+                        </p>
+
+                        <h3 className="text-xl md:text-2xl font-bold mt-2 text-zinc-900 break-words">
+                          {formatSpending(billing.subscriptionSpending)}
+                        </h3>
+
+                        <p className="text-xs text-gray-400 mt-2">
+                          Successful subscription payments and renewals.
+                        </p>
+                      </div>
+
+                      <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm sm:col-span-2 lg:col-span-1">
+                        <p className="text-xs font-medium text-gray-500">
+                          Employer Verification Spending
+                        </p>
+
+                        <h3 className="text-xl md:text-2xl font-bold mt-2 text-zinc-900 break-words">
+                          {formatSpending(billing.employerVerificationSpending)}
+                        </h3>
+
+                        <p className="text-xs text-gray-400 mt-2">
+                          Successful employer verification payments.
+                        </p>
+                      </div>
+
+                    </div>
+
+                    {/* Payment History Shortcut */}
+                    <div className="bg-zinc-900 text-white p-5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h3 className="font-semibold">
+                          Your Payment History
+                        </h3>
+
+                        <p className="text-xs text-zinc-400 mt-1">
+                          View your subscription payments, renewals and employer verification transactions.
+                        </p>
+                      </div>
+
+                      <a
+                        href="/dashboard/payments"
+                        className="inline-flex items-center justify-center px-5 py-2.5 bg-white text-zinc-900 hover:bg-gray-100 text-sm font-semibold rounded-lg transition-colors shrink-0"
+                      >
+                        View Payments
+                      </a>
+                    </div>
+
+                    {billing.error && (
+                      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                        {billing.error} Please refresh the page to try again.
+                      </p>
+                    )}
+
+                  </>
+                )}
+
+              </section>
+
 
               {/* Recent Activity */}
               <div className="bg-white p-5 md:p-6 rounded-xl border border-gray-200 shadow-sm">
