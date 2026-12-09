@@ -39,8 +39,7 @@ export default function SubscriptionPaymentCallback() {
       );
     };
 
-    let reference = getReference();
-    reference = "HRN-SUB-A96AFE-F1D6E56BB005484C"
+    const reference = getReference();
 
     if (!reference) {
       setPhase("error");
