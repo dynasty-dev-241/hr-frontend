@@ -18,10 +18,10 @@ import { trackJobView } from "../api/analytics";
 
 const API_ENDPOINTS = {
   jobs: "https://hr-backend-yrwl.onrender.com/api/v1/jobs",
-  // jobs: "https://hr-backend-0odh.onrender.com/api/v1/jobs",
+  // jobs: "https://hr-backend-yrwl.onrender.com/api/v1/jobs",
   // jobs: "http://localhost:5000/api/v1/jobs/",
 };
-// const API_BASE = 'https://hr-backend-0odh.onrender.com/api/v1/jobs/';
+// const API_BASE = 'https://hr-backend-yrwl.onrender.com/api/v1/jobs/';
 // const API_BASE = 'https://www.arbeitnow.com/api/job-board-api';
 
 // ─── Category config ──────────────────────────────────────────────────────────
