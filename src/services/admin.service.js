@@ -146,57 +146,40 @@ export const APPEAL_STATUSES = ["pending", "under_review", "approved", "rejected
 export const reviewAppeal = ({ appealId, status, adminNotes }) =>
   patch(`/appeal/${appealId}/review`, { status, adminNotes });
 
+const post = (path, payload) =>
+  apiFetch(path, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }).then(unwrap);
+
 
 // ─── Subscription Plan Management ──────────────────────────────────────────
 
-export const getAdminSubscriptionPlans = (params = {}) =>
-  call(async () => {
-    const res = await api.get("/admin/subscription-plans", { params });
-    return res.data?.plans ?? [];
-  });
+export const getAdminSubscriptionPlans = (params = {}) => {
+  const qs = new URLSearchParams(params).toString();
+  return get(`/admin/subscription-plans${qs ? `?${qs}` : ""}`).then(
+    (d) => d?.plans ?? []
+  );
+};
 
 export const getAdminSubscriptionPlan = (planId) =>
-  call(async () => {
-    const res = await api.get(`/admin/subscription-plans/${planId}`);
-    return res.data?.plan ?? null;
-  });
+  get(`/admin/subscription-plans/${planId}`).then((d) => d?.plan ?? null);
 
 export const createAdminSubscriptionPlan = (payload) =>
-  call(async () => {
-    const res = await api.post("/admin/subscription-plans", payload);
-    return res.data?.plan;
-  });
+  post("/admin/subscription-plans", payload).then((d) => d?.plan ?? d);
 
 export const updateAdminSubscriptionPlan = ({ planId, ...payload }) =>
-  call(async () => {
-    const res = await api.patch(
-      `/admin/subscription-plans/${planId}`,
-      payload
-    );
-    return res.data?.plan;
-  });
+  patch(`/admin/subscription-plans/${planId}`, payload).then((d) => d?.plan ?? d);
 
 export const setAdminSubscriptionPlanStatus = ({ planId, isActive }) =>
-  call(async () => {
-    const res = await api.patch(
-      `/admin/subscription-plans/${planId}/status`,
-      { isActive }
-    );
-    return res.data?.plan;
-  });
+  patch(`/admin/subscription-plans/${planId}/status`, { isActive }).then(
+    (d) => d?.plan ?? d
+  );
 
-export const setAdminSubscriptionPlanPublication = ({
-  planId,
-  isPublished,
-}) =>
-  call(async () => {
-    const res = await api.patch(
-      `/admin/subscription-plans/${planId}/publish`,
-      { isPublished }
-    );
-    return res.data?.plan;
-  });
-
+export const setAdminSubscriptionPlanPublication = ({ planId, isPublished }) =>
+  patch(`/admin/subscription-plans/${planId}/publish`, { isPublished }).then(
+    (d) => d?.plan ?? d
+  );
 
 
 // src/services/admin.service.js
