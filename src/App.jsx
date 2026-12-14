@@ -45,13 +45,6 @@ import {
   getPostLoginRedirect,
 } from './lib/postLoginRedirect';
 
-// const AUTH_CHANGED = "hrnexus:auth-changed";
-
-// const notifyAuthChanged = () => {
-//   window.dispatchEvent(new Event(AUTH_CHANGED));
-// };
-
-
 function LoginRoute({ isAuthenticated, handleLogin }) {
   const [params] = useSearchParams();
   const redirectParam = params.get('redirect');
@@ -91,32 +84,6 @@ export default function App() {
       role: "Job Seeker"
     };
   });
-
-  // useEffect(() => {
-  //   loadUserFromToken();
-  //   window.addEventListener('storage', loadUserFromToken);
-  //   window.addEventListener(AUTH_CHANGED, loadUserFromToken);
-  //   return () => {
-  //     window.removeEventListener('storage', loadUserFromToken);
-  //     window.removeEventListener(AUTH_CHANGED, loadUserFromToken);
-  //   };
-  // }, []);
-
-  // useEffect(() => {
-  //   const handleAuthChange = () => {
-  //     loadUserFromToken();
-  //   };
-
-  //   loadUserFromToken();
-
-  //   window.addEventListener("storage", handleAuthChange);
-  //   window.addEventListener(AUTH_CHANGED, handleAuthChange);
-
-  //   return () => {
-  //     window.removeEventListener("storage", handleAuthChange);
-  //     window.removeEventListener(AUTH_CHANGED, handleAuthChange);
-  //   };
-  // }, [loadUserFromToken]);
 
   useEffect(() => {
     const syncFromStorage = () => {
@@ -197,16 +164,6 @@ export default function App() {
         <Routes>
           {/* PUBLIC ROUTES */}
           <Route path="/" element={<PublicRoute isAuthenticated={isAuthenticated}> <LandingPage /> </PublicRoute>} />
-          {/* <Route
-            path="/login"
-            element={
-              !isAuthenticated ? (
-                <LoginPage handleLogin={handleSuccessLogin} />
-              ) : (
-                <Navigate to="/dashboard" replace />
-              )
-            }
-          /> */}
           <Route
             path="/login"
             element={<LoginRoute isAuthenticated={isAuthenticated} handleLogin={handleSuccessLogin} />}
@@ -229,20 +186,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          {/* <Route path="platform-jobs" element={<PlatformJobsPage />} /> */}
-          {/* <Route
-              path="/test-admin"
-              element={
-                  <AdminDashboard2 />
-              }
-            /> */}
-          {/* <Route path="jobs" element={<JobsPage />} /> */}
-          {/* <Route path="/become-employer" element={<BecomeAnEmployer />} /> */}
-          {/* <Route path="/employer" element={<EmployerPortal />} /> */}
-          {/* <Route path="/employer" element={<PublicEmployerPortalRoute isAuthenticated={isAuthenticated}> < EmployerPortal /> </PublicEmployerPortalRoute> } />
-        <Route path="/employer/create-job" element={< CreateJobPage />} />
-        <Route path="employer/edit-job/:jobId" element={<EditJobPage />} /> */}
-          {/* <Route path="/employer/analytics" element={<EmployerAnalytics />} /> */}
+          
           <Route
             path="/employer/analytics"
             element={
@@ -295,15 +239,6 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-
-          {/* <Route
-            path="/employer/analytics"
-            element={
-              <ProtectedRoute isAuthenticated={isAuthenticated}>
-                <EmployerAnalytics />
-              </ProtectedRoute>
-            }
-          /> */}
 
           {/* PROTECTED USER DASHBOARD ROUTES */}
           <Route
