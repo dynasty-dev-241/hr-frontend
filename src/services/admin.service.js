@@ -147,6 +147,58 @@ export const reviewAppeal = ({ appealId, status, adminNotes }) =>
   patch(`/appeal/${appealId}/review`, { status, adminNotes });
 
 
+// ─── Subscription Plan Management ──────────────────────────────────────────
+
+export const getAdminSubscriptionPlans = (params = {}) =>
+  call(async () => {
+    const res = await api.get("/admin/subscription-plans", { params });
+    return res.data?.plans ?? [];
+  });
+
+export const getAdminSubscriptionPlan = (planId) =>
+  call(async () => {
+    const res = await api.get(`/admin/subscription-plans/${planId}`);
+    return res.data?.plan ?? null;
+  });
+
+export const createAdminSubscriptionPlan = (payload) =>
+  call(async () => {
+    const res = await api.post("/admin/subscription-plans", payload);
+    return res.data?.plan;
+  });
+
+export const updateAdminSubscriptionPlan = ({ planId, ...payload }) =>
+  call(async () => {
+    const res = await api.patch(
+      `/admin/subscription-plans/${planId}`,
+      payload
+    );
+    return res.data?.plan;
+  });
+
+export const setAdminSubscriptionPlanStatus = ({ planId, isActive }) =>
+  call(async () => {
+    const res = await api.patch(
+      `/admin/subscription-plans/${planId}/status`,
+      { isActive }
+    );
+    return res.data?.plan;
+  });
+
+export const setAdminSubscriptionPlanPublication = ({
+  planId,
+  isPublished,
+}) =>
+  call(async () => {
+    const res = await api.patch(
+      `/admin/subscription-plans/${planId}/publish`,
+      { isPublished }
+    );
+    return res.data?.plan;
+  });
+
+
+
 // src/services/admin.service.js
 //
 // Rewritten against src/lib/apiClient.js's `apiFetch`, which wraps the
