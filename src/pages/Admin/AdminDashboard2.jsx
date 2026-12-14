@@ -18,10 +18,10 @@ import JobsListPanel from "./JobsListPanel";
 import CvsListPanel from "./CvsListPanel";
 import TestimonialsAdminPanel from "./TestimonialsPanel";
 
-// Replace with however you read the signed-in user (context, zustand, etc.)
 import { useAuth } from "../../context/AuthContext";
 import AppealsListPanel from "./AppealsListPanel";
 import EmployerVerificationsPanel from "../Employer/EmployerVerification/EmployerVerificationsPanel";
+import SubscriptionPlansPanel from "./SubscriptionPlansPanel";
 
 // ─── Small presentational pieces ────────────────────────────────────────────
 
@@ -361,7 +361,7 @@ export default function AdminDashboard() {
   const [showAppealsList, setShowAppealsList] = useState(false);
   const [showVerifications, setShowVerifications] = useState(false);
   const [showTestimonials, setShowTestimonials] = useState(false);
-
+  const [showSubscriptionPlans, setShowSubscriptionPlans] = useState(false);
 
   // Belt and braces — your route guard should already have caught this.
   if (!isAdmin) {
@@ -429,6 +429,16 @@ export default function AdminDashboard() {
             ? "Hide testimonials"
             : "Manage testimonials"}
         </button>
+        <button
+          type="button"
+          onClick={() => setShowSubscriptionPlans((current) => !current)}
+          aria-expanded={showSubscriptionPlans}
+          className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50"
+        >
+          {showSubscriptionPlans
+            ? "Hide subscription plans"
+            : "Manage subscription plans"}
+        </button>
 
       </div>
 
@@ -437,6 +447,7 @@ export default function AdminDashboard() {
       {showAppealsList && <AppealsListPanel />}
       {showVerifications && <EmployerVerificationsPanel />}
       {showTestimonials && <TestimonialsAdminPanel />}
+      {showSubscriptionPlans && <SubscriptionPlansPanel />}
 
 
       {/* audit-logs is requireRole("super_admin") — don't render it for a

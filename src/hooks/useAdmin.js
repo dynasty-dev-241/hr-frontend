@@ -183,6 +183,33 @@ export function useRoles(user) {
   };
 }
 
+
+
+// ─── Subscription Plan Management ──────────────────────────────────────────
+
+export const useAdminSubscriptionPlans = () =>
+  useFetch(adminApi.getAdminSubscriptionPlans);
+
+export const useAdminSubscriptionPlan = (planId) =>
+  useFetch(
+    () => adminApi.getAdminSubscriptionPlan(planId),
+    [planId]
+  );
+
+export const useCreateSubscriptionPlan = () =>
+  useAdminMutation(adminApi.createAdminSubscriptionPlan);
+
+export const useUpdateSubscriptionPlan = () =>
+  useAdminMutation(adminApi.updateAdminSubscriptionPlan);
+
+export const useSetSubscriptionPlanStatus = () =>
+  useAdminMutation(adminApi.setAdminSubscriptionPlanStatus);
+
+export const useSetSubscriptionPlanPublication = () =>
+  useAdminMutation(adminApi.setAdminSubscriptionPlanPublication);
+
+
+
 // // Adding the newly integrated endpoints for getting all cvs and jobs
 // // src/hooks/useAdmin.js
 // //
