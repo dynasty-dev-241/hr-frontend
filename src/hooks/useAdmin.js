@@ -208,6 +208,19 @@ export const useSetSubscriptionPlanStatus = () =>
 export const useSetSubscriptionPlanPublication = () =>
   useAdminMutation(adminApi.setAdminSubscriptionPlanPublication);
 
+// Individual user subscription management
+
+export const useAdminSubscriptions = (params = {}) =>
+  useFetch(
+    () => adminApi.getAdminSubscriptions(params),
+    [JSON.stringify(params)]
+  );
+
+export const useAdminSubscription = (subscriptionId) =>
+  useFetch(
+    () => adminApi.getAdminSubscription(subscriptionId),
+    [subscriptionId]
+  );
 
 
 // // Adding the newly integrated endpoints for getting all cvs and jobs

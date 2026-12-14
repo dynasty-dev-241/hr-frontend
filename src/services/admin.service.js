@@ -182,6 +182,17 @@ export const setAdminSubscriptionPlanPublication = ({ planId, isPublished }) =>
   );
 
 
+ // Individual user subscription management
+
+  export const getAdminSubscriptions = (params = {}) => {
+  const qs = new URLSearchParams(params).toString();
+
+  return get(`/admin/subscriptions${qs ? `?${qs}` : ""}`);
+};
+
+export const getAdminSubscription = (subscriptionId) =>
+  get(`/admin/subscriptions/${subscriptionId}`);
+
 // src/services/admin.service.js
 //
 // Rewritten against src/lib/apiClient.js's `apiFetch`, which wraps the

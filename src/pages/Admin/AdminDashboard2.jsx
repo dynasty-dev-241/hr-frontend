@@ -22,6 +22,7 @@ import { useAuth } from "../../context/AuthContext";
 import AppealsListPanel from "./AppealsListPanel";
 import EmployerVerificationsPanel from "../Employer/EmployerVerification/EmployerVerificationsPanel";
 import SubscriptionPlansPanel from "./SubscriptionPlansPanel";
+import SubscriptionsAdminPanel from "./SubscriptionsAdminPanel";
 
 // ─── Small presentational pieces ────────────────────────────────────────────
 
@@ -362,7 +363,7 @@ export default function AdminDashboard() {
   const [showVerifications, setShowVerifications] = useState(false);
   const [showTestimonials, setShowTestimonials] = useState(false);
   const [showSubscriptionPlans, setShowSubscriptionPlans] = useState(false);
-
+  const [showSubscriptions, setShowSubscriptions] = useState(false);
   // Belt and braces — your route guard should already have caught this.
   if (!isAdmin) {
     return (
@@ -440,6 +441,14 @@ export default function AdminDashboard() {
             : "Manage subscription plans"}
         </button>
 
+        <button
+          type="button"
+          onClick={() => setShowSubscriptions((prev) => !prev)}
+          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
+        >
+          {showSubscriptions ? "Hide Subscriptions" : "Manage Subscriptions"}
+        </button>
+
       </div>
 
       {showJobsList && <JobsListPanel />}
@@ -448,6 +457,7 @@ export default function AdminDashboard() {
       {showVerifications && <EmployerVerificationsPanel />}
       {showTestimonials && <TestimonialsAdminPanel />}
       {showSubscriptionPlans && <SubscriptionPlansPanel />}
+      {showSubscriptions && <SubscriptionsAdminPanel />}
 
 
       {/* audit-logs is requireRole("super_admin") — don't render it for a
