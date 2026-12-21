@@ -45,6 +45,13 @@ import {
   getPostLoginRedirect,
 } from './lib/postLoginRedirect';
 
+import { isTokenExpired } from './lib/jwt';
+
+const hasValidToken = () => {
+  const token = localStorage.getItem('authToken');
+  return !!token && !isTokenExpired(token);
+};
+
 function LoginRoute({ isAuthenticated, handleLogin }) {
   const [params] = useSearchParams();
   const redirectParam = params.get('redirect');
@@ -70,9 +77,11 @@ function LoginRoute({ isAuthenticated, handleLogin }) {
 
 export default function App() {
   // Check for existing token upon initial component mount
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return !!localStorage.getItem('authToken');
-  });
+  // const [isAuthenticated, setIsAuthenticated] = useState(() => {
+  //   return !!localStorage.getItem('authToken');
+  // });
+
+  const [isAuthenticated, setIsAuthenticated] = useState(hasValidToken);
 
   const [loading, setLoading] = useState(true);
 
@@ -89,6 +98,7 @@ export default function App() {
     const syncFromStorage = () => {
       const token = localStorage.getItem('authToken');
       const name = localStorage.getItem('userName');
+      setIsAuthenticated(hasValidToken());
 
       setIsAuthenticated(!!token);
       setUser((prev) => ({ ...prev, name: name || "User" }));
