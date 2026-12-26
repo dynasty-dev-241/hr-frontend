@@ -17,7 +17,8 @@ import { trackJobView } from "../api/analytics";
 // ─── API ──────────────────────────────────────────────────────────────────────
 
 const API_ENDPOINTS = {
-  jobs: "https://hr-backend-yrwl.onrender.com/api/v1/jobs",
+  jobs: "https://job.signup.com.ng/api/v1/jobs",
+  // jobs: "https://hr-backend-yrwl.onrender.com/api/v1/jobs",
   // jobs: "https://hr-backend-yrwl.onrender.com/api/v1/jobs",
   // jobs: "http://localhost:5000/api/v1/jobs/",
 };

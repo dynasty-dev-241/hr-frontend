@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { apiFetch } from './lib/apiClient';
 import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 // import { AUTH_CHANGED } from './lib/authEvents';
 import { AuthProvider } from './context/AuthContext';
@@ -29,7 +30,7 @@ import EmployerAnalytics from './pages/Employer/EmployerAnalytics';
 import EmployerVerificationForm from './pages/Employer/EmployerVerification/EmployerVerificationForm';
 import EmployerVerificationStatus from './pages/Employer/EmployerVerification/EmployerVerificationStatus';
 // import AdminDashboard from './pages/Admin/AdminDashboard';
-// import AdminRoute from './components/Admin/AdminRoute';
+import AdminRoute from './components/Admin/AdminRoute';
 import AdminDashboard2 from './pages/Admin/AdminDashboard2';
 import EmployerRoute from './pages/Employer/EmployerRoute';
 import EmployerVerificationPayment from './pages/Employer/EmployerVerification/EmployerVerificationPayment';
@@ -100,7 +101,7 @@ export default function App() {
       const name = localStorage.getItem('userName');
       setIsAuthenticated(hasValidToken());
 
-      setIsAuthenticated(!!token);
+      // setIsAuthenticated(!!token);
       setUser((prev) => ({ ...prev, name: name || "User" }));
     };
 
@@ -113,35 +114,78 @@ export default function App() {
     };
   }, []);
 
+  // useEffect(() => {
+  //   // PATH 1: Handle Google OAuth Redirect values coming via the URL string
+  //   const params = new URLSearchParams(window.location.search);
+  //   const tokenFromUrl = params.get('token');
+  //   const nameFromUrl = params.get('name'); // Make sure your backend appends &name=... to the redirect URL
+
+  //   if (tokenFromUrl) {
+  //     localStorage.setItem('authToken', tokenFromUrl);
+
+  //     if (nameFromUrl) {
+  //       // Decode URI characters (like converting %20 back into a space)
+  //       const decodedName = decodeURIComponent(nameFromUrl);
+  //       localStorage.setItem('userName', decodedName);
+  //       setUser({ name: decodedName, role: "Employee" });
+  //     }
+
+  //     setIsAuthenticated(true);
+  //     notifyAuthChanged();
+
+  //     // Clear address bar completely for security
+  //     // was window.history.replaceState({}, document.title, "/dashboard");
+
+  //     const target = getPostLoginRedirect(null);
+  //     clearPostLoginRedirect();
+  //     window.history.replaceState({}, document.title, target);
+  //   }
+
+  //   setLoading(false);
+  // }, []);
+
+  const exchangeStarted = useRef(false);
+
   useEffect(() => {
-    // PATH 1: Handle Google OAuth Redirect values coming via the URL string
-    const params = new URLSearchParams(window.location.search);
-    const tokenFromUrl = params.get('token');
-    const nameFromUrl = params.get('name'); // Make sure your backend appends &name=... to the redirect URL
+    // PATH 1: Google redirects here with a one-time ?code=
+    if (exchangeStarted.current) return; // StrictMode runs effects twice in dev
+    exchangeStarted.current = true;
 
-    if (tokenFromUrl) {
-      localStorage.setItem('authToken', tokenFromUrl);
+    const code = new URLSearchParams(window.location.search).get('code');
 
-      if (nameFromUrl) {
-        // Decode URI characters (like converting %20 back into a space)
-        const decodedName = decodeURIComponent(nameFromUrl);
-        localStorage.setItem('userName', decodedName);
-        setUser({ name: decodedName, role: "Employee" });
-      }
-
-      setIsAuthenticated(true);
-      notifyAuthChanged();
-
-      // Clear address bar completely for security
-      // was window.history.replaceState({}, document.title, "/dashboard");
-
-      const target = getPostLoginRedirect(null);
-      clearPostLoginRedirect();
-      window.history.replaceState({}, document.title, target);
+    if (window.location.pathname !== '/dashboard' || !code) {
+      setLoading(false);
+      return;
     }
 
-    setLoading(false);
+    window.history.replaceState({}, document.title, '/dashboard');
+
+    const finishGoogleLogin = async () => {
+      try {
+        const res = await apiFetch('/auth/google/exchange', {
+          method: 'POST',
+          body: JSON.stringify({ code }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+
+        handleSuccessLogin(data.token, data.user.fullName);
+
+        const target = getPostLoginRedirect(null);
+        clearPostLoginRedirect();
+        window.history.replaceState({}, document.title, target);
+      } catch (error) {
+        console.error(error);
+        window.history.replaceState({}, document.title, '/login');
+      } finally {
+        setLoading(false); // only now do the routes render
+      }
+    };
+
+    finishGoogleLogin();
   }, []);
+
+
 
   // PATH 2: A callback function passed to standard username/password logins
   const handleSuccessLogin = (token, name) => {
@@ -196,7 +240,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          
+
           <Route
             path="/employer/analytics"
             element={
@@ -279,9 +323,9 @@ export default function App() {
           <Route
             path="/admin"
             element={
-              // <AdminRoute isAuthenticated={isAuthenticated}>
-              <AdminDashboard2 />
-              // </AdminRoute>
+              <AdminRoute isAuthenticated={isAuthenticated}>
+                <AdminDashboard2 />
+              </AdminRoute>
             }
           />
           <Route path="*" element={<NotFound />} />

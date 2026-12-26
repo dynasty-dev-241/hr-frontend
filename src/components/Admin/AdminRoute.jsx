@@ -1,7 +1,9 @@
-// src/components/AdminRoute.jsx
-import React from 'react';
-import { Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import { decodeToken, isTokenExpired } from './../../lib/jwt.js';
+
+
+const REDIRECT_SECONDS = 5;
 
 
 /**
@@ -24,27 +26,46 @@ const parseJwt = (token) => {
 };
 
 export default function AdminRoute({ children, isAuthenticated }) {
+  const [secondsLeft, setSecondsLeft] = useState(REDIRECT_SECONDS);
+
   const token = localStorage.getItem('authToken');
+  const isSignedIn = isAuthenticated && !!token && !isTokenExpired(token);
 
-  if (!isAuthenticated || !token || isTokenExpired(token)) {
-    return <Navigate to="/login" replace />;
-  }
-
-  const decoded = decodeToken(token);
-
-  // Read roles array or string from the token payload
-  const userRoles = decoded?.roles || decoded?.role || [];
-  const rolesArray = Array.isArray(userRoles) ? userRoles : [userRoles];
-
+  const decoded = isSignedIn ? decodeToken(token) : null;
+  const rolesArray = [decoded?.roles || decoded?.role || []].flat();
   const isAdmin = rolesArray.includes('admin') || rolesArray.includes('super_admin');
 
-  if (!isAdmin) {
-    // Signed in, but not an admin — send them to their normal dashboard
-    // rather than back to login.
-    return <Navigate to="/dashboard" replace />;
-  }
+  const notAdmin = isSignedIn && !isAdmin;
 
-  return children;
+  // Hooks must run before any early return
+  useEffect(() => {
+    if (!notAdmin || secondsLeft <= 0) return;
+    const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [notAdmin, secondsLeft]);
+
+  if (!isSignedIn) return <Navigate to="/login" replace />;
+  if (isAdmin) return children;
+  if (secondsLeft <= 0) return <Navigate to="/dashboard" replace />;
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-zinc-950 px-4">
+      <div role="alert" className="max-w-sm text-center text-white space-y-4">
+        <h1 className="text-xl font-semibold">Admins only</h1>
+        <p className="text-zinc-400">
+          Your account doesn't have access to this page. Taking you to your
+          dashboard in {secondsLeft} second{secondsLeft === 1 ? '' : 's'}.
+        </p>
+        <Link
+          to="/dashboard"
+          replace
+          className="inline-block rounded-lg bg-white px-4 py-2 text-sm font-medium text-zinc-950"
+        >
+          Go to dashboard now
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 // export default function AdminRoute({ children, isAuthenticated }) {
