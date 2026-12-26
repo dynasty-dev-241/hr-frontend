@@ -77,8 +77,8 @@ export default function Navbar() {
             <AccountMenu user={user} planName={planName} />
           ) : (
             <>
-              <button className="cursor-pointer px-4 py-2 text-sm text-[#0B0F19] hover:text-black" onClick={handleLogin}>Log In</button>
-              <button className="cursor-pointer rounded-md bg-[#00A86B] px-4 py-2 text-sm text-white hover:opacity-90" onClick={handleRegister}>Register</button>
+              {/* <button className="cursor-pointer px-4 py-2 text-sm text-[#0B0F19] hover:text-black" onClick={handleLogin}>Log In</button>
+              <button className="cursor-pointer rounded-md bg-[#00A86B] px-4 py-2 text-sm text-white hover:opacity-90" onClick={handleRegister}>Register</button> */}
               <button className="cursor-pointer rounded-md border border-gray-300 px-4 py-2 text-sm transition hover:bg-gray-100" onClick={handleGoogleLogin}>Sign in with Google</button>
             </>
           )}
@@ -108,8 +108,8 @@ export default function Navbar() {
                 <AccountMenu user={user} planName={planName} onNavigate={close} mobile />
               ) : (
                 <>
-                  <button className="cursor-pointer rounded-md bg-[#00A86B] px-4 py-2.5 text-sm font-medium text-white" onClick={handleRegister}>Register</button>
-                  <button className="cursor-pointer rounded-md border border-gray-300 px-4 py-2.5 text-sm" onClick={handleLogin}>Log In</button>
+                  {/* <button className="cursor-pointer rounded-md bg-[#00A86B] px-4 py-2.5 text-sm font-medium text-white" onClick={handleRegister}>Register</button>
+                  <button className="cursor-pointer rounded-md border border-gray-300 px-4 py-2.5 text-sm" onClick={handleLogin}>Log In</button> */}
                   <button className="cursor-pointer rounded-md border border-gray-300 px-4 py-2.5 text-sm" onClick={handleGoogleLogin}>Sign in with Google</button>
                 </>
               )}

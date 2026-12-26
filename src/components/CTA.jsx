@@ -15,9 +15,9 @@ export default function CTA() {
         <button className="cursor-pointer rounded-md bg-black px-6 py-3 text-white transition hover:opacity-90" onClick={handleGoogleLogin}>
           Continue with Google
         </button>
-        <button className="cursor-pointer rounded-md bg-white px-6 py-3 font-medium text-[#064E3B] transition hover:bg-gray-100" onClick={handleRegister}>
+        {/* <button className="cursor-pointer rounded-md bg-white px-6 py-3 font-medium text-[#064E3B] transition hover:bg-gray-100" onClick={handleRegister}>
           Create Account
-        </button>
+        </button> */}
         <Link to="/pricing" className="rounded-md border border-white/30 px-6 py-3 text-white transition hover:bg-white/10">
           View Plans
         </Link>
